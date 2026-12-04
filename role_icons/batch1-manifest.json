@@ -1,0 +1,86 @@
+[
+  {
+    "role": "دکتر",
+    "file": "دکتر.webp",
+    "source_url": "https://static.vecteezy.com/system/resources/thumbnails/009/098/252/small_2x/people-icon-man-doctor-free-vector.jpg",
+    "source_site": "vecteezy",
+    "notes": "Sample from preview-3-roles.jpg; flat doctor bust, teal coat."
+  },
+  {
+    "role": "کارآگاه",
+    "file": "کارآگاه.webp",
+    "source_url": "https://cdn-icons-png.flaticon.com/512/5524/5524127.png",
+    "source_site": "flaticon",
+    "notes": "Sample; faceless detective, hat + trench coat."
+  },
+  {
+    "role": "قاضی",
+    "file": "قاضی.webp",
+    "source_url": "https://cdn-icons-png.flaticon.com/512/17687/17687790.png",
+    "source_site": "flaticon",
+    "notes": "Sample; judge with white wig + gavel. Transparent padding trimmed (was rendering small)."
+  },
+  {
+    "role": "محقق",
+    "file": "محقق.webp",
+    "source_url": "https://static.vecteezy.com/ti/gratis-vektor/p2/21261001-sok-vektor-ikon-design-gratis-vector.jpg",
+    "source_site": "vecteezy",
+    "notes": "First candidate (man in a room, full scene) rejected; this one: person + big magnifier + document on a blue disc. Distinct from کارآگاه."
+  },
+  {
+    "role": "تکاور",
+    "file": "تکاور.webp",
+    "source_url": "https://static.vecteezy.com/system/resources/previews/050/586/555/non_2x/a-soldier-avatar-with-a-helmet-and-goggles-free-vector.jpg",
+    "source_site": "vecteezy",
+    "notes": "Soldier bust, green helmet + goggles, camo uniform."
+  },
+  {
+    "role": "نگهبان",
+    "file": "نگهبان.webp",
+    "source_url": "https://img.icons8.com/external-goofy-color-kerismaker/1200/external-Security-banking-goofy-color-kerismaker.jpg",
+    "source_site": "icons8 (Goofy Color / Kerismaker)",
+    "notes": "Security guard bust, blue cap + uniform."
+  },
+  {
+    "role": "اسنایپر",
+    "file": "اسنایپر.webp",
+    "source_url": "https://static.vecteezy.com/system/resources/thumbnails/051/409/230/small_2x/a-rifle-and-scope-in-a-circle-with-a-red-cross-free-vector.jpg",
+    "source_site": "vecteezy",
+    "notes": "First candidate (dark semi-realistic gaming logo) rejected as off-style; this one: scoped rifle in a red target reticle, flat thick-outline. Object icon, not a person — reads clearly as sniper, distinct from تکاور."
+  },
+  {
+    "role": "هکر",
+    "file": "هکر.webp",
+    "source_url": "https://static.vecteezy.com/system/resources/thumbnails/052/351/766/small_2x/hacker-operating-a-laptop-cartoon-icon-illustration-technology-icon-concept-isolated-flat-cartoon-style-free-vector.jpg",
+    "source_site": "vecteezy",
+    "notes": "Hooded figure with mask + laptop, full-bleed teal background."
+  },
+  {
+    "role": "کلانتر",
+    "file": "کلانتر.webp",
+    "source_url": "https://static.vecteezy.com/system/resources/previews/008/715/403/original/a-sheriff-in-the-wild-west-wearing-a-cowboy-hat-and-a-gold-badge-flat-illustration-vector.jpg",
+    "source_site": "vecteezy",
+    "notes": "Sheriff, brown hat with gold star + star badge on chest. Softer flat style (no heavy outlines). Distinct from کابوی via the stars."
+  },
+  {
+    "role": "بمبر",
+    "file": "بمبر.webp",
+    "source_url": "https://img.magnific.com/vector-premium/hombre-sostiene-bomba-fusible-encendido-concepto-gran-problema-creador-problemas-conceptos-comerciales-o-peligro_531064-12132.jpg?semt=ais_hybrid&w=740&q=80",
+    "source_site": "magnific",
+    "notes": "First candidate (thin line-art man holding bomb) replaced; this one: man holding a big black round bomb with lit fuse, flat vector, white bg."
+  },
+  {
+    "role": "کابوی",
+    "file": "کابوی.webp",
+    "source_url": "https://cdn-icons-png.flaticon.com/512/3394/3394863.png",
+    "source_site": "flaticon",
+    "notes": "Cowboy bust, brown hat + red bandana, thick outlines. Distinct from کلانتر (no star)."
+  },
+  {
+    "role": "ساقی",
+    "file": "ساقی.webp",
+    "source_url": "https://cdn.iconscout.com/icon/premium/png-512-thumb/male-barista-4362236-3616899.png?f=webp&w=256",
+    "source_site": "iconscout",
+    "notes": "Bartender pouring a drink behind a bar, flat thick-outline, transparent bg."
+  }
+]
