@@ -3,8 +3,12 @@
 // and on Darkube/Liara-style PaaS: `npm start`, listens on process.env.PORT.
 //
 // Flow: app -> POST /send-code {phone} -> SMS.ir verify template SMS
-//       app -> POST /verify-code {phone, code} -> {customToken}
-//       app -> Firebase signInWithCustomToken(customToken)
+//       app -> POST /verify-code {phone, code}
+//              -> server exchanges the custom token with Identity
+//                 Toolkit (www.googleapis.com is 403 from Iran, so the
+//                 Android SDK signInWithCustomToken cannot do it there)
+//              -> {uid, idToken, refreshToken, expiresIn}
+//       app -> POST /refresh-token {refreshToken} -> fresh idToken
 //
 // Environment variables (set in the hosting panel, never in code/app):
 //   SMSIR_API_KEY                 SMS.ir panel API key
@@ -12,6 +16,8 @@
 //   SMSIR_CODE_PARAM              template parameter name (default CODE)
 //   FIREBASE_SERVICE_ACCOUNT_JSON full service-account JSON (one line)
 //   OTP_PEPPER                    random long string for code hashing
+//   FIREBASE_API_KEY              optional; defaults to the public
+//                                 client key already shipped in the APK
 //
 // OTPs and rate limits live in memory: one small instance is enough for
 // this service, and a restart only invalidates codes younger than 5 min.
@@ -25,6 +31,9 @@ const RESEND_COOLDOWN_MS = 60 * 1000;
 const MAX_SENDS_PER_PHONE_PER_HOUR = 5;
 const MAX_SENDS_PER_IP_PER_HOUR = 20;
 const MAX_VERIFY_ATTEMPTS = 5;
+// Public Firebase client API key (same one inside google-services.json /
+// the APK; not a secret). Env override wins.
+const DEFAULT_FIREBASE_API_KEY = "AIzaSyCLUx6xKHhFCeS_YHEmeKOlChI8XdBGGsw";
 
 const otps = new Map(); // phone -> {hash, attempts, expiresAt}
 const cooldowns = new Map(); // phone -> expiresAt
@@ -92,6 +101,40 @@ function mintCustomToken(env, phone) {
   signer.update(signingInput);
   const signature = signer.sign(sa.private_key);
   return `${signingInput}.${base64Url(signature)}`;
+}
+
+async function exchangeCustomToken(env, customToken) {
+  const key = env.FIREBASE_API_KEY || DEFAULT_FIREBASE_API_KEY;
+  const res = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${key}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: customToken, returnSecureToken: true }),
+    }
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.idToken || !data.refreshToken) {
+    throw new Error(`identitytoolkit exchange failed: HTTP ${res.status}`);
+  }
+  return data; // {localId, idToken, refreshToken, expiresIn, isNewUser}
+}
+
+async function refreshIdToken(env, refreshToken) {
+  const key = env.FIREBASE_API_KEY || DEFAULT_FIREBASE_API_KEY;
+  const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${key}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "refresh_token",
+      refresh_token: refreshToken,
+    }).toString(),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.id_token) {
+    throw new Error(`securetoken refresh failed: HTTP ${res.status}`);
+  }
+  return data; // {user_id, id_token, refresh_token, expires_in}
 }
 
 function sendJson(res, status, body) {
@@ -205,7 +248,42 @@ async function verifyCode(req, res, env) {
   }
   otps.delete(phone);
   const customToken = mintCustomToken(env, phone);
-  return sendJson(res, 200, { ok: true, customToken });
+  let session;
+  try {
+    session = await exchangeCustomToken(env, customToken);
+  } catch (e) {
+    console.error("token exchange failed:", e.message);
+    return sendJson(res, 502, { error: "ورود به سرویس انجام نشد؛ دوباره تلاش کنید" });
+  }
+  return sendJson(res, 200, {
+    ok: true,
+    uid: session.localId || `phone_98${phone.slice(1)}`,
+    phone,
+    idToken: session.idToken,
+    refreshToken: session.refreshToken,
+    expiresIn: Number(session.expiresIn || 3600),
+    isNewUser: !!session.isNewUser,
+  });
+}
+
+async function refreshToken(req, res, env) {
+  const body = await readBody(req);
+  const token = String(body.refreshToken || "");
+  if (!token) return sendJson(res, 400, { error: "نشست ورود یافت نشد" });
+  let data;
+  try {
+    data = await refreshIdToken(env, token);
+  } catch (e) {
+    console.error("token refresh failed:", e.message);
+    return sendJson(res, 401, { error: "نشست ورود منقضی شده است؛ دوباره وارد شوید" });
+  }
+  return sendJson(res, 200, {
+    ok: true,
+    uid: data.user_id,
+    idToken: data.id_token,
+    refreshToken: data.refresh_token || token,
+    expiresIn: Number(data.expires_in || 3600),
+  });
 }
 
 function createServer(env = process.env) {
@@ -221,6 +299,9 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/verify-code") {
         return await verifyCode(req, res, env);
       }
+      if (req.method === "POST" && url.pathname === "/refresh-token") {
+        return await refreshToken(req, res, env);
+      }
       return sendJson(res, 404, { error: "not found" });
     } catch {
       return sendJson(res, 500, { error: "خطای سرور" });
@@ -235,4 +316,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { normalizePhone, mintCustomToken, createServer, _otps: otps };
+module.exports = { normalizePhone, mintCustomToken, exchangeCustomToken, refreshIdToken, createServer, _otps: otps, _hmacHex: hmacHex };
