@@ -376,7 +376,7 @@ let catalogData=null;let openId=null;
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 // --- browser back/forward (History API): every overlay/view is a history entry ---
 let navDepth=0,navApplying=false;
-function pushView(state,hash){if(navApplying)return;navDepth++;try{history.pushState(Object.assign({},state,{depth:navDepth}),'',hash||location.hash)}catch(e){}}
+function pushView(state,hash){if(navApplying)return;const cur=history.state||{};if(cur.view===state.view&&((state.view==='bank'&&cur.tab===state.tab)||(state.view==='learn'&&cur.tab===state.tab)||(state.view==='section'&&cur.section===state.section)))return;if((state.view==='bank'&&cur.view==='bank')||(state.view==='learn'&&cur.view==='learn')){try{history.replaceState(Object.assign({},cur,state,{depth:navDepth}),'',hash||location.hash)}catch(e){}return}navDepth++;try{history.pushState(Object.assign({},state,{depth:navDepth}),'',hash||location.hash)}catch(e){}}
 function captureReturn(){try{const st=history.state||{};const ov=document.getElementById('bankOverlay');const upd=Object.assign({},st,{scroll:ov?ov.scrollTop:0,winScroll:window.scrollY});if(st.view==='bank'){upd.side=(typeof bankSide!=='undefined'?bankSide:'همه');const bs=document.getElementById('bankSearch');upd.search=bs?bs.value:''}history.replaceState(upd,'',location.href)}catch(e){}}
 function hideOverlays(){['qrOverlay','catalogOverlay','beginnerOverlay','detailOverlay','bankOverlay','learnOverlay','playOverlay','notifOverlay','settingsOverlay','profileOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
 function backView(){if(navDepth>0)history.back();else hideOverlays()}
@@ -644,7 +644,7 @@ async function loadBank(){
 }
 function openBank(tab,opts){bankTab=tab||'roles';hideOverlays();const ov=document.getElementById('bankOverlay');ov.classList.add('open');document.body.style.overflow='hidden';loadBank();drawBank();ov.scrollTop=(opts&&opts.scroll)||0;requestAnimationFrame(()=>{ov.scrollTop=(opts&&opts.scroll)||0});if(!opts||opts.push!==false)pushView({view:'bank',tab:bankTab},'#bank-'+bankTab)}
 function closeBank(){closeView(['bank','role','scenario','mvrole'])}
-function setBankTab(t){if(bankTab!==t){bankTab=t;drawBank();pushView({view:'bank',tab:t},'#bank-'+t)}}
+function setBankTab(t){if(bankTab!==t){bankTab=t;drawBank();document.getElementById('bankOverlay').scrollTop=0;try{history.replaceState(Object.assign({},history.state||{},{view:'bank',tab:t,depth:navDepth,scroll:0}),'','#bank-'+t)}catch(e){}}}
 function setBankSide(sd){bankSide=sd;drawBank()}
 function repoUrl(path){return 'https://raw.githubusercontent.com/mafiarulebook/mafiayab-files/main/'+path.split('/').map(encodeURIComponent).join('/')}
 function rolePhoto(r,cls){
@@ -654,6 +654,9 @@ function rolePhoto(r,cls){
  const urls=[];paths.forEach(x=>{urls.push(repoUrl(x));urls.push('https://cdn.jsdelivr.net/gh/mafiarulebook/mafiayab-files@main/'+x.split('/').map(encodeURIComponent).join('/'))});
  return `<img ${cls?'class="'+cls+'" ':''}src="${urls[0]}" alt="کارت ${escH(r.name)}" loading="lazy" data-fb="${urls.slice(1).join('|')}" onerror="const f=this.dataset.fb.split('|');if(f[0]){this.dataset.fb=f.slice(1).join('|');this.src=f[0]}else this.remove()">`;
 }
+function mvSymbol(r){const i=(r.info||'').toLowerCase();if(i.includes('killing'))return'🗡️';if(i.includes('protect'))return'🛡️';if(i.includes('informative'))return'🔍';if(i.includes('voting'))return'🗳️';if(i.includes('manipulat'))return'🎭';if(i.includes('misleading'))return'🪞';if(i.includes('communicat'))return'💬';if(i.includes('support'))return'🤝';if(i.includes('role-changing'))return'🔄';if(i.includes('mission')||i.includes('third party'))return'🎯';if(i.includes('linked'))return'🔗';if(i.includes('passive'))return'🌙';return'🌌'}
+function mvSchematic(r){const sym=mvSymbol(r);const ini=(r.nameEn||'MV').split(/\s+/).map(x=>x[0]).join('').slice(0,3).toUpperCase();const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><defs><radialGradient id="g" cx="50%" cy="38%"><stop offset="0%" stop-color="#7f1d3a"/><stop offset="55%" stop-color="#2a0f22"/><stop offset="100%" stop-color="#120812"/></radialGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="168" r="112" fill="none" stroke="#fbbf24" stroke-width="5"/><circle cx="200" cy="168" r="96" fill="rgba(255,255,255,.06)" stroke="#e11d48" stroke-width="2"/><text x="200" y="205" font-size="104" text-anchor="middle">${sym}</text><text x="200" y="332" font-family="Arial" font-size="42" font-weight="bold" fill="#fde68a" text-anchor="middle" letter-spacing="6">${ini}</text><text x="200" y="366" font-family="Arial" font-size="17" fill="#fca5a5" text-anchor="middle" letter-spacing="4">MULTIVERSE</text></svg>`;return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+function mvPhoto(r,cls){if(r.image)return rolePhoto({name:r.nameFa||r.nameEn,image:r.image,sideKey:'INDEPENDENT'},cls);return `<img ${cls?'class="'+cls+'" ':''}src="${mvSchematic(r)}" alt="کارت ${escH(r.nameFa||r.nameEn)}" loading="lazy">`}
 function drawBank(){
  document.getElementById('tabRoles').classList.toggle('on',bankTab==='roles');
  document.getElementById('tabScenarios').classList.toggle('on',bankTab==='scenarios');
@@ -672,7 +675,7 @@ function drawBank(){
   if(!bankMultiverse){body.innerHTML='<p class="lead">در حال بارگذاری بانک مولتی‌ورس…</p>';return}
   const hits=bankMultiverse.filter(r=>!q||normFa((r.nameFa||'')+' '+(r.nameEn||'')+' '+(r.info||'')).includes(q)||(r.nameEn||'').toLowerCase().includes(document.getElementById('bankSearch').value.trim().toLowerCase()));
   body.innerHTML=`<p class="lead">${fa(hits.length)} نقش مولتی‌ورس پیدا شد — همه نشان داده می‌شود</p>
-   <div class="bankgrid">${hits.map(r=>`<button class="bankitem" onclick="openMvByName('${escH(r.nameEn).replace(/'/g,"\\'")}')"><b>${escH(r.nameFa||r.nameEn)}</b><small dir="ltr">${escH(r.nameEn)}</small></button>`).join('')||'<p class="lead">نقشی پیدا نشد.</p>'}</div>`;
+   <div class="bankgrid">${hits.map(r=>`<button class="bankitem" onclick="openMvByName('${escH(r.nameEn).replace(/'/g,"\\'")}')">${mvPhoto(r,'bankthumb')}<b>${escH(r.nameFa||r.nameEn)}</b><small dir="ltr">${escH(r.nameEn)}</small></button>`).join('')||'<p class="lead">نقشی پیدا نشد.</p>'}</div>`;
  }else{
   chips.innerHTML='';
   if(!bankScenarios){body.innerHTML='<p class="lead">در حال بارگذاری سناریوها…</p>';return}
@@ -715,7 +718,7 @@ function openMvCard(r,opts){
  if(!opts||opts.push!==false)pushView({view:'mvrole',name:r.nameEn},'#mvrole');
  document.getElementById('bankBody').innerHTML=`
   <button class="backbtn" onclick="backView()">← همه‌ی نقش‌های مولتی‌ورس</button>
-  <div class="rolebig ind"><h2>${escH(r.nameFa||r.nameEn)}</h2>
+  <div class="rolebig ind">${mvPhoto(r)}<h2>${escH(r.nameFa||r.nameEn)}</h2>
    <div dir="ltr">${escH(r.nameEn)}</div>
    ${r.info?`<p><small dir="ltr">${escH(r.info)}</small></p>`:''}
    ${r.textFa?`<p>${escH(r.textFa)}</p>`:''}
@@ -886,7 +889,7 @@ async function loadLearn(){
 }
 function openLearn(tab,opts){learnTab=tab||'behavior';hideOverlays();const o=document.getElementById('learnOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';loadLearn();drawLearn();if(!opts||opts.push!==false)pushView({view:'learn',tab:learnTab},'#learn-'+learnTab)}
 function closeLearn(){closeView(['learn','beginner'])}
-function setLearnTab(t){if(learnTab!==t){learnTab=t;document.getElementById('learnSearch').value='';drawLearn();document.getElementById('learnOverlay').scrollTop=0;pushView({view:'learn',tab:t},'#learn-'+t)}}
+function setLearnTab(t){if(learnTab!==t){learnTab=t;document.getElementById('learnSearch').value='';drawLearn();document.getElementById('learnOverlay').scrollTop=0;history.replaceState(Object.assign({},history.state||{},{view:'learn',tab:t,depth:navDepth}),'','#learn-'+t)}}
 function drawLearn(){
  document.querySelectorAll('.learntab').forEach(x=>x.classList.toggle('on',x.dataset.learn===learnTab));
  const titles={behavior:'🧠 رفتارشناسی',guides:'🎙️ گردانندگی',glossary:'📖 واژه‌نامه',faq:'❓ سؤالات متداول'};
