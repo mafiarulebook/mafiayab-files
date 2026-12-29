@@ -320,6 +320,7 @@ function profileFromDoc(doc, fallbackPhone) {
     displayName: sv("displayName"), city: sv("city"),
     age: (f.age && f.age.integerValue) || sv("age"),
     email: sv("email"), mafiaPage: sv("mafiaPage"), instagram: sv("instagram"),
+    username: sv("username"),
     mobileNumber: sv("mobileNumber") || sv("phoneNumber") || fallbackPhone || "",
   };
 }
@@ -345,7 +346,7 @@ async function getProfile(req, res, env) {
     const now = new Date().toISOString();
     const fields = {
       userId: { stringValue: auth.uid },
-      username: { stringValue: "user" + auth.phone.replace(/\D/g, "").slice(-10) },
+      username: { stringValue: auth.phone ? "user" + auth.phone.replace(/\D/g, "").slice(-10) : "user" + auth.uid.slice(0,10).toLowerCase() },
       displayName: { stringValue: "" }, mobileNumber: { stringValue: auth.phone },
       email: { stringValue: "" }, phoneNumber: { stringValue: auth.phone },
       createdAt: { timestampValue: now }, updatedAt: { timestampValue: now },
@@ -388,6 +389,117 @@ async function saveProfile(req, res, env) {
   return sendJson(res, 200, { ok: true, profile: profileFromDoc(r.data, auth.phone) });
 }
 
+
+// --- username/password (same Firebase Auth account as app) + favorites ---
+const FS_BASE="https://firestore.googleapis.com/v1/projects/gen-lang-client-0958476640/databases/ai-studio-android-9eed87e3-6a2d-49db-9ac3-dc419e5a984e/documents";
+let adminTok=null,adminExp=0;
+async function adminToken(env){
+  if(adminTok&&adminExp>Date.now()+60000)return adminTok;
+  const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
+  const now=Math.floor(Date.now()/1000);
+  const input=base64Url(JSON.stringify({alg:"RS256",typ:"JWT"}))+"."+base64Url(JSON.stringify({iss:sa.client_email,scope:"https://www.googleapis.com/auth/datastore",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600}));
+  const signer=crypto.createSign("RSA-SHA256");signer.update(input);
+  const jwt=input+"."+base64Url(signer.sign(sa.private_key));
+  const res=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion:jwt}).toString()});
+  const d=await res.json().catch(()=>({}));
+  if(!res.ok||!d.access_token)throw new Error("admin token failed "+res.status);
+  adminTok=d.access_token;adminExp=Date.now()+(d.expires_in||3600)*1000;return adminTok;
+}
+async function findUserByUsername(env,username){
+  const tok=await adminToken(env);
+  const res=await fetch(FS_BASE+":runQuery",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"users"}],where:{fieldFilter:{field:{fieldPath:"username"},op:"EQUAL",value:{stringValue:username}}},limit:5}})});
+  const d=await res.json().catch(()=>[]);
+  if(!res.ok||!Array.isArray(d))return [];
+  return d.filter(x=>x.document).map(x=>({uid:x.document.name.split("/").pop(),profile:profileFromDoc(x.document,"")}));
+}
+async function identity(env,path,body){
+  const key=env.FIREBASE_API_KEY||DEFAULT_FIREBASE_API_KEY;
+  const res=await fetch(`https://identitytoolkit.googleapis.com/v1/${path}?key=${key}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d=await res.json().catch(()=>({}));return{status:res.status,ok:res.ok,data:d};
+}
+const synthEmail=u=>u+"@users.mafiayab.ir";
+async function setPassword(req,res,env){
+  const body=await readBody(req);
+  const auth=body.idToken&&await verifyIdToken(env,String(body.idToken));
+  if(!auth)return sendJson(res,401,{error:"نشست ورود معتبر نیست؛ دوباره وارد شوید",code:"auth-invalid"});
+  const username=String(body.username||"").trim().toLowerCase().replace(/^@/,"");
+  const password=String(body.password||"");
+  if(!/^[a-z0-9._]{3,30}$/.test(username))return sendJson(res,400,{error:"نام کاربری باید ۳ تا ۳۰ حرف انگلیسی، عدد، نقطه یا زیرخط باشد",code:"username-invalid"});
+  if(password.length<6)return sendJson(res,400,{error:"رمز عبور حداقل ۶ حرف باشد",code:"password-weak"});
+  const taken=await findUserByUsername(env,username).catch(()=>[]);
+  if(taken.some(u=>u.uid!==auth.uid))return sendJson(res,409,{error:"این نام کاربری گرفته شده است؛ یکی دیگر انتخاب کن",code:"username-taken"});
+  const cur=await firestoreDoc(auth.uid,String(body.idToken),"GET");
+  const prof=cur.ok?profileFromDoc(cur.data,auth.phone):{};
+  const email=(prof.email&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(prof.email))?prof.email:synthEmail(username);
+  const up=await identity(env,"accounts:update",{idToken:String(body.idToken),email,password,returnSecureToken:true});
+  if(!up.ok){
+    const m=(up.data.error&&up.data.error.message)||"";
+    if(m.includes("EMAIL_EXISTS"))return sendJson(res,409,{error:"این ایمیل/نام کاربری روی حساب دیگری ثبت شده است",code:"email-exists"});
+    console.error("set password failed",up.status,m);
+    return sendJson(res,502,{error:"ثبت رمز انجام نشد",code:"identity-"+up.status,detail:m});
+  }
+  const fields={username:{stringValue:username},email:{stringValue:email},updatedAt:{timestampValue:new Date().toISOString()}};
+  await firestoreDoc(auth.uid,up.data.idToken||String(body.idToken),"PATCH",fields,Object.keys(fields));
+  return sendJson(res,200,{ok:true,username,email,uid:auth.uid,idToken:up.data.idToken,refreshToken:up.data.refreshToken,expiresIn:Number(up.data.expiresIn||3600)});
+}
+async function loginPassword(req,res,env){
+  const body=await readBody(req);
+  const username=String(body.username||"").trim().toLowerCase().replace(/^@/,"");
+  const password=String(body.password||"");
+  if(!username||!password)return sendJson(res,400,{error:"نام کاربری و رمز عبور را وارد کن"});
+  const ip=String(req.headers["x-forwarded-for"]||req.socket.remoteAddress||"unknown").split(",")[0].trim();
+  if(!bumpCounter(`pwlogin-ip:${ip}`,30))return sendJson(res,429,{error:"تلاش ورود زیاد شد؛ کمی صبر کن"});
+  let email=username.includes("@")?username:"",phone="";
+  if(!email){
+    const found=await findUserByUsername(env,username).catch(()=>[]);
+    if(found.length){email=found[0].profile.email||synthEmail(username);phone=found[0].profile.mobileNumber||""}
+    else email=synthEmail(username);
+  }
+  const r=await identity(env,"accounts:signInWithPassword",{email,password,returnSecureToken:true});
+  if(!r.ok)return sendJson(res,401,{error:"نام کاربری یا رمز عبور درست نیست",code:"login-invalid"});
+  if(!phone){const cur=await firestoreDoc(r.data.localId,r.data.idToken,"GET");if(cur.ok)phone=profileFromDoc(cur.data,"").mobileNumber}
+  return sendJson(res,200,{ok:true,uid:r.data.localId,phone,email,idToken:r.data.idToken,refreshToken:r.data.refreshToken,expiresIn:Number(r.data.expiresIn||3600)});
+}
+async function fsDoc(path,idToken,method,fields,mask){
+  let url=FS_BASE+"/"+path;
+  if(mask)url+="?"+mask.map(k=>"updateMask.fieldPaths="+k).join("&");
+  const res=await fetch(url,{method,headers:{Authorization:"Bearer "+idToken,"Content-Type":"application/json"},body:fields?JSON.stringify({fields}):undefined});
+  const data=await res.json().catch(()=>({}));return{status:res.status,ok:res.ok,data};
+}
+const arrVals=(doc,k)=>(((doc&&doc.fields&&doc.fields[k]&&doc.fields[k].arrayValue&&doc.fields[k].arrayValue.values)||[]).map(v=>v.stringValue).filter(Boolean));
+async function getFavorites(req,res,env){
+  const body=await readBody(req);
+  const auth=body.idToken&&await verifyIdToken(env,String(body.idToken));
+  if(!auth)return sendJson(res,401,{error:"نشست ورود معتبر نیست",code:"auth-invalid"});
+  const r=await fsDoc("user_likes/"+encodeURIComponent(auth.uid),String(body.idToken),"GET");
+  if(r.status===404)return sendJson(res,200,{ok:true,items:[],dislikeItems:[]});
+  if(!r.ok)return sendJson(res,502,{error:"خواندن علاقه‌مندی‌ها انجام نشد",code:"firestore-"+r.status});
+  return sendJson(res,200,{ok:true,items:arrVals(r.data,"items"),dislikeItems:arrVals(r.data,"dislikeItems")});
+}
+async function toggleFavorite(req,res,env){
+  const body=await readBody(req);
+  const auth=body.idToken&&await verifyIdToken(env,String(body.idToken));
+  if(!auth)return sendJson(res,401,{error:"برای علاقه‌مندی اول وارد حساب شو",code:"auth-invalid"});
+  const itemKey=String(body.itemKey||"").trim().slice(0,200);
+  if(!/^(page_|role_|scenario_|card_|multiverse_).+/.test(itemKey))return sendJson(res,400,{error:"آیتم درست نیست",code:"item-invalid"});
+  const tok=String(body.idToken);
+  const cur=await fsDoc("user_likes/"+encodeURIComponent(auth.uid),tok,"GET");
+  let items=cur.ok?arrVals(cur.data,"items"):[];
+  let dislikes=cur.ok?arrVals(cur.data,"dislikeItems"):[];
+  const was=items.includes(itemKey),wasDis=dislikes.includes(itemKey);
+  items=was?items.filter(x=>x!==itemKey):[...items,itemKey];
+  dislikes=dislikes.filter(x=>x!==itemKey);
+  const fields={items:{arrayValue:{values:items.map(v=>({stringValue:v}))}},dislikeItems:{arrayValue:{values:dislikes.map(v=>({stringValue:v}))}}};
+  const w=await fsDoc("user_likes/"+encodeURIComponent(auth.uid),tok,"PATCH",fields,Object.keys(fields));
+  if(!w.ok)return sendJson(res,502,{error:"ذخیره علاقه‌مندی انجام نشد",code:"firestore-"+w.status});
+  // like counter, same shape as app likes/{itemKey}
+  const like=await fsDoc("likes/"+encodeURIComponent(itemKey),tok,"GET");
+  const cnt=like.ok?Number((like.data.fields&&like.data.fields.count&&like.data.fields.count.integerValue)||0):0;
+  const dcnt=like.ok?Number((like.data.fields&&like.data.fields.dislikeCount&&like.data.fields.dislikeCount.integerValue)||0):0;
+  await fsDoc("likes/"+encodeURIComponent(itemKey),tok,"PATCH",{count:{integerValue:String(Math.max(0,cnt+(was?-1:1)))},dislikeCount:{integerValue:String(Math.max(0,dcnt+(wasDis?-1:0)))}},["count","dislikeCount"]);
+  return sendJson(res,200,{ok:true,items,dislikeItems:dislikes,liked:!was});
+}
+
 function createServer(env = process.env) {
   return http.createServer(async (req, res) => { res._req=req; if(req.method==="OPTIONS"){res.writeHead(204,corsHeaders(req));return res.end();}
     try {
@@ -410,6 +522,10 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/profile/save") {
         return await saveProfile(req, res, env);
       }
+      if (req.method === "POST" && url.pathname === "/set-password") return await setPassword(req,res,env);
+      if (req.method === "POST" && url.pathname === "/login-password") return await loginPassword(req,res,env);
+      if (req.method === "POST" && url.pathname === "/favorites") return await getFavorites(req,res,env);
+      if (req.method === "POST" && url.pathname === "/favorites/toggle") return await toggleFavorite(req,res,env);
       return sendJson(res, 404, { error: "not found" });
     } catch {
       return sendJson(res, 500, { error: "خطای سرور" });
