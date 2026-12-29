@@ -149,13 +149,13 @@ function sendJson(res, status, body, req) {
   res.end(text);
 }
 
-function readBody(req) {
+function readBody(req, maxBytes) {
   return new Promise((resolve) => {
     let size = 0;
     const chunks = [];
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > 10 * 1024) {
+      if (size > (maxBytes || 10 * 1024)) {
         resolve({});
         req.destroy();
         return;
@@ -263,6 +263,9 @@ async function verifyCode(req, res, env) {
     console.error("token exchange failed:", e.message);
     return sendJson(res, 502, { error: "ورود به سرویس انجام نشد؛ دوباره تلاش کنید" });
   }
+  if (await profileDisabled(env, session.localId || `phone_98${phone.slice(1)}`, session.idToken)) {
+    return sendJson(res, 403, { error: "این حساب غیرفعال شده است", code: "account-disabled" });
+  }
   return sendJson(res, 200, {
     ok: true,
     uid: session.localId || `phone_98${phone.slice(1)}`,
@@ -321,6 +324,10 @@ function profileFromDoc(doc, fallbackPhone) {
     age: (f.age && f.age.integerValue) || sv("age"),
     email: sv("email"), mafiaPage: sv("mafiaPage"), instagram: sv("instagram"),
     username: sv("username"),
+    photo: sv("photo"),
+    notifUpdates: !(f.notifUpdates && f.notifUpdates.booleanValue === false),
+    twoFactor: !!(f.twoFactor && f.twoFactor.booleanValue),
+    disabled: !!(f.disabled && f.disabled.booleanValue),
     mobileNumber: sv("mobileNumber") || sv("phoneNumber") || fallbackPhone || "",
   };
 }
@@ -466,6 +473,7 @@ async function loginPassword(req,res,env){
   }
   const r=await identity(env,"accounts:signInWithPassword",{email,password,returnSecureToken:true});
   if(!r.ok)return sendJson(res,401,{error:"نام کاربری یا رمز عبور درست نیست",code:"login-invalid"});
+  if(await profileDisabled(env,r.data.localId,r.data.idToken))return sendJson(res,403,{error:"این حساب غیرفعال شده است",code:"account-disabled"});
   if(!phone){const cur=await firestoreDoc(r.data.localId,r.data.idToken,"GET");if(cur.ok)phone=profileFromDoc(cur.data,"").mobileNumber}
   return sendJson(res,200,{ok:true,uid:r.data.localId,phone,email,idToken:r.data.idToken,refreshToken:r.data.refreshToken,expiresIn:Number(r.data.expiresIn||3600)});
 }
@@ -509,6 +517,79 @@ async function toggleFavorite(req,res,env){
   return sendJson(res,200,{ok:true,items,dislikeItems:dislikes,liked:!was});
 }
 
+
+async function fsAdminPatch(env, uid, fields) {
+  const tok = await adminToken(env);
+  const url = FS_BASE + "/users/" + encodeURIComponent(uid) + "?" +
+    Object.keys(fields).map((k) => "updateMask.fieldPaths=" + k).join("&");
+  const res = await fetch(url, { method: "PATCH",
+    headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields }) });
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, ok: res.ok, data };
+}
+async function saveSettings(req, res, env) {
+  const body = await readBody(req, 300 * 1024);
+  const auth = body.idToken && await verifyIdToken(env, String(body.idToken));
+  if (!auth) return sendJson(res, 401, { error: "نشست ورود معتبر نیست؛ دوباره وارد شوید", code: "auth-invalid" });
+  const st = body.settings || {};
+  const fields = {};
+  if (st.photo !== undefined) {
+    const photo = String(st.photo || "");
+    if (photo && !/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(photo)) {
+      return sendJson(res, 400, { error: "فرمت تصویر درست نیست", code: "photo-invalid" });
+    }
+    if (photo.length > 220 * 1024) return sendJson(res, 400, { error: "حجم تصویر زیاد است", code: "photo-large" });
+    fields.photo = { stringValue: photo };
+  }
+  if (st.notifUpdates !== undefined) fields.notifUpdates = { booleanValue: !!st.notifUpdates };
+  if (st.twoFactor !== undefined) fields.twoFactor = { booleanValue: !!st.twoFactor };
+  if (st.disabled !== undefined) fields.disabled = { booleanValue: !!st.disabled };
+  if (!Object.keys(fields).length) return sendJson(res, 400, { error: "تنظیمی فرستاده نشد", code: "settings-empty" });
+  fields.updatedAt = { timestampValue: new Date().toISOString() };
+  const r = await fsAdminPatch(env, auth.uid, fields);
+  if (!r.ok) return sendJson(res, 502, { error: "ذخیره تنظیمات انجام نشد", code: "firestore-" + r.status });
+  return sendJson(res, 200, { ok: true, profile: profileFromDoc(r.data, auth.phone) });
+}
+async function changeEmail(req, res, env) {
+  const body = await readBody(req);
+  const auth = body.idToken && await verifyIdToken(env, String(body.idToken));
+  if (!auth) return sendJson(res, 401, { error: "نشست ورود معتبر نیست؛ دوباره وارد شوید", code: "auth-invalid" });
+  const email = String(body.email || "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 140) {
+    return sendJson(res, 400, { error: "ایمیل درست نیست", code: "email-invalid" });
+  }
+  try {
+    const tok = await adminToken(env);
+    const r = await fetch("https://identitytoolkit.googleapis.com/v1/projects/gen-lang-client-0958476640/accounts:update",
+      { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" },
+        body: JSON.stringify({ localId: auth.uid, email, emailVerified: true }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const m = (d.error && d.error.message) || "";
+      if (m.includes("EMAIL_EXISTS") || m.includes("already exists")) {
+        return sendJson(res, 409, { error: "این ایمیل روی حساب دیگری ثبت شده است", code: "email-exists" });
+      }
+      console.error("change email failed", r.status, m);
+      return sendJson(res, 502, { error: "تغییر ایمیل انجام نشد", code: "identity-" + r.status });
+    }
+  } catch (e) {
+    return sendJson(res, 502, { error: "تغییر ایمیل انجام نشد", code: "identity-0" });
+  }
+  const r = await fsAdminPatch(env, auth.uid, {
+    email: { stringValue: email },
+    updatedAt: { timestampValue: new Date().toISOString() },
+  });
+  if (!r.ok) return sendJson(res, 502, { error: "ذخیره ایمیل انجام نشد", code: "firestore-" + r.status });
+  return sendJson(res, 200, { ok: true, email, profile: profileFromDoc(r.data, auth.phone) });
+}
+async function profileDisabled(env, uid, idToken) {
+  try {
+    const r = await firestoreDoc(uid, idToken, "GET");
+    return r.ok && profileFromDoc(r.data, "").disabled;
+  } catch { return false; }
+}
+
 function createServer(env = process.env) {
   return http.createServer(async (req, res) => { res._req=req; if(req.method==="OPTIONS"){res.writeHead(204,corsHeaders(req));return res.end();}
     try {
@@ -531,6 +612,8 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/profile/save") {
         return await saveProfile(req, res, env);
       }
+      if (req.method === "POST" && url.pathname === "/profile/settings") return await saveSettings(req,res,env);
+      if (req.method === "POST" && url.pathname === "/profile/email") return await changeEmail(req,res,env);
       if (req.method === "POST" && url.pathname === "/set-password") return await setPassword(req,res,env);
       if (req.method === "POST" && url.pathname === "/login-password") return await loginPassword(req,res,env);
       if (req.method === "POST" && url.pathname === "/favorites") return await getFavorites(req,res,env);

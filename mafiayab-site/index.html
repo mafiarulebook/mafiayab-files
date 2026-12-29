@@ -161,10 +161,37 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 .notifpanel{max-width:520px;margin:70px auto 0;background:#1a1114;border:1px solid #7f1d1d;border-radius:22px;padding:18px;max-height:calc(100vh - 110px);overflow-y:auto;width:calc(100% - 28px)}
 .notifpanel h3{margin:0 0 4px;font-size:20px}.notifitem{display:flex;gap:12px;background:#12090b;border:1px solid #3f1d24;border-radius:16px;padding:14px;margin:10px 0;text-align:right;width:100%;color:#fff;font-family:inherit;cursor:pointer}
 .notifitem.unread{border-color:#f59e0b}.notifitem .nic{font-size:26px}.notifitem b{display:block;margin-bottom:4px}.notifitem p{margin:0;color:#e7d5d9;line-height:1.9;font-size:14px}.notifitem small{color:#fca5a5}
+/* user menu + settings (SMS.ir style) */
+.userwrap{position:absolute;top:14px;inset-inline-start:14px;z-index:5;display:flex;gap:8px;align-items:center}
+.userwrap .userbtn{position:static;display:flex;align-items:center;gap:8px}
+.userwrap .notifbtn{position:relative;top:auto;inset-inline-end:auto}
+.useravatar{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#3f1d24;display:grid;place-items:center;font-size:16px;flex:none}
+.usermenu{display:none;position:absolute;top:58px;inset-inline-start:14px;z-index:6;background:#1a1114;border:1px solid #7f1d1d;border-radius:18px;padding:10px;min-width:240px;box-shadow:0 18px 50px rgba(0,0,0,.6);text-align:right}
+.usermenu.open{display:block}
+.usermenu .umhead{padding:10px 12px;border-bottom:1px solid #3f1d24;margin-bottom:6px}
+.usermenu .umhead small{color:#fca5a5;display:block}
+.umitem{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:#fff;font-family:inherit;font-size:15px;text-align:right;padding:12px;border-radius:12px;cursor:pointer}
+.umitem:hover{background:#450a0a}.umitem.danger{color:#fb7185;font-weight:900}
+#settingsOverlay{display:none;position:fixed;inset:0;background:#0d0a0b;z-index:150;overflow-y:auto}#settingsOverlay.open{display:block}
+.settabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.settab{background:#1a1114;border:1px solid #3f1d24;color:#fff;border-radius:999px;padding:10px 14px;font-family:inherit;font-weight:900;cursor:pointer;font-size:13px}
+.settab.on{background:#e11d48}
+.setpane{display:none;background:#1a1114;border:1px solid #3f1d24;border-radius:20px;padding:20px;line-height:2}
+.setpane.on{display:block}
+.setpane input[type=email]{width:min(340px,92%);padding:12px 16px;border-radius:14px;border:1px solid #7f1d1d;background:#12090b;color:#fff;font-family:inherit;font-size:16px}
+.bigavatar{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #e11d48;background:#3f1d24;display:grid;place-items:center;font-size:52px;margin:0 auto}
+.switchrow{display:flex;justify-content:space-between;align-items:center;gap:14px;background:#12090b;border:1px solid #3f1d24;border-radius:16px;padding:14px 16px;margin:10px 0}
+.switchrow input{width:24px;height:24px;accent-color:#e11d48;flex:none}
 .bankthumb{width:64px;height:64px;object-fit:cover;border-radius:12px;display:block;margin:0 auto 6px}
 </style></head><body><div class="wrap">
 
-<section class="hero" id="home"><button class="userbtn" id="userBtn" onclick="openAuth()">👤 کاربر / ورود</button><button class="notifbtn" id="notifBtn" onclick="openNotifs()" aria-label="اعلان‌ها">🔔<span class="notifbadge" id="notifBadge" style="display:none"></span></button><img class="herologo" src="assets/logo.webp" alt="لوگوی مافیایاب"><div class="logo">مافیا<span>یاب</span></div>
+<section class="hero" id="home"><div class="userwrap"><button class="userbtn" id="userBtn" onclick="toggleUserMenu(event)" aria-haspopup="menu"><span class="useravatar" id="userAvatar">👤</span><span id="userBtnName">کاربر / ورود</span><span id="userCaret" style="display:none">▾</span></button><button class="notifbtn" id="notifBtn" onclick="openNotifs()" aria-label="اعلان‌ها">🔔<span class="notifbadge" id="notifBadge" style="display:none"></span></button></div>
+<div class="usermenu" id="userMenu" role="menu">
+<div class="umhead"><b id="umName">کاربر</b><small>حساب مافیایاب ✓</small></div>
+<button class="umitem" onclick="closeUserMenu();openMyProfile()">👤 مشخصات من</button>
+<button class="umitem" onclick="closeUserMenu();openSettings()">⚙️ تنظیمات حساب کاربری</button>
+<button class="umitem danger" onclick="closeUserMenu();logoutAuth()">↩️ خروج</button>
+</div><img class="herologo" src="assets/logo.webp" alt="لوگوی مافیایاب"><div class="logo">مافیا<span>یاب</span></div>
 <div class="slogan">شب که میشه، شهر بیدار میشه…</div>
 <p class="sub">بانک نقش و سناریو و کاتالوگ پیج‌های مافیا در سراسر ایران — همه در یک جا. اتاق QR پخش نقش به‌زودی می‌آید.</p>
 <div class="btns"><a class="btn" href="#qr">🎴 اتاق QR (به‌زودی)</a><a class="btn gold" href="#tonight">📍 امشب کجا بازی هست؟</a><a class="btn alt" href="#beginner">🎓 تازه‌کارم</a><a class="btn" href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود نرم‌افزار از بازار</a><a class="btn alt" href="https://myket.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود از مایکت</a></div></section>
@@ -296,6 +323,47 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div id="playBody"></div>
 <button class="backbtn" onclick="closePlay()" style="margin-top:16px">← بازگشت به سایت</button>
 </div></div>
+<div id="settingsOverlay" role="dialog" aria-modal="true"><div class="detailwrap">
+<button class="backbtn" onclick="closeSettings()">← بازگشت</button>
+<h2 style="margin-top:0">⚙️ تنظیمات <span>حساب کاربری</span></h2>
+<div class="settabs">
+<button class="settab on" data-settab="photo" onclick="setSettingsTab('photo')">تصویر پروفایل</button>
+<button class="settab" data-settab="login" onclick="setSettingsTab('login')">اطلاعات ورود</button>
+<button class="settab" data-settab="email" onclick="setSettingsTab('email')">تغییر ایمیل</button>
+<button class="settab" data-settab="password" onclick="setSettingsTab('password')">مدیریت رمز عبور</button>
+<button class="settab" data-settab="notif" onclick="setSettingsTab('notif')">اعلان‌های آپدیت</button>
+<button class="settab" data-settab="disable" onclick="setSettingsTab('disable')">غیرفعال‌سازی حساب</button>
+<button class="settab" data-settab="twofa" onclick="setSettingsTab('twofa')">ورود دو مرحله‌ای</button>
+</div>
+<div class="setpane on" id="setpane-photo" style="text-align:center">
+<div class="bigavatar" id="settingsAvatar">👤</div>
+<p style="opacity:.85">حداکثر سایز عکس ۱ مگابایت است. فرمت‌های مجاز: JPG, PNG, JPEG</p>
+<input type="file" id="avatarFile" accept="image/jpeg,image/png" style="display:none" onchange="uploadAvatar(this)">
+<button class="btn gold" onclick="document.getElementById('avatarFile').click()">⬆️ آپلود تصویر</button>
+<button class="btn ghost" onclick="deleteAvatar()">🗑️ حذف تصویر</button>
+<p id="avatarMsg" style="color:#fbbf24;min-height:28px"></p></div>
+<div class="setpane" id="setpane-login"><b>اطلاعات ورود</b><div id="loginInfo" style="margin-top:10px"></div>
+<p style="opacity:.85">حساب سایت و اپ یکی است؛ با شماره تلفن و کد پیامکی یا با نام کاربری و رمز وارد می‌شوی و تا خودت خروج نزنی، روی همین مرورگر می‌مانی.</p></div>
+<div class="setpane" id="setpane-email"><b>تغییر ایمیل</b>
+<p style="opacity:.85">ایمیل جدید را وارد کن؛ برای ورود به اپ با ایمیل و رمز هم همین ایمیل استفاده می‌شود.</p>
+<input type="email" id="settingsEmail" dir="ltr" style="text-align:left" placeholder="example@mail.com">
+<div style="margin-top:14px"><button class="btn gold" id="emailSaveBtn" onclick="changeEmail()">💾 ذخیره ایمیل</button></div>
+<p id="emailMsg" style="color:#fbbf24;min-height:28px"></p></div>
+<div class="setpane" id="setpane-password"><b>مدیریت رمز عبور</b>
+<p style="opacity:.85">نام کاربری و رمزت را اینجا ثبت یا عوض کن تا بدون کد پیامکی در سایت و اپ وارد شوی.</p>
+<button class="btn" onclick="closeSettings();openAuth();setTimeout(()=>{var i=document.getElementById('profUsername');if(i)i.focus()},700)">🔑 رفتن به ثبت / تغییر رمز</button></div>
+<div class="setpane" id="setpane-notif"><b>اعلان‌های آپدیت</b>
+<div class="switchrow"><span>🔔 وقتی آپدیت جدیدی بیاید، روی زنگوله اعلان نشان بده</span><input type="checkbox" id="notifToggle" onchange="toggleNotifUpdates(this.checked)"></div>
+<p id="notifSetMsg" style="color:#fbbf24;min-height:28px"></p></div>
+<div class="setpane" id="setpane-disable"><b>غیرفعال‌سازی حساب</b>
+<p style="opacity:.85">با غیرفعال‌سازی، از حسابت خارج می‌شوی و ورود با این حساب بسته می‌شود تا وقتی دوباره فعالش کنی. اطلاعاتت حذف نمی‌شود.</p>
+<button class="btn" id="disableBtn" onclick="disableAccount()">⛔ غیرفعال‌سازی حساب</button>
+<p id="disableMsg" style="color:#fbbf24;min-height:28px"></p></div>
+<div class="setpane" id="setpane-twofa"><b>ورود دو مرحله‌ای</b>
+<div class="switchrow"><span>📩 کد پیامکی به‌عنوان قدم دوم ورود</span><input type="checkbox" id="twofaToggle" onchange="toggleTwoFactor(this.checked)"></div>
+<p style="opacity:.85">وقتی روشن باشد، بعد از ورود با رمز هم کد پیامکی به شماره‌ات می‌آید و باید آن را وارد کنی تا وارد شوی؛ یک لایه امنیت اضافه روی حسابت است.</p>
+<p id="twofaMsg" style="color:#fbbf24;min-height:28px"></p></div>
+</div></div>
 <div id="notifOverlay" onclick="if(event.target===this)closeNotifs()"><div class="notifpanel" role="dialog" aria-label="اعلان‌ها">
 <div style="display:flex;justify-content:space-between;align-items:center"><h3>🔔 اعلان‌ها</h3><button class="backbtn" style="margin:0" onclick="closeNotifs()">✖ بستن</button></div>
 <p class="lead" style="margin:4px 0 8px">آپدیت‌های سایت و نرم‌افزار اینجا می‌آید.</p>
@@ -309,7 +377,7 @@ const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 // --- browser back/forward (History API): every overlay/view is a history entry ---
 let navDepth=0,navApplying=false;
 function pushView(state,hash){if(navApplying)return;navDepth++;try{history.pushState(Object.assign({},state,{depth:navDepth}),'',hash||location.hash)}catch(e){}}
-function hideOverlays(){['detailOverlay','bankOverlay','learnOverlay','playOverlay','notifOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
+function hideOverlays(){['detailOverlay','bankOverlay','learnOverlay','playOverlay','notifOverlay','settingsOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
 function backView(){if(navDepth>0)history.back();else hideOverlays()}
 function closeView(views){const st=history.state;if(st&&views.indexOf(st.view)>=0&&navDepth>0)history.back();else hideOverlays()}
 function applyView(st){
@@ -878,11 +946,11 @@ window.editProfile=function(){$('profSummaryWrap').style.display='none';$('profF
 function updateProfileView(p){if(profileHasData(p))collapseProfile(p);else{$('profFormWrap').style.display='block';$('profSummaryWrap').style.display='none'}}
 async function showUser(sess){const prof=await syncProfile(sess);
   $('authLoggedOut').style.display='none';$('authLoggedIn').style.display='block';
-  $('authTitle').textContent=prof.displayName?('سلام '+prof.displayName):'وارد شدی 🎉';document.getElementById('userBtn').textContent='👤 '+(prof.displayName||'کاربر');window._prof=prof;$('profName').value=prof.displayName||'';$('profCity').value=prof.city||'';$('profAge').value=prof.age||'';$('profEmail').value=prof.email||'';$('profMafiaPage').value=prof.mafiaPage||'';$('profInstagram').value=prof.instagram||'';if($('profUsername'))$('profUsername').value=prof.username||'';updateProfileView(prof);loadFavorites(sess);
+  $('authTitle').textContent=prof.displayName?('سلام '+prof.displayName):'وارد شدی 🎉';window._prof=prof;setUserHeader(prof);$('profName').value=prof.displayName||'';$('profCity').value=prof.city||'';$('profAge').value=prof.age||'';$('profEmail').value=prof.email||'';$('profMafiaPage').value=prof.mafiaPage||'';$('profInstagram').value=prof.instagram||'';if($('profUsername'))$('profUsername').value=prof.username||'';updateProfileView(prof);loadFavorites(sess);
   $('authText').textContent='حسابت با اپلیکیشن یکی است و اطلاعاتت در فایربیس ذخیره می‌شود.';
   $('authUserInfo').textContent='📱 '+mask(prof.mobileNumber||sess.phone||'');}
 function showGuest(){$('authLoggedOut').style.display='block';$('authLoggedIn').style.display='none';
-  $('authTitle').textContent='مهمان مافیایاب';document.getElementById('userBtn').textContent='👤 کاربر / ورود';
+  $('authTitle').textContent='مهمان مافیایاب';{const n=$('userBtnName');if(n)n.textContent='کاربر / ورود';const c=$('userCaret');if(c)c.style.display='none';const av=$('userAvatar');if(av)av.textContent='👤';closeUserMenu()}
   $('authText').textContent='با شماره تلفن وارد شو؛ کد پیامکی می‌آید و همان حساب اپلیکیشن است. مهمان هم می‌توانی از بانک و کاتالوگ استفاده کنی.'}
 window.verifyAuthCode=async function(){const code=faNum($('authCode').value).replace(/\D/g,'');if(!pendingPhone){msg('اول کد پیامکی بگیر.');return}
  $('authVerifyBtn').disabled=true;msg('در حال ورود…');
@@ -890,14 +958,55 @@ window.verifyAuthCode=async function(){const code=faNum($('authCode').value).rep
  catch(e){msg(e.message||'کد اشتباه است؛ دوباره چک کن.')}$('authVerifyBtn').disabled=false};
 async function ensureFresh(sess){if(sess.exp>Date.now()+60000)return sess;const d=await api('/refresh-token',{refreshToken:sess.refreshToken});sess={...sess,idToken:d.idToken,refreshToken:d.refreshToken,exp:Date.now()+(d.expiresIn||3600)*1000};localStorage.setItem('mafiayabPhoneSession',JSON.stringify(sess));return sess}
 window.saveProfile=async function(){const pm=$('profMsg');let sess;try{sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null')}catch(e){}if(!sess||!sess.uid){pm.textContent='اول وارد حساب شو.';return}const ageRaw=faNum($('profAge').value).replace(/\D/g,'');const age=ageRaw?parseInt(ageRaw,10):null;if(age!==null&&(age<5||age>120)){pm.textContent='سن را درست وارد کن.';return}const email=$('profEmail').value.trim();if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){pm.textContent='ایمیل را درست وارد کن یا خالی بگذار.';return}let ig=$('profInstagram').value.trim();if(ig&&!ig.startsWith('@')&&!ig.includes('instagram.com'))ig='@'+ig.replace(/^@/,'');const fields={displayName:{stringValue:$('profName').value.trim()},city:{stringValue:$('profCity').value.trim()},age:age===null?{nullValue:null}:{integerValue:String(age)},email:{stringValue:email},mafiaPage:{stringValue:$('profMafiaPage').value.trim()},instagram:{stringValue:ig},updatedAt:{timestampValue:new Date().toISOString()}};try{sess=await ensureFresh(sess)}catch(e){pm.textContent='نشستت منقضی شده؛ یک بار دیگر با کد پیامکی وارد شو.';return}
-const maskQ=Object.keys(fields).map(k=>'updateMask.fieldPaths='+k).join('&');$('profSaveBtn').disabled=true;pm.textContent='در حال ذخیره…';try{try{await api('/profile/save',{idToken:sess.idToken,profile:{displayName:fields.displayName.stringValue,city:fields.city.stringValue,age,email,mafiaPage:fields.mafiaPage.stringValue,instagram:ig}})}catch(proxyErr){if(proxyErr.status&&proxyErr.status!==404)throw proxyErr;const base='https://firestore.googleapis.com/v1/projects/gen-lang-client-0958476640/databases/ai-studio-android-9eed87e3-6a2d-49db-9ac3-dc419e5a984e/documents/users/'+sess.uid+'?'+maskQ;const r=await fetch(base,{method:'PATCH',headers:{Authorization:'Bearer '+sess.idToken,'Content-Type':'application/json'},body:JSON.stringify({fields})});if(!r.ok){const d=await r.json().catch(()=>({}));const err=(d.error||{});throw new Error('save failed '+(err.status||r.status)+(err.message?': '+err.message:''))}}const name=fields.displayName.stringValue;document.getElementById('userBtn').textContent='👤 '+(name||'کاربر');$('authTitle').textContent=name?('سلام '+name):'وارد شدی 🎉';pm.textContent='مشخصاتت ذخیره شد ✅';collapseProfile({displayName:name,city:fields.city.stringValue,age:age||'',email:email,mafiaPage:fields.mafiaPage.stringValue,instagram:ig});$('profSummaryMsg').textContent='مشخصاتت ذخیره شد ✅'}catch(e){pm.textContent='ذخیره انجام نشد ('+(e.message||e)+')؛ دوباره بزن و اگر باز هم نشد این کد خطا را بفرست.'}$('profSaveBtn').disabled=false};
+const maskQ=Object.keys(fields).map(k=>'updateMask.fieldPaths='+k).join('&');$('profSaveBtn').disabled=true;pm.textContent='در حال ذخیره…';try{try{await api('/profile/save',{idToken:sess.idToken,profile:{displayName:fields.displayName.stringValue,city:fields.city.stringValue,age,email,mafiaPage:fields.mafiaPage.stringValue,instagram:ig}})}catch(proxyErr){if(proxyErr.status&&proxyErr.status!==404)throw proxyErr;const base='https://firestore.googleapis.com/v1/projects/gen-lang-client-0958476640/databases/ai-studio-android-9eed87e3-6a2d-49db-9ac3-dc419e5a984e/documents/users/'+sess.uid+'?'+maskQ;const r=await fetch(base,{method:'PATCH',headers:{Authorization:'Bearer '+sess.idToken,'Content-Type':'application/json'},body:JSON.stringify({fields})});if(!r.ok){const d=await r.json().catch(()=>({}));const err=(d.error||{});throw new Error('save failed '+(err.status||r.status)+(err.message?': '+err.message:''))}}const name=fields.displayName.stringValue;setUserHeader({...(window._prof||{}),displayName:name});$('authTitle').textContent=name?('سلام '+name):'وارد شدی 🎉';pm.textContent='مشخصاتت ذخیره شد ✅';collapseProfile({displayName:name,city:fields.city.stringValue,age:age||'',email:email,mafiaPage:fields.mafiaPage.stringValue,instagram:ig});$('profSummaryMsg').textContent='مشخصاتت ذخیره شد ✅'}catch(e){pm.textContent='ذخیره انجام نشد ('+(e.message||e)+')؛ دوباره بزن و اگر باز هم نشد این کد خطا را بفرست.'}$('profSaveBtn').disabled=false};
 
 window.loginWithPassword=async function(){const u=$('loginUsername').value.trim(),pw=$('loginPassword').value;if(!u||!pw){msg('نام کاربری و رمز عبور را وارد کن.');return}$('loginPwBtn').disabled=true;msg('در حال ورود…');try{const d=await api('/login-password',{username:u,password:pw});const sess={uid:d.uid,phone:d.phone||'',idToken:d.idToken,refreshToken:d.refreshToken,exp:Date.now()+(d.expiresIn||3600)*1000};localStorage.setItem('mafiayabPhoneSession',JSON.stringify(sess));msg('');await showUser(sess)}catch(e){msg(e.message||'ورود انجام نشد.')}$('loginPwBtn').disabled=false};
 window.setPassword=async function(){const pm=$('pwMsg');let sess;try{sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null')}catch(e){}if(!sess){pm.textContent='اول وارد حساب شو.';return}const u=$('profUsername').value.trim().toLowerCase(),pw=$('profPassword').value;if(!/^[a-z0-9._]{3,30}$/.test(u)){pm.textContent='نام کاربری باید انگلیسی و ۳ تا ۳۰ حرف باشد.';return}if(pw.length<6){pm.textContent='رمز عبور حداقل ۶ حرف باشد.';return}$('setPwBtn').disabled=true;pm.textContent='در حال ثبت رمز…';try{sess=await ensureFresh(sess);const d=await api('/set-password',{idToken:sess.idToken,username:u,password:pw});if(d.idToken){sess={...sess,idToken:d.idToken,refreshToken:d.refreshToken||sess.refreshToken,exp:Date.now()+(d.expiresIn||3600)*1000};localStorage.setItem('mafiayabPhoneSession',JSON.stringify(sess))}$('profPassword').value='';pm.textContent='رمزت ثبت شد ✅ از این به بعد با نام کاربری «'+u+'» و رمزت در سایت و اپ (ورود با ایمیل: '+d.email+') وارد شو.'}catch(e){pm.textContent='ثبت رمز انجام نشد ('+(e.message||e)+')'}$('setPwBtn').disabled=false};
 function favLabel(k){if(k.startsWith('page_'))return'📍 پیج: '+k.slice(5);if(k.startsWith('role_'))return'🎭 نقش: '+k.slice(5);if(k.startsWith('scenario_'))return'🎬 سناریو: '+k.slice(9);if(k.startsWith('multiverse_'))return'🌌 مولتی‌ورس: '+k.slice(11);if(k.startsWith('card_'))return'🃏 کارت: '+k.slice(5);return k}
 window.loadFavorites=async function(sess){const box=$('favList');if(!box)return;try{sess=sess||JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null');if(!sess){box.innerHTML='<p style="opacity:.7">برای دیدن علاقه‌مندی‌ها وارد شو.</p>';return}sess=await ensureFresh(sess);const d=await api('/favorites',{idToken:sess.idToken});window._favItems=d.items||[];box.innerHTML=window._favItems.length?window._favItems.map(k=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #7f1d1d"><span>'+favLabel(k).replace(/</g,'&lt;')+'</span><button class="btn ghost" onclick="toggleFav(\''+k.replace(/'/g,"\\'")+'\')">حذف ❤️</button></div>').join(''):'<p style="opacity:.7">هنوز علاقه‌مندی نداری؛ در اپ یا روی پیج و نقش‌ها قلب بزن.</p>'}catch(e){box.innerHTML='<p style="opacity:.7">علاقه‌مندی‌ها بارگذاری نشد.</p>'}};
 window.toggleFav=async function(itemKey){let sess;try{sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null')}catch(e){}if(!sess){alert('برای علاقه‌مندی اول وارد حساب شو.');openAuth();return}try{sess=await ensureFresh(sess);const d=await api('/favorites/toggle',{idToken:sess.idToken,itemKey});window._favItems=d.items||[];loadFavorites(sess);return d.liked}catch(e){alert('ذخیره علاقه‌مندی انجام نشد: '+(e.message||e));return null}};
-window.logoutAuth=async function(){localStorage.removeItem('mafiayabPhoneSession');showGuest()};
+
+function sessNow(){try{return JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null')}catch(e){return null}}
+function setUserHeader(prof){const name=(prof&&prof.displayName)||'کاربر';const n=$('userBtnName');if(n)n.textContent=name;const um=$('umName');if(um)um.textContent=name;const c=$('userCaret');if(c)c.style.display='inline';
+ const photo=prof&&prof.photo;const av=$('userAvatar');if(av){if(photo){av.innerHTML='<img src="'+photo+'" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">'}else av.textContent='👤'}
+ const sa=$('settingsAvatar');if(sa){if(photo){sa.innerHTML='<img src="'+photo+'" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">'}else sa.textContent='👤'}}
+window.toggleUserMenu=function(ev){if(ev)ev.stopPropagation();if(!sessNow()){openAuth();return}$('userMenu').classList.toggle('open')};
+window.closeUserMenu=function(){const m=$('userMenu');if(m)m.classList.remove('open')};
+document.addEventListener('click',e=>{const m=$('userMenu');if(m&&m.classList.contains('open')&&!m.contains(e.target))closeUserMenu()});
+window.openMyProfile=function(){openAuth()};
+window.openSettings=function(){if(!sessNow()){openAuth();return}const p=window._prof||{};setUserHeader(p);
+ $('settingsEmail').value=p.email||'';
+ $('notifToggle').checked=localStorage.getItem('mafiayabNotifUpdates')!=='0'&&p.notifUpdates!==false;
+ $('twofaToggle').checked=!!p.twoFactor;
+ const sess=sessNow();$('loginInfo').innerHTML='<div>👤 نام: <b>'+escHtml(p.displayName||'—')+'</b></div><div>📱 شماره: <b dir="ltr">'+escHtml(mask(p.mobileNumber||(sess&&sess.phone)||''))+'</b></div><div>🔑 نام کاربری: <b dir="ltr">'+escHtml(p.username||'—')+'</b></div><div>📧 ایمیل: <b dir="ltr">'+escHtml(p.email||'—')+'</b></div>';
+ $('settingsOverlay').classList.add('open');document.body.style.overflow='hidden';
+ if(typeof pushView==='function')pushView({view:'settings'},'#settings')};
+window.closeSettings=function(){if(typeof closeView==='function')closeView(['settings']);else{$('settingsOverlay').classList.remove('open');document.body.style.overflow=''}};
+window.setSettingsTab=function(tab){document.querySelectorAll('.settab').forEach(b=>b.classList.toggle('on',b.dataset.settab===tab));document.querySelectorAll('.setpane').forEach(p=>p.classList.toggle('on',p.id==='setpane-'+tab))};
+async function saveSettings(patch){let sess=sessNow();if(!sess)throw new Error('اول وارد حساب شو.');sess=await ensureFresh(sess);const d=await api('/profile/settings',{idToken:sess.idToken,settings:patch});window._prof={...(window._prof||{}),...(d.profile||{}),...patch};setUserHeader(window._prof);return d}
+window.uploadAvatar=function(input){const f=input.files&&input.files[0];const m=$('avatarMsg');if(!f)return;
+ if(!/image\/(jpeg|png)/.test(f.type)){m.textContent='فقط عکس JPG یا PNG قبول است.';return}
+ if(f.size>1024*1024){m.textContent='حجم عکس بیشتر از ۱ مگابایت است؛ یک عکس کوچک‌تر انتخاب کن.';return}
+ const img=new Image();const url=URL.createObjectURL(f);
+ img.onload=async function(){try{const size=256;const cv=document.createElement('canvas');cv.width=size;cv.height=size;const cx=cv.getContext('2d');const sc=Math.max(size/img.width,size/img.height);const w=img.width*sc,h=img.height*sc;cx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+  const dataUrl=cv.toDataURL('image/jpeg',0.82);m.textContent='در حال ذخیره تصویر…';await saveSettings({photo:dataUrl});m.textContent='تصویر پروفایلت ذخیره شد ✅'}catch(e){m.textContent='ذخیره تصویر انجام نشد ('+(e.message||e)+')'}URL.revokeObjectURL(url);input.value=''};
+ img.onerror=function(){m.textContent='این عکس خوانده نشد؛ یک عکس دیگر انتخاب کن.';URL.revokeObjectURL(url)};
+ img.src=url};
+window.deleteAvatar=async function(){const m=$('avatarMsg');try{m.textContent='در حال حذف…';await saveSettings({photo:''});m.textContent='تصویر پروفایل حذف شد.'}catch(e){m.textContent='حذف انجام نشد ('+(e.message||e)+')'}};
+window.changeEmail=async function(){const m=$('emailMsg');const email=$('settingsEmail').value.trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.textContent='ایمیل را درست وارد کن.';return}
+ let sess=sessNow();if(!sess){m.textContent='اول وارد حساب شو.';return}
+ $('emailSaveBtn').disabled=true;m.textContent='در حال ذخیره…';
+ try{sess=await ensureFresh(sess);await api('/profile/email',{idToken:sess.idToken,email});window._prof={...(window._prof||{}),email};$('profEmail').value=email;m.textContent='ایمیلت عوض شد ✅'}catch(e){m.textContent='تغییر ایمیل انجام نشد ('+(e.message||e)+')'}
+ $('emailSaveBtn').disabled=false};
+window.toggleNotifUpdates=async function(on){localStorage.setItem('mafiayabNotifUpdates',on?'1':'0');const m=$('notifSetMsg');
+ try{await saveSettings({notifUpdates:on});m.textContent=on?'اعلان‌های آپدیت روشن شد 🔔':'اعلان‌های آپدیت خاموش شد.';if(window.refreshNotifBadge)refreshNotifBadge()}catch(e){m.textContent='ذخیره انجام نشد ('+(e.message||e)+')'}};
+window.toggleTwoFactor=async function(on){const m=$('twofaMsg');
+ try{await saveSettings({twoFactor:on});m.textContent=on?'ورود دو مرحله‌ای روشن شد؛ دفعه بعد بعد از رمز، کد پیامکی هم می‌آید.':'ورود دو مرحله‌ای خاموش شد.'}catch(e){m.textContent='ذخیره انجام نشد ('+(e.message||e)+')'}};
+window.disableAccount=async function(){if(!confirm('حسابت غیرفعال شود؟ از حساب خارج می‌شوی و ورود با این حساب بسته می‌شود.'))return;
+ const m=$('disableMsg');$('disableBtn').disabled=true;m.textContent='در حال غیرفعال‌سازی…';
+ try{await saveSettings({disabled:true});closeSettings();logoutAuth();alert('حسابت غیرفعال شد.')}catch(e){m.textContent='غیرفعال‌سازی انجام نشد ('+(e.message||e)+')';$('disableBtn').disabled=false}};
+window.logoutAuth=async function(){localStorage.removeItem('mafiayabPhoneSession');window._prof=null;closeUserMenu();const so=$('settingsOverlay');if(so)so.classList.remove('open');document.body.style.overflow='';showGuest()};
 window.openAuth=function(){const t=document.getElementById('profile');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const i=document.getElementById('authPhone');if(document.getElementById('authLoggedIn').style.display!=='none'&&$('profFormWrap').style.display!=='none')$('profName').focus();else if(i)i.focus()},600)};
 (async function(){try{let sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null');if(!sess||!sess.uid){showGuest();return}
  sess=await ensureFresh(sess)
@@ -921,7 +1030,8 @@ function allItems(){
  }catch(e){}
  return out;
 }
-function badge(){const r=readSet();const n=allItems().filter(x=>!r.has(x.id)).length;const b=$('notifBadge');b.style.display=n?'grid':'none';b.textContent=fa(n)}
+window.refreshNotifBadge=function(){badge()};
+function badge(){if(localStorage.getItem('mafiayabNotifUpdates')==='0'){const b=$('notifBadge');b.style.display='none';return}const r=readSet();const n=allItems().filter(x=>!r.has(x.id)).length;const b=$('notifBadge');b.style.display=n?'grid':'none';b.textContent=fa(n)}
 function draw(){const r=readSet();const list=allItems();
  $('notifList').innerHTML=list.length?list.map(x=>`<button class="notifitem ${r.has(x.id)?'':'unread'}" onclick="markNotifRead('${esc(x.id)}')"><span class="nic">${esc(x.icon||'🔔')}</span><span><b>${esc(x.title)}</b><p>${esc(x.text)}</p>${x.date?`<small>${esc(x.date)}</small>`:''}</span></button>`).join(''):'<p class="lead">اعلانی نیست.</p>';
  badge();}
