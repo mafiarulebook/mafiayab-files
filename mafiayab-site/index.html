@@ -403,7 +403,7 @@ const fa=n=>String(Number.isFinite(Number(n))?Number(n):0).replace(/\d/g,d=>'۰�
 let navDepth=0,navApplying=false;
 function pushView(state,hash){if(navApplying)return;const cur=history.state||{};if(cur.view===state.view&&((state.view==='bank'&&cur.tab===state.tab)||(state.view==='learn'&&cur.tab===state.tab)||(state.view==='section'&&cur.section===state.section)))return;if((state.view==='bank'&&cur.view==='bank')||(state.view==='learn'&&cur.view==='learn')){try{history.replaceState(Object.assign({},cur,state,{depth:navDepth}),'',hash||location.hash)}catch(e){}return}navDepth++;try{history.pushState(Object.assign({},state,{depth:navDepth}),'',hash||location.hash)}catch(e){}}
 function captureReturn(){try{const st=history.state||{};const ov=document.getElementById('bankOverlay');const upd=Object.assign({},st,{scroll:ov?ov.scrollTop:0,winScroll:window.scrollY});if(st.view==='bank'){upd.side=(typeof bankSide!=='undefined'?bankSide:'همه');const bs=document.getElementById('bankSearch');upd.search=bs?bs.value:''}history.replaceState(upd,'',location.href)}catch(e){}}
-function hideOverlays(){['qrOverlay','todayOverlay','rankingOverlay','pollsOverlay','catalogOverlay','beginnerOverlay','detailOverlay','bankOverlay','learnOverlay','playOverlay','notifOverlay','settingsOverlay','profileOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
+function hideOverlays(){['qrOverlay','scenesOverlay','todayOverlay','rankingOverlay','pollsOverlay','catalogOverlay','beginnerOverlay','detailOverlay','bankOverlay','learnOverlay','playOverlay','notifOverlay','settingsOverlay','profileOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
 function backView(){if(navDepth>0)history.back();else hideOverlays()}
 function closeView(views){const st=history.state;if(st&&views.indexOf(st.view)>=0&&navDepth>0)history.back();else hideOverlays()}
 function applyView(st){
@@ -966,7 +966,8 @@ function openScenarioCard(sc,opts){
  if(!opts||opts.push!==false)captureReturn();
  openBank('scenarios',{push:false});
  if(!opts||opts.push!==false)pushView({view:'scenario',title:sc.title},'#scenario');
- const sideCount={};sc.roles.forEach(n=>{const r=(bankRoles||[]).find(x=>x.name===n&&x.scenario===sc.title)||(bankRoles||[]).find(x=>x.name===n);if(r)sideCount[r.side]=(sideCount[r.side]||0)+1});
+ const sideOf=n=>{const r=(bankRoles||[]).find(x=>x.name===n&&x.scenario===sc.title)||(bankRoles||[]).find(x=>x.name===n);if(r)return r.side;const g=bankGuideSides&&(bankGuideSides[sc.title+'|'+n]||bankGuideSides[n]);return g?g.side:''};
+ const sideCount={};sc.roles.forEach(n=>{const sd=sideOf(n);if(sd)sideCount[sd]=(sideCount[sd]||0)+1});
  const comp=Object.keys(sideCount).map(k=>fa(sideCount[k])+' '+k).join('، ');
  document.getElementById('bankBody').innerHTML=`
   <button class="backbtn" onclick="backView()">← همه‌ی سناریوها</button>
@@ -977,9 +978,15 @@ function openScenarioCard(sc,opts){
   <div class="chips">${sc.roles.map(n=>`<button class="rchip" onclick="openRoleByName('${escH(n).replace(/'/g,"\\'")}','${escH(sc.title).replace(/'/g,"\\'")}')">${escH(n)}</button>`).join('')}</div></div>`;
  document.getElementById('bankOverlay').scrollTop=(opts&&opts.scroll)||0;initReactions();
  loadGuidesData().then(gs=>{const el=document.getElementById('scenarioGuide');if(!el)return;const g=guideForScenario(gs,sc.title);
-  if(g){const groups=[['🔴 نقش‌های مافیا',g.mafia],['🔵 نقش‌های شهروند',g.citizens],['🟡 نقش‌های مستقل و سایر',g.independents]].filter(x=>(x[1]||[]).length);
-   el.innerHTML=`<h3>📖 توضیحات سناریو</h3>${(g.intro||'').split(/\n+/).filter(Boolean).map(p=>`<p>${escH(p)}</p>`).join('')}${g.generalTips?`<h3>🎙️ نکته‌های گردانندگی</h3>${String(Array.isArray(g.generalTips)?g.generalTips.join('\n'):g.generalTips).split(/\n+/).filter(Boolean).map(p=>`<p>${escH(p)}</p>`).join('')}`:''}${groups.map(([t,roles])=>`<h3>${t}</h3>${roles.map(r=>`<details class="learnitem"><summary>${escH(r.nameFa)} <small>(${escH(r.sideLabel||'')})</small></summary>${r.ability?`<p><b>توانایی:</b> ${escH(r.ability)}</p>`:''}${r.tip?`<p>💡 <b>نکته:</b> ${escH(r.tip)}</p>`:''}${r.mistake?`<p>⚠️ <b>اشتباه رایج:</b> ${escH(r.mistake)}</p>`:''}</details>`).join('')}`).join('')}`}
-  else el.innerHTML=`<h3>📖 توضیحات سناریو</h3><p>سناریوی «${escH(sc.title)}» با ${fa(sc.roles.length)} نقش${comp?' ('+escH(comp)+')':''} در بانک مافیایاب ثبت شده است؛ توضیحات کامل هر نقش با زدن روی اسمش باز می‌شود.</p>`});
+  const guideRoles={};if(g){[['mafia','مافیا'],['citizens','شهروند'],['independents','مستقل']].forEach(([k,sd])=>(g[k]||[]).forEach(r=>{guideRoles[r.nameFa]={...r,sideLabel:r.sideLabel||sd}}))}
+  const roleInfo=n=>{const r=(bankRoles||[]).find(x=>x.name===n&&x.scenario===sc.title)||(bankRoles||[]).find(x=>x.name===n);const gr=guideRoles[n];
+   return{nameFa:n,sideLabel:sideOf(n)||(gr?gr.sideLabel:''),ability:(r&&r.description)||(gr?gr.ability:''),tip:gr?gr.tip:'',mistake:gr?gr.mistake:''}};
+  const grouped={'مافیا':[],'شهروند':[],'مستقل':[],'نیمه مستقل':[],'لشگر سیاه':[],'سایر':[]};
+  sc.roles.forEach(n=>{const info=roleInfo(n);(grouped[info.sideLabel]||grouped['سایر']).push(info)});
+  const groups=[['🔴 نقش‌های مافیا',grouped['مافیا']],['🔵 نقش‌های شهروند',grouped['شهروند']],['🟡 نقش‌های مستقل',grouped['مستقل']],['⚪ نقش‌های نیمه‌مستقل',grouped['نیمه مستقل']],['⚫ لشگر سیاه',grouped['لشگر سیاه']],['🎭 سایر نقش‌ها',grouped['سایر']]].filter(x=>x[1].length);
+  const groupsHtml=groups.map(([t,roles])=>`<h3>${t} (${fa(roles.length)})</h3>${roles.map(r=>`<details class="learnitem"><summary>${escH(r.nameFa)} <small>(${escH(r.sideLabel||'')})</small></summary>${r.ability?`<p><b>توانایی:</b> ${escH(r.ability)}</p>`:''}${r.tip?`<p>💡 <b>نکته:</b> ${escH(r.tip)}</p>`:''}${r.mistake?`<p>⚠️ <b>اشتباه رایج:</b> ${escH(r.mistake)}</p>`:''}</details>`).join('')}`).join('');
+  if(g){el.innerHTML=`<h3>📖 توضیحات سناریو</h3>${(g.intro||'').split(/\n+/).filter(Boolean).map(p=>`<p>${escH(p)}</p>`).join('')}${g.generalTips?`<h3>🎙️ نکته‌های گردانندگی</h3>${String(Array.isArray(g.generalTips)?g.generalTips.join('\n'):g.generalTips).split(/\n+/).filter(Boolean).map(p=>`<p>${escH(p)}</p>`).join('')}`:''}${groupsHtml}`}
+  else el.innerHTML=`<h3>📖 توضیحات سناریو</h3><p>سناریوی «${escH(sc.title)}» با ${fa(sc.roles.length)} نقش${comp?' ('+escH(comp)+')':''} در بانک مافیایاب ثبت شده است؛ توضیحات کامل هر نقش با زدن روی اسمش باز می‌شود.</p>${groupsHtml}`});
 }
 async function openScenarioByTitle(t,opts){await loadBank();const sc=(bankScenarios||[]).find(x=>x.title===t);if(sc)openScenarioCard(sc,opts)}
 document.getElementById('bankSearch').addEventListener('input',drawBank);
