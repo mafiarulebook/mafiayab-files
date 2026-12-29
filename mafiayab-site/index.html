@@ -179,13 +179,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 
 <h2 id="roles">🎭 <span>نقش‌های</span> محبوب</h2>
 <button class="bankbtn" onclick="openBank('roles')">🎭 مشاهده همه‌ی ۴۲۱ نقش بانک نقش‌ها</button>
-<div class="roles">
-<div class="role mafia" style="cursor:pointer" onclick="openRoleByName('پدرخوانده')"><div class="face">🎩</div><b>پدرخوانده</b><small>تیم مافیا</small></div>
-<div class="role cit" style="cursor:pointer" onclick="openRoleByName('کارآگاه')"><div class="face">🕵️</div><b>کارآگاه</b><small>تیم شهروند</small></div>
-<div class="role cit" style="cursor:pointer" onclick="openRoleByName('دکتر')"><div class="face">🩺</div><b>دکتر</b><small>تیم شهروند</small></div>
-<div class="role mafia" style="cursor:pointer" onclick="openRoleByName('ناتاشا')"><div class="face">💋</div><b>ناتاشا</b><small>تیم مافیا</small></div>
-<div class="role ind" style="cursor:pointer" onclick="openRoleByName('جوکر')"><div class="face">🃏</div><b>جوکر</b><small>مستقل</small></div>
-<div class="role cit" style="cursor:pointer" onclick="openRoleByName('بازپرس')"><div class="face">⚖️</div><b>بازپرس</b><small>تیم شهروند</small></div></div>
+<div class="roles" id="popularRoles"><p class="lead">در حال بارگذاری نقش‌های محبوب از بانک نقش‌ها…</p></div>
 <p class="lead" style="margin-top:12px">🧩 پیشرفته: ترکیب دلخواهت را بساز • ✨ بدون سناریو: آزادانه نقش‌ها را خودت بچین • نقش‌های هم‌نام با سناریو در پرانتز و برچسب منبع متن.</p>
 
 <h2 id="beginner">🎓 مسیر <span>تازه‌کار</span></h2>
@@ -509,6 +503,63 @@ const catClear=document.getElementById('catalogClear');
 if(catClear)catClear.addEventListener('click',()=>{if(catInput)catInput.value='';document.getElementById('catalogCity').value='';document.getElementById('catalogDay').value='';drawCatalog('')});
 loadCatalog();
 
+
+
+// popular roles — rendered live from bank data (roles.json; ناتاشا from guides.json, absent from bank)
+const POPULAR=[
+ {name:'پدرخوانده',scenario:'پدرخوانده',face:'🎩'},
+ {name:'کارآگاه',scenario:'شب مافیا',face:'🕵️'},
+ {name:'دکتر',scenario:'شب مافیا',face:'🩺'},
+ {name:'ناتاشا',scenario:'ناتاشا',face:'💋',guide:true},
+ {name:'جوکر',scenario:'جوکر مافیا',face:'🃏'},
+ {name:'بازپرس',scenario:'شب مافیا',face:'⚖️'}
+];
+let guidesData=null;
+async function loadGuidesData(){
+ if(guidesData)return guidesData;
+ try{const r=await fetch('data/guides.json');guidesData=r.ok?await r.json():[]}catch(e){guidesData=[]}
+ return guidesData;
+}
+function findBankRole(name,scenario){
+ return (bankRoles||[]).find(x=>x.name===name&&x.scenario===scenario)||(bankRoles||[]).find(x=>x.name===name);
+}
+async function drawPopular(){
+ await loadBank();
+ const el=document.getElementById('popularRoles');if(!el)return;
+ const cards=[];
+ for(const cfg of POPULAR){
+  let side='';
+  if(cfg.guide){const g=(await loadGuidesData()).find(x=>x.titleFa===cfg.scenario);
+   const gr=g&&[...(g.mafia||[]),...(g.citizens||[]),...(g.independents||[])].find(r=>r.nameFa===cfg.name);
+   side=gr?gr.sideLabel:'';}
+  else{const r=findBankRole(cfg.name,cfg.scenario);side=r?r.side:'';}
+  const cls=side==='مافیا'?'mafia':(side==='شهروند'?'cit':'ind');
+  cards.push(`<button class="role ${cls}" style="cursor:pointer;font-family:inherit;color:#fff" onclick="openPopularRole('${cfg.name}','${cfg.scenario}')"><div class="face">${cfg.face}</div><b>${escH(cfg.name)}</b><small>تیم ${escH(side)} • ${escH(cfg.scenario)}</small></button>`);
+ }
+ el.innerHTML=cards.join('');
+}
+async function openPopularRole(name,scenario){
+ await loadBank();
+ const r=findBankRole(name,scenario);
+ if(r&&r.scenario===scenario){openRoleCard(r);return}
+ // fallback: guide role (e.g. ناتاشا — in scenario/guide, not in role bank)
+ const g=(await loadGuidesData()).find(x=>x.titleFa===scenario);
+ const gr=g&&[...(g.mafia||[]),...(g.citizens||[]),...(g.independents||[])].find(x=>x.nameFa===name);
+ openBank('roles');
+ if(gr){
+  const cls=gr.sideLabel==='مافیا'?'mafia':(gr.sideLabel==='شهروند'?'cit':'ind');
+  document.getElementById('bankBody').innerHTML=`
+   <button class="backbtn" onclick="drawBank()">← همه‌ی نقش‌ها</button>
+   <div class="rolebig ${cls}"><h2>${escH(gr.nameFa)}</h2>
+   <div>${escH(gr.sideLabel)} • سناریو: ${escH(scenario)}</div>
+   <p>${escH(gr.ability||'')}</p>
+   ${gr.tip?`<p>💡 ${escH(gr.tip)}</p>`:''}
+   ${gr.mistake?`<p>⚠️ ${escH(gr.mistake)}</p>`:''}
+   <p><small>این نقش در راهنمای سناریوی «${escH(scenario)}» هست و هنوز در بانک اصلی نقش‌ها ثبت نشده است.</small></p></div>`;
+  document.getElementById('bankOverlay').scrollTop=0;
+ }else if(r)openRoleCard(r);
+}
+drawPopular();
 
 // learn: behavior / guides / glossary / faq — real data
 let learnTab='behavior',learnData={},learnLoaded=false;
