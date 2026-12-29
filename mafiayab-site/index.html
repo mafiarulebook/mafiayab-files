@@ -229,6 +229,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <nav><a href="#home" data-nav="home">🏠 خانه</a><a href="#tonight" data-nav="tonight">📍 کاتالوگ</a><a href="#qr" data-nav="qr">🎴 بازی</a><a href="#roles" data-nav="roles">🎭 نقش‌ها</a><a href="#profile" data-nav="profile">👤 پروفایل</a></nav>
 </div>
 <script>
+let catalogData=null;let openId=null;
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 
 
@@ -323,7 +324,6 @@ drawRanking();loadVotes();
 
 
 // Tehran pages grid + detail view
-let openId=null;
 function starsHtml(c,big){return rateStarsHtml(ratingId(c))}
 function avgText(c){return rateAvgHtml(ratingId(c))}
 function drawTehran(){
@@ -394,11 +394,11 @@ if(sInput){sInput.addEventListener('input',runSearch);sInput.addEventListener('f
 
 
 // role/scenario bank — real data (data/roles.json + data/scenarios.json), sample fallback
-let bankRoles=null,bankScenarios=null,bankTab='roles',bankSide='همه',bankLoaded=false;
+let bankRoles=null,bankScenarios=null,bankTab='roles',bankSide='همه',bankLoaded=false,bankPromise=null;
 const sampleRoles=[{name:'پدرخوانده',side:'مافیا',sideKey:'MAFIA',scenario:'پدرخوانده',description:'رئیس مافیا؛ تعیین شلیک شب با اوست.'},{name:'کارآگاه',side:'شهروند',sideKey:'CITIZEN',scenario:'شب مافیا',description:'هر شب یک نفر را استعلام می‌کند.'},{name:'دکتر',side:'شهروند',sideKey:'CITIZEN',scenario:'شب مافیا',description:'هر شب یک نفر را از حمله نجات می‌دهد.'}];
 const escH=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function loadBank(){
- if(bankLoaded)return;bankLoaded=true;
+ if(bankPromise)return bankPromise;bankLoaded=true;bankPromise=(async()=>{
  try{
   const [r1,r2]=await Promise.all([fetch('data/roles.json'),fetch('data/scenarios.json')]);
   if(!r1.ok||!r2.ok)throw new Error('data');
@@ -409,6 +409,7 @@ async function loadBank(){
  bankRoles.forEach(r=>searchIndex.push({label:r.name,sub:'نقش • '+r.side+(r.scenario?' • '+r.scenario:''),kind:'نقش',act:()=>openRoleCard(r)}));
  bankScenarios.forEach(sc=>searchIndex.push({label:'سناریوی '+sc.title,sub:fa(sc.roles.length)+' نقش',kind:'سناریو',act:()=>openScenarioCard(sc)}));
  if(document.getElementById('bankOverlay').classList.contains('open'))drawBank();
+})();return bankPromise;
 }
 function openBank(tab){bankTab=tab||'roles';document.getElementById('bankOverlay').classList.add('open');document.getElementById('bankOverlay').scrollTop=0;document.body.style.overflow='hidden';loadBank();drawBank()}
 function closeBank(){document.getElementById('bankOverlay').classList.remove('open');if(!openId)document.body.style.overflow=''}
@@ -474,7 +475,6 @@ loadBank();
 
 
 // real catalog (data/catalog.json)
-let catalogData=null;
 async function loadCatalog(){
  try{const r=await fetch('data/catalog.json');if(!r.ok)throw 0;catalogData=await r.json();
   const citySel=document.getElementById('catalogCity');
@@ -608,7 +608,7 @@ function drawLearn(){
    return `<details class="learnitem"><summary>🎬 ${escH(x.titleFa)}</summary>
    ${x.intro?`<p>${escH(x.intro).replace(/\n/g,'<br>')}</p>`:''}
    ${roles.map(r=>`<p><b>${escH(r.nameFa)}</b> <small>(${escH(r.sideLabel||'')})</small><br>${escH(r.ability||'')}${r.tip?`<br>💡 ${escH(r.tip)}`:''}${r.mistake?`<br>⚠️ ${escH(r.mistake)}`:''}</p>`).join('')}
-   ${(x.generalTips||[]).length?`<ul>${x.generalTips.map(t=>`<li>${escH(t)}</li>`).join('')}</ul>`:''}
+   ${x.generalTips?`<p>💡 ${escH(Array.isArray(x.generalTips)?x.generalTips.join(' '):x.generalTips)}</p>`:''}
    </details>`}).join('')||'<p class="lead">راهنمایی پیدا نشد.</p>');
  }else{
   const hits=learnData.glossary.filter(x=>match(x.term+' '+x.definition));
