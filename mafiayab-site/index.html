@@ -63,27 +63,78 @@ html{scroll-behavior:smooth}section[id],h2[id],footer[id]{scroll-margin-top:16px
 .star.on{color:#fbbf24}.ratebox{text-align:center}.myrate{font-size:13px;color:#a7f3d0;min-height:18px}
 @media(max-width:600px){.rankrow{grid-template-columns:36px 1fr}.ratebox{grid-column:1/-1}}
 footer{text-align:center;color:#a88;padding:24px}
-/* contact */
-.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.contact a,.contact .soon{background:#1a1114;border:1px solid #3f1d24;border-radius:20px;padding:20px 12px;text-align:center;display:block}
-.contact .ic{font-size:38px;display:block;margin-bottom:8px}
-.contact b{display:block;margin-bottom:4px}.contact small{color:#d6c2c6;direction:ltr;display:inline-block}
-.contact .soon{opacity:.55}
+
+/* search */
+.searchbox{position:relative;margin:14px 0}
+.searchbox input{width:100%;background:#fff;border:0;border-radius:999px;padding:15px 20px;color:#111;font-family:inherit;font-size:15px;outline:none}
+.searchbox input:focus{box-shadow:0 0 0 3px #e11d48}
+#searchResults{display:none;background:#1a1114;border:1px solid #7f1d1d;border-radius:18px;margin-top:8px;overflow:hidden}
+#searchResults.open{display:block}
+.sr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid #3f1d24;color:#fff;font-family:inherit;text-align:right;padding:13px 16px;cursor:pointer;font-size:15px}
+.sr:last-child{border-bottom:0}.sr:hover,.sr:active{background:#450a0a}.sr small{color:#fca5a5}.sr .kind{background:#3f1d24;border-radius:999px;padding:2px 10px;font-size:12px;white-space:nowrap}
+.sr-empty{padding:16px;color:#d6c2c6;text-align:center}
+/* tehran pages + detail */
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pagecard{background:#1a1114;border:1px solid #3f1d24;border-radius:20px;padding:14px;text-align:center;cursor:pointer;color:#fff;font-family:inherit}
+.pagecard:hover{border-color:#e11d48}.pagecard img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid #e11d48;background:#450a0a}
+.pagecard .ph{width:84px;height:84px;border-radius:50%;margin:auto;display:grid;place-items:center;font-size:38px;background:#450a0a;border:2px solid #e11d48}
+.pagecard b{display:block;margin:8px 0 2px}.pagecard small{color:#fca5a5;line-height:1.8;display:block}
+.rankrow.clickable{cursor:pointer}.rankrow.clickable:hover{border-color:#e11d48}
+.viewbtn{background:#e11d48;color:#fff;border:0;border-radius:999px;padding:6px 14px;font-family:inherit;font-weight:900;cursor:pointer;font-size:13px;margin-top:6px}
+#detailOverlay{display:none;position:fixed;inset:0;background:#0d0a0b;z-index:100;overflow-y:auto}
+#detailOverlay.open{display:block}
+.detailwrap{max-width:760px;margin:auto;padding:14px 14px 100px}
+.backbtn{background:#3f1d24;color:#fff;border:1px solid #7f1d1d;border-radius:999px;padding:9px 18px;font-family:inherit;font-weight:900;cursor:pointer;margin-bottom:12px}
+.detailhero{position:relative;border-radius:26px;overflow:hidden;border:1px solid #991b1b;background:linear-gradient(150deg,#450a0a,#1a1114);text-align:center;padding:26px 16px}
+.detailhero img.logoimg{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid #e11d48;background:#fff}
+.detailhero h2{margin:12px 0 4px;font-size:28px}.detailhero .loc{color:#fecaca}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.gallery figure{margin:0;border-radius:16px;overflow:hidden;border:1px solid #3f1d24;background:#1a1114;aspect-ratio:1}
+.gallery img{width:100%;height:100%;object-fit:cover;display:block}
+.gallery .gph{width:100%;height:100%;display:grid;place-items:center;font-size:40px;background:linear-gradient(150deg,#450a0a,#1a1114)}
+.kvrow{display:flex;justify-content:space-between;gap:14px;background:#1a1114;border:1px solid #3f1d24;border-radius:14px;padding:12px 16px;margin:8px 0;line-height:1.9}
+.kvrow b{color:#fbbf24;white-space:nowrap}.kvrow span{text-align:left}
+.detaildesc{color:#e7d5d9;line-height:2;background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:16px}
+.pollbox{background:linear-gradient(150deg,#450a0a,#1a1114);border:1px solid #991b1b;border-radius:20px;padding:18px;text-align:center;margin:14px 0}
+.pollbox .stars{justify-content:center}.pollbox .star{font-size:44px}
+
+/* role/scenario bank */
+.stat.clickable{cursor:pointer}.stat.clickable:hover{border-color:#e11d48}
+.bankbtn{background:#e11d48;color:#fff;border:0;border-radius:999px;padding:9px 20px;font-family:inherit;font-weight:900;cursor:pointer;margin:6px 0 12px}
+#bankOverlay{display:none;position:fixed;inset:0;background:#0d0a0b;z-index:110;overflow-y:auto}
+#bankOverlay.open{display:block}
+.banktabs{display:flex;gap:8px;margin:12px 0}
+.banktab{flex:1;background:#1a1114;border:1px solid #3f1d24;color:#fff;border-radius:999px;padding:12px;font-family:inherit;font-weight:900;cursor:pointer}
+.banktab.on{background:#e11d48}
+.banksearch{width:100%;background:#fff;border:0;border-radius:999px;padding:14px 20px;color:#111;font-family:inherit;font-size:15px;outline:none}
+.sidechips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.sidechip{background:#3f1d24;color:#fff;border:1px solid #7f1d1d;border-radius:999px;padding:6px 14px;font-family:inherit;cursor:pointer}
+.sidechip.on{background:#f59e0b;color:#111;font-weight:900}
+.bankgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.bankitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:14px;text-align:right;color:#fff;font-family:inherit;cursor:pointer}
+.bankitem:hover{border-color:#e11d48}.bankitem b{display:block;margin-bottom:4px}.bankitem small{color:#fca5a5}
+.rolebig{border-radius:24px;padding:22px;text-align:center;border:2px solid}
+.rolebig img{width:170px;height:170px;object-fit:cover;border-radius:20px;border:2px solid #fbbf24;background:#fff}
+.rolebig h2{margin:12px 0 4px;font-size:30px}.rolebig p{line-height:2;text-align:right;color:#f3e2e6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.rchip{background:#3f1d24;border:1px solid #7f1d1d;color:#fff;border-radius:999px;padding:6px 13px;font-family:inherit;cursor:pointer}
+.rchip:hover{background:#e11d48}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.logo{font-size:42px}.qrbox{grid-template-columns:1fr}.code{text-align:center}}
 </style></head><body><div class="wrap">
 
 <section class="hero" id="home"><div class="logo">مافیا<span>یاب</span></div>
 <div class="slogan">شب که میشه، شهر بیدار میشه…</div>
 <p class="sub">بانک نقش و سناریو، اتاق QR پخش نقش، گرداننده‌ی هوشمند و کاتالوگ زنده‌ی بازی‌های مافیا در سراسر ایران — همه در یک جا.</p>
-<div class="btns"><a class="btn gold" href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود از کافه‌بازار</a><a class="btn alt" href="https://myket.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود از مایکت</a><a class="btn" href="#qr">🎴 ساخت اتاق و پخش نقش</a><a class="btn gold" href="#tonight">📍 امشب کجا بازی هست؟</a><a class="btn alt" href="#beginner">🎓 تازه‌کارم</a></div></section>
+<div class="btns"><a class="btn" href="#qr">🎴 ساخت اتاق و پخش نقش</a><a class="btn gold" href="#tonight">📍 امشب کجا بازی هست؟</a><a class="btn alt" href="#beginner">🎓 تازه‌کارم</a></div></section>
 
 <div class="stats">
-<div class="stat"><b>۷۶۱</b><small>نقش در بانک نقش‌ها</small></div>
-<div class="stat"><b>۱۶۲</b><small>سناریوی آماده</small></div>
+<div class="stat clickable" onclick="openBank('roles')"><b>۷۶۱</b><small>نقش در بانک نقش‌ها ←</small></div>
+<div class="stat clickable" onclick="openBank('scenarios')"><b>۱۶۲</b><small>سناریوی آماده ←</small></div>
 <div class="stat"><b>۶۱۱</b><small>نقش مولتی‌ورس</small></div>
 <div class="stat"><b>۱۷۰</b><small>راهنمای سناریو</small></div></div>
 
-<div class="search">🔍 جستجو کن: نقش، سناریو، شهر یا کافه… مثلاً «بازپرس» یا «شیراز»</div>
+<div class="searchbox"><input id="searchInput" type="search" placeholder="🔍 جستجو کن: نقش، سناریو، شهر یا کافه… مثلاً «بازپرس» یا «مافیا ۳۱۳»" autocomplete="off">
+<div id="searchResults"></div></div>
 
 <h2 id="qr">📱 اتاق <span>QR</span> — نقش روی گوشی هر بازیکن</h2>
 <p class="lead">گرداننده اتاق می‌سازد؛ بازیکن‌ها QR را اسکن می‌کنند یا کد را می‌زنند و هرکس فقط نقش خودش را روی گوشی خودش می‌بیند. بدون کارت، بدون لو رفتن نقش.</p>
@@ -112,12 +163,17 @@ footer{text-align:center;color:#a88;padding:24px}
 <div class="event"><span class="tag">هر شب</span><h3>مافیا روم شیراز</h3><p>شیراز<br>سناریوهای متنوع</p><div class="meta"><span class="left"><span class="cnt">۱۰</span> صندلی مانده</span><button class="reserve" onclick="reserve(this)">رزرو کن</button></div></div>
 </div>
 
+<h2 id="tehran">📍 پیج‌های <span>تهران</span></h2>
+<p class="lead">پیج‌هایی که در تهران بازی برگزار می‌کنند؛ روی هر پیج بزن تا صفحه‌ی خودش باز شود: عکس و لوگو، لوکیشن، اطلاعات گرداننده، تماس و نظرسنجی امتیازی.</p>
+<div class="pages" id="tehranPages"></div>
+
 <h2 id="rating">⭐ رتبه‌بندی <span>کافه‌ها و پیج‌ها</span></h2>
 <p class="lead">به هر کافه یا پیج مافیا امتیاز بده؛ رتبه‌بندی فقط از رأی واقعی کاربران ساخته می‌شود و هیچ میانگین نمونه‌ای در آن نیست.</p>
 <div id="rankList"></div>
 <p class="lead" style="margin-top:10px">📌 امتیازها در فایربیس ثبت می‌شود و میانگین، از رأی همه‌ی کاربران ساخته می‌شود. هر مرورگر برای هر کافه یک رأی دارد و می‌تواند رأیش را عوض کند.</p>
 
-<h2>📊 آمار <span>سناریوها</span></h2>
+<h2 id="scenarios">📊 آمار <span>سناریوها</span></h2>
+<button class="bankbtn" onclick="openBank('scenarios')">🎬 مشاهده همه‌ی ۱۶۲ سناریو</button>
 <p class="lead">هر سناریو چقدر بازی شده و کدام ساید بیشتر برده؟ (اعداد نمونه‌اند تا آمار واقعی بازی‌ها جمع شود.)</p>
 <div class="grid">
 <div class="scen"><b>🌙 شب مافیا</b><div class="bar"><div class="m" style="width:42%">مافیا ۴۲٪</div><div class="c" style="width:48%">شهروند ۴۸٪</div><div class="i" style="width:10%">۱۰٪</div></div><small>محبوب‌ترین سناریو • میانگین ۱۲ بازیکن</small></div>
@@ -127,13 +183,14 @@ footer{text-align:center;color:#a88;padding:24px}
 </div>
 
 <h2 id="roles">🎭 <span>نقش‌های</span> محبوب</h2>
+<button class="bankbtn" onclick="openBank('roles')">🎭 مشاهده همه‌ی ۷۶۱ نقش بانک نقش‌ها</button>
 <div class="roles">
-<div class="role mafia"><div class="face">🎩</div><b>پدرخوانده</b><small>تیم مافیا</small></div>
-<div class="role cit"><div class="face">🕵️</div><b>کارآگاه</b><small>تیم شهروند</small></div>
-<div class="role cit"><div class="face">🩺</div><b>دکتر</b><small>تیم شهروند</small></div>
-<div class="role mafia"><div class="face">💋</div><b>ناتاشا</b><small>تیم مافیا</small></div>
-<div class="role ind"><div class="face">🃏</div><b>جوکر</b><small>مستقل</small></div>
-<div class="role cit"><div class="face">⚖️</div><b>بازپرس</b><small>تیم شهروند</small></div></div>
+<div class="role mafia" style="cursor:pointer" onclick="openRoleByName('پدرخوانده')"><div class="face">🎩</div><b>پدرخوانده</b><small>تیم مافیا</small></div>
+<div class="role cit" style="cursor:pointer" onclick="openRoleByName('کارآگاه')"><div class="face">🕵️</div><b>کارآگاه</b><small>تیم شهروند</small></div>
+<div class="role cit" style="cursor:pointer" onclick="openRoleByName('دکتر')"><div class="face">🩺</div><b>دکتر</b><small>تیم شهروند</small></div>
+<div class="role mafia" style="cursor:pointer" onclick="openRoleByName('ناتاشا')"><div class="face">💋</div><b>ناتاشا</b><small>تیم مافیا</small></div>
+<div class="role ind" style="cursor:pointer" onclick="openRoleByName('جوکر')"><div class="face">🃏</div><b>جوکر</b><small>مستقل</small></div>
+<div class="role cit" style="cursor:pointer" onclick="openRoleByName('بازپرس')"><div class="face">⚖️</div><b>بازپرس</b><small>تیم شهروند</small></div></div>
 <p class="lead" style="margin-top:12px">🧩 پیشرفته: از میان ۵۲ نقش ترکیب دلخواهت را بساز • ✨ بدون سناریو: آزادانه نقش‌ها را خودت بچین • نقش‌های هم‌نام با سناریو در پرانتز و برچسب منبع متن.</p>
 
 <h2 id="beginner">🎓 مسیر <span>تازه‌کار</span></h2>
@@ -156,15 +213,16 @@ footer{text-align:center;color:#a88;padding:24px}
 
 <h2 id="profile">👤 <span>پروفایل</span></h2>
 <div class="card" style="text-align:center;padding:26px"><div style="font-size:52px">🎩</div><b>مهمان مافیایاب</b><p>برای رزرو صندلی، ساخت اتاق و امتیاز دادن به کافه‌ها وارد شو.</p><div class="btns"><a class="btn" href="#tonight">📱 ورود با شماره تلفن</a><a class="btn alt" href="#home">ورود با گوگل</a></div></div>
-<h2 id="contact">📬 راه‌های ارتباطی با <span>مافیایاب</span></h2>
-<p class="lead">برای ثبت پیج و کافه، اصلاح اطلاعات بازی‌ها و پیشنهاد سناریو، از این راه‌ها با ما در ارتباط باشید.</p>
-<div class="contact">
-<a href="https://www.instagram.com/mafia.rulebook/" target="_blank" rel="noopener"><span class="ic">📸</span><b>اینستاگرام</b><small>@mafia.rulebook</small></a>
-<a href="https://www.youtube.com/channel/UCcLd0pXyHEH4WOGKcTLkIFw" target="_blank" rel="noopener"><span class="ic">▶️</span><b>یوتیوب</b><small>Mafia Rulebook</small></a>
-<a href="mailto:mafia.rulebook@gmail.com"><span class="ic">✉️</span><b>ایمیل</b><small>mafia.rulebook@gmail.com</small></a>
-<div class="soon"><span class="ic">💬</span><b>واتس‌اپ</b><small>به‌زودی</small></div>
-</div>
 <footer>مافیایاب — بانک نقش، سناریو و کاتالوگ مافیا ایران<br>design by mafiarulebook</footer>
+<div id="detailOverlay" role="dialog" aria-modal="true"><div class="detailwrap" id="detailContent"></div></div>
+<div id="bankOverlay" role="dialog" aria-modal="true"><div class="detailwrap">
+<button class="backbtn" onclick="closeBank()">← بازگشت</button>
+<h2 style="margin-top:0">🎭 بانک <span>نقش‌ها و سناریوها</span></h2>
+<div class="banktabs"><button class="banktab" id="tabRoles" onclick="setBankTab('roles')">🎭 نقش‌ها (۷۶۱)</button><button class="banktab" id="tabScenarios" onclick="setBankTab('scenarios')">🎬 سناریوها (۱۶۲)</button></div>
+<input class="banksearch" id="bankSearch" type="search" placeholder="🔍 جستجو در بانک… مثلاً «دکتر» یا «شب مافیا»" autocomplete="off">
+<div class="sidechips" id="sideChips"></div>
+<div id="bankBody"></div>
+</div></div>
 <nav><a href="#home" data-nav="home">🏠 خانه</a><a href="#tonight" data-nav="tonight">📍 کاتالوگ</a><a href="#qr" data-nav="qr">🎴 بازی</a><a href="#roles" data-nav="roles">🎭 نقش‌ها</a><a href="#profile" data-nav="profile">👤 پروفایل</a></nav>
 </div>
 <script>
@@ -181,8 +239,16 @@ function reserve(btn){const c=btn.parentElement.querySelector('.cnt');let n=pars
 
 
 // cafe/page rating — Firebase Firestore (cafe_votes), local fallback
+const CDN_LOGO='https://cdn.jsdelivr.net/gh/mafiarulebook/mafiayab-files@main/logos/';
 const cafes=[
- {id:'midnight',name:'کافه میدنایت',city:'تهران، سهروردی جنوبی'},
+ {id:'midnight',name:'کافه میدنایت',city:'تهران، سهروردی جنوبی',tehran:true,handle:'midnight.gameclub',logo:'midnight.gameclub.webp',loc:'تهران، سهروردی جنوبی، برادران نوبخت',org:'فرشاد سلیمانی',days:'هر روز به‌جز شنبه و سه‌شنبه، از ساعت ۲۰',desc:'میدنایت، کافه بازی و مافیا؛ شب‌های مافیا و بوردگیم با سناریوهای فست، پیشرفته و همه‌ی سناریوها. گروه مافیا پارول هم به این کافه ملحق شده است. رزرو از طریق دایرکت پیج.'},
+ {id:'mafia313',name:'مافیا ۳۱۳',city:'تهران، دریاچه چیتگر',tehran:true,handle:'_mafia313__',logo:'_mafia313__.webp',loc:'تهران، دریاچه چیتگر',org:'مهدی لیدر',days:'هر شب',desc:'خانواده مافیا ۳۱۳ در غرب تهران؛ سناریوهای متنوع از جمله پیشرفته و شب مافیا، با فضای دوستانه و خانوادگی و تأکید بر احترام بین بازیکن‌ها.'},
+ {id:'west',name:'وست مافیا',city:'تهران، جنت‌آباد',tehran:true,handle:'westmafia.he',logo:'west.mafia.h.ah.webp',loc:'تهران، جنت‌آباد، بالای میدان چهارباغ، بالای بانک کشاورزی، ساختمان فرج، طبقه ۳',org:'حسام',days:'هر روز، ساعت ۱۷ تا ۴ بامداد',desc:'گروه سرگرمی و بازی شهروند و مافیا در غرب تهران؛ سناریوها: نماینده، بازپرس، تکاور، کاپو، کلاسیک پیشرفته و سررئیس. هماهنگی از طریق دایرکت پیج.'},
+ {id:'blanco',name:'بلانکو',city:'تهران، پاسداران',tehran:true,handle:'blanco.gc',logo:'blanco.gc.webp',loc:'تهران، پاسداران، نبش گلستان سوم، پلاک ۳۷۵، طبقه دوم، واحد ۸',org:'برگزارکننده‌ی کافه',days:'هر روز مافیا؛ ساعت کاری کافه ۹ تا ۲۴',desc:'گیم‌نت و کافه بلانکو؛ غذا، قهوه، بوردگیم، فیلم و تورنومنت، با شب‌های مافیا در پاسداران.'},
+ {id:'hamed',name:'حامد مطلق',city:'تهران',tehran:true,handle:'mafia_salvatore_riina',logo:'mafia_salvatore_riina.webp',loc:'تهران',org:'حامد مطلق',days:'یکشنبه، چهارشنبه و جمعه',desc:'پیج مافیایی حامد مطلق، مؤسس و گرداننده‌ی بازی‌های مافیا در تهران.'},
+ {id:'amir',name:'امیر رسولی',city:'تهران، خیابان جمهوری',tehran:true,handle:'amiirrasooli',logo:'amiirrasooli.webp',loc:'تهران، قهوه‌خانه سنتی علقمه، خیابان جمهوری، نبش خیابان اردیبهشت',org:'امیر رسولی',days:'هر روز',desc:'مؤسس و گرداننده‌ی خانواده یل مافیا؛ بازی‌های هرروزه‌ی مافیا در قهوه‌خانه سنتی علقمه.'},
+ {id:'mafiaart',name:'مافیا آرت',city:'تهران، ولیعصر',tehran:true,handle:'mafia.art.family',logo:'mafia.art.family.webp',loc:'تهران، محدوده ولیعصر',org:'امیر ماهی',days:'پنجشنبه‌ها، سناریوی پیشرفته',desc:'گروه مافیا آرت در تهران با سناریوهای پیشرفته.'},
+ {id:'hessekhoob',name:'کافه حس خوب',city:'تهران، شهران',tehran:true,handle:'cafe_hessekhoob',logo:'cafe_hessekhoob.webp',loc:'تهران، شهران جنوبی، بلوار کوهسار، نبش خیابان فرهنگ، مجتمع تجاری کوهسار، بلوک B، پلاک ۴',org:'برگزارکننده‌ی کافه',days:'پنجشنبه‌ها',desc:'کافه حس خوب شهران؛ «مهم اینه کنار هم خوش بگذره» — شب‌های مافیا در شهران.'},
  {id:'king',name:'کینگ مافیا',city:'شیراز'},
  {id:'elite',name:'الیت مافیا',city:'کرمان'},
  {id:'room',name:'مافیا روم شیراز',city:'شیراز'},
@@ -204,11 +270,11 @@ function drawRanking(){
  const list=document.getElementById('rankList');
  const sorted=[...cafes].map(c=>({...c,...agg(c)})).sort((a,b)=>(b.n>0)-(a.n>0)||b.avg-a.avg||b.n-a.n);
  list.innerHTML=sorted.map((c,i)=>`
-  <div class="rankrow">
+  <div class="rankrow${c.tehran?' clickable':''}" ${c.tehran?`onclick="openDetail('${c.id}')"`:''}>
    <div class="ranknum">${fa(i+1)}</div>
-   <div><h3>${c.name}</h3><div class="city">📍 ${c.city}</div>
+   <div><h3>${c.name}</h3><div class="city">📍 ${c.city}</div>${c.tehran?'<button class="viewbtn">مشاهده صفحه پیج ←</button>':''}
    <div>${c.n?`<span class="avg">⭐ ${fa(c.avg.toFixed(1))}</span> <span class="votes">از ${fa(c.n)} رأی</span>`:'<span class="votes">هنوز امتیازی ثبت نشده — اولین نفر باش</span>'}</div></div>
-   <div class="ratebox"><div class="stars">${[1,2,3,4,5].map(v=>`<button class="star${myRates[c.id]>=v?' on':''}" onclick="rateCafe('${c.id}',${v})" aria-label="${v} ستاره">★</button>`).join('')}</div>
+   <div class="ratebox"><div class="stars">${[1,2,3,4,5].map(v=>`<button class="star${myRates[c.id]>=v?' on':''}" onclick="event.stopPropagation();rateCafe('${c.id}',${v})" aria-label="${v} ستاره">★</button>`).join('')}</div>
    <div class="myrate">${myRates[c.id]?'✅ امتیاز شما: '+fa(myRates[c.id])+' ستاره — برای تغییر، ستاره‌ی دیگری بزن':''}</div></div>
   </div>`).join('');
 }
@@ -227,14 +293,14 @@ async function loadVotes(){
    });
    if(got<PAGE)break;offset+=PAGE;
   }
-  remoteAgg=sums;drawRanking();
+  remoteAgg=sums;drawRanking();drawTehran();if(openId)renderDetail(openId);
  }catch(e){/* offline/blocked: keep local-only view */}
 }
 async function rateCafe(id,v){
  const prev=myRates[id]||0;myRates[id]=v;
  try{localStorage.setItem('mafiayab-ratings',JSON.stringify(myRates))}catch(e){}
  if(remoteAgg){const a=remoteAgg[id]=remoteAgg[id]||{sum:0,n:0};if(prev){a.sum+=v-prev}else{a.sum+=v;a.n++}}
- drawRanking();
+ drawRanking();drawTehran();if(openId===id)renderDetail(id);
  try{
   const body={fields:{cafeId:{stringValue:id},voterId:{stringValue:voterId},stars:{integerValue:String(v)},updatedAt:{timestampValue:new Date().toISOString()}}};
   const r=await fetch(VOTES_URL+'/'+id+'_'+voterId+'?updateMask.fieldPaths=cafeId&updateMask.fieldPaths=voterId&updateMask.fieldPaths=stars&updateMask.fieldPaths=updatedAt',
@@ -244,6 +310,157 @@ async function rateCafe(id,v){
  }catch(e){/* vote kept locally; will show as your rating */}
 }
 drawRanking();loadVotes();
+
+
+// Tehran pages grid + detail view
+let openId=null;
+function starsHtml(c,big){return [1,2,3,4,5].map(v=>`<button class="star${myRates[c.id]>=v?' on':''}" onclick="event.stopPropagation();rateCafe('${c.id}',${v})" aria-label="${v} ستاره">★</button>`).join('')}
+function avgText(c){const a=agg(c);return a.n?`<span class="avg">⭐ ${fa(a.avg.toFixed(1))}</span> <span class="votes">از ${fa(a.n)} رأی</span>`:'<span class="votes">هنوز امتیازی ثبت نشده — اولین نفر باش</span>'}
+function drawTehran(){
+ const el=document.getElementById('tehranPages');if(!el)return;
+ el.innerHTML=cafes.filter(c=>c.tehran).map(c=>`
+  <button class="pagecard" onclick="openDetail('${c.id}')">
+   <img src="${CDN_LOGO}${c.logo}" alt="لوگوی ${c.name}" loading="lazy" onerror="this.outerHTML='<div class=ph>🎩</div>'">
+   <b>${c.name}</b><small>📍 ${c.city}</small><small>${avgText(c)}</small>
+  </button>`).join('');
+}
+function renderDetail(id){
+ const c=cafes.find(x=>x.id===id);if(!c)return;
+ const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.loc||c.city);
+ document.getElementById('detailContent').innerHTML=`
+  <button class="backbtn" onclick="closeDetail()">← بازگشت</button>
+  <div class="detailhero">
+   <img class="logoimg" src="${CDN_LOGO}${c.logo}" alt="لوگوی ${c.name}" onerror="this.outerHTML='<div style=font-size:90px>🎩</div>'">
+   <h2>${c.name}</h2><div class="loc">📍 ${c.loc}</div>
+   <div style="margin-top:8px">${avgText(c)}</div>
+   <div class="btns">
+    <a class="btn" href="https://ig.me/m/${c.handle}" target="_blank" rel="noopener">💬 تماس با گرداننده</a>
+    <a class="btn alt" href="https://instagram.com/${c.handle}" target="_blank" rel="noopener">📷 پیج اینستاگرام</a>
+    <a class="btn gold" href="${maps}" target="_blank" rel="noopener">🗺️ لوکیشن</a>
+   </div>
+  </div>
+  <div class="gallery">
+   <figure><img src="${CDN_LOGO}${c.logo}" alt="عکس پیج ${c.name}" loading="lazy" onerror="this.outerHTML='<div class=gph>🎩</div>'"></figure>
+   <figure><a href="https://instagram.com/${c.handle}" target="_blank" rel="noopener"><div class="gph">📷</div></a></figure>
+   <figure><a href="https://instagram.com/${c.handle}" target="_blank" rel="noopener"><div class="gph">🎴</div></a></figure>
+  </div>
+  <p class="lead">عکس‌های بیشتر این پیج را در اینستاگرامش ببین: <a href="https://instagram.com/${c.handle}" target="_blank" rel="noopener" style="color:#fbbf24" dir="ltr">@${c.handle}</a></p>
+  <div class="kvrow"><b>گرداننده</b><span>${c.org}</span></div>
+  <div class="kvrow"><b>روزهای بازی</b><span>${c.days}</span></div>
+  <div class="kvrow"><b>آدرس</b><span>${c.loc}</span></div>
+  <p class="detaildesc">${c.desc}</p>
+  <div class="pollbox">
+   <h3 style="margin:0 0 6px">⭐ نظرسنجی این پیج</h3>
+   <p class="lead" style="margin:0">به ${c.name} چند ستاره می‌دهی؟ رأیت در رتبه‌بندی کافه‌ها و پیج‌ها حساب می‌شود.</p>
+   <div class="stars">${starsHtml(c,true)}</div>
+   <div>${avgText(c)}</div>
+   <div class="myrate">${myRates[c.id]?'✅ امتیاز شما: '+fa(myRates[c.id])+' ستاره — برای تغییر، ستاره‌ی دیگری بزن':''}</div>
+  </div>
+  <button class="backbtn" onclick="closeDetail()">← بازگشت به سایت</button>`;
+}
+function openDetail(id){openId=id;renderDetail(id);const o=document.getElementById('detailOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';history.replaceState(null,'','#page-'+id)}
+function closeDetail(){openId=null;document.getElementById('detailOverlay').classList.remove('open');document.body.style.overflow='';history.replaceState(null,'','#tehran')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId)closeDetail()});
+drawTehran();
+
+// search: cafes/pages, roles, scenarios
+const searchIndex=[
+ ...cafes.map(c=>({label:c.name,sub:c.city,kind:c.tehran?'پیج تهران':'کافه و پیج',act:()=>c.tehran?openDetail(c.id):document.getElementById('rating').scrollIntoView({behavior:'smooth'})})),
+ ...['پدرخوانده','کارآگاه','دکتر','ناتاشا','جوکر','بازپرس','شهروند ساده','مافیای ساده','تک‌تیرانداز','زودیاک','قمارباز','گمبلر','وکیل','ماسون','جاسوس'].map(r=>({label:r,sub:'بانک نقش‌ها',kind:'نقش',act:()=>document.getElementById('roles').scrollIntoView({behavior:'smooth'})})),
+ ...['شب مافیا','بازپرس','زودیاک','پدرخوانده','پیشرفته','بدون سناریو'].map(r=>({label:'سناریوی '+r,sub:'آمار و راهنمای سناریو',kind:'سناریو',act:()=>document.getElementById('scenarios').scrollIntoView({behavior:'smooth'})}))
+];
+const normFa=t=>String(t||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/‌/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+const sInput=document.getElementById('searchInput'),sBox=document.getElementById('searchResults');
+function runSearch(){
+ const q=normFa(sInput.value);
+ if(!q){sBox.className='';sBox.innerHTML='';return}
+ const hits=searchIndex.filter(x=>normFa(x.label+' '+x.sub).includes(q)).slice(0,10);
+ sBox.className='open';
+ sBox.innerHTML=hits.length?hits.map((x,i)=>`<button class="sr" data-i="${searchIndex.indexOf(x)}"><span>${x.label}<br><small>${x.sub}</small></span><span class="kind">${x.kind}</span></button>`).join(''):'<div class="sr-empty">چیزی پیدا نشد؛ اسم کافه، پیج، نقش یا سناریو را امتحان کن.</div>';
+ sBox.querySelectorAll('.sr').forEach(b=>b.addEventListener('click',()=>{sBox.className='';searchIndex[+b.dataset.i].act()}));
+}
+if(sInput){sInput.addEventListener('input',runSearch);sInput.addEventListener('focus',runSearch);
+ document.addEventListener('click',e=>{if(!e.target.closest('.searchbox'))sBox.className=''});}
+
+
+// role/scenario bank — real data (data/roles.json + data/scenarios.json), sample fallback
+let bankRoles=null,bankScenarios=null,bankTab='roles',bankSide='همه',bankLoaded=false;
+const sampleRoles=[{name:'پدرخوانده',side:'مافیا',sideKey:'MAFIA',scenario:'پدرخوانده',description:'رئیس مافیا؛ تعیین شلیک شب با اوست.'},{name:'کارآگاه',side:'شهروند',sideKey:'CITIZEN',scenario:'شب مافیا',description:'هر شب یک نفر را استعلام می‌کند.'},{name:'دکتر',side:'شهروند',sideKey:'CITIZEN',scenario:'شب مافیا',description:'هر شب یک نفر را از حمله نجات می‌دهد.'}];
+const escH=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function loadBank(){
+ if(bankLoaded)return;bankLoaded=true;
+ try{
+  const [r1,r2]=await Promise.all([fetch('data/roles.json'),fetch('data/scenarios.json')]);
+  if(!r1.ok||!r2.ok)throw new Error('data');
+  bankRoles=(await r1.json()).roles;bankScenarios=(await r2.json()).scenarios;
+ }catch(e){bankRoles=sampleRoles;bankScenarios=[{title:'شب مافیا',roles:sampleRoles.map(r=>r.name)}];
+  const b=document.getElementById('bankBody');if(b)b.insertAdjacentHTML('afterbegin','<p class="lead">⚠️ داده‌ی کامل بانک در دسترس نبود؛ چند نقش نمونه نشان داده می‌شود.</p>');}
+ // extend main search with full bank
+ bankRoles.forEach(r=>searchIndex.push({label:r.name,sub:'نقش • '+r.side+(r.scenario?' • '+r.scenario:''),kind:'نقش',act:()=>openRoleCard(r)}));
+ bankScenarios.forEach(sc=>searchIndex.push({label:'سناریوی '+sc.title,sub:fa(sc.roles.length)+' نقش',kind:'سناریو',act:()=>openScenarioCard(sc)}));
+ if(document.getElementById('bankOverlay').classList.contains('open'))drawBank();
+}
+function openBank(tab){bankTab=tab||'roles';document.getElementById('bankOverlay').classList.add('open');document.getElementById('bankOverlay').scrollTop=0;document.body.style.overflow='hidden';loadBank();drawBank()}
+function closeBank(){document.getElementById('bankOverlay').classList.remove('open');if(!openId)document.body.style.overflow=''}
+function setBankTab(t){bankTab=t;drawBank()}
+function setBankSide(sd){bankSide=sd;drawBank()}
+function rolePhoto(r){
+ const side=(r.sideKey||'CITIZEN').toLowerCase();
+ const clean=r.name.replace(/‌/g,'').replace(/ /g,'_');
+ const base='https://cdn.jsdelivr.net/gh/mafiarulebook/mafiayab-files@main/';
+ const urls=[base+'card_photos/'+encodeURIComponent(clean+'_'+side+'.webp'),base+'card-photos-classic/'+encodeURIComponent(clean+'_'+side+'.webp'),base+'role_icons/'+encodeURIComponent(r.name+'.webp')];
+ return `<img src="${urls[0]}" alt="کارت ${escH(r.name)}" loading="lazy" data-fb="${urls.slice(1).join('|')}" onerror="const f=this.dataset.fb.split('|');if(f[0]){this.dataset.fb=f.slice(1).join('|');this.src=f[0]}else this.remove()">`;
+}
+function drawBank(){
+ document.getElementById('tabRoles').classList.toggle('on',bankTab==='roles');
+ document.getElementById('tabScenarios').classList.toggle('on',bankTab==='scenarios');
+ const q=normFa(document.getElementById('bankSearch').value);
+ const chips=document.getElementById('sideChips'),body=document.getElementById('bankBody');
+ if(bankTab==='roles'){
+  const sides=['همه','شهروند','مافیا','مستقل','نیمه مستقل','لشگر سیاه'];
+  chips.innerHTML=sides.map(sd=>`<button class="sidechip${bankSide===sd?' on':''}" onclick="setBankSide('${sd}')">${sd}</button>`).join('');
+  if(!bankRoles){body.innerHTML='<p class="lead">در حال بارگذاری بانک نقش‌ها…</p>';return}
+  const hits=bankRoles.filter(r=>(bankSide==='همه'||r.side===bankSide)&&(!q||normFa(r.name+' '+r.scenario+' '+r.side).includes(q)));
+  body.innerHTML=`<p class="lead">${fa(hits.length)} نقش پیدا شد${hits.length>120?' — ۱۲۰ تای اول نشان داده می‌شود؛ جستجو را دقیق‌تر کن':''}</p>
+   <div class="bankgrid">${hits.slice(0,120).map(r=>`<button class="bankitem" onclick="openRoleByName('${escH(r.name).replace(/'/g,"\\'")}','${escH(r.scenario).replace(/'/g,"\\'")}')"><b>${escH(r.name)}${r.scenario?' <small>('+escH(r.scenario)+')</small>':''}</b><small>${escH(r.side)}</small></button>`).join('')||'<p class="lead">نقشی پیدا نشد.</p>'}</div>`;
+ }else{
+  chips.innerHTML='';
+  if(!bankScenarios){body.innerHTML='<p class="lead">در حال بارگذاری سناریوها…</p>';return}
+  const hits=bankScenarios.filter(sc=>!q||normFa(sc.title).includes(q));
+  body.innerHTML=`<p class="lead">${fa(hits.length)} سناریو پیدا شد</p>
+   <div class="bankgrid">${hits.map(sc=>`<button class="bankitem" onclick="openScenarioByTitle('${escH(sc.title).replace(/'/g,"\\'")}')"><b>${escH(sc.title)}</b><small>${fa(sc.roles.length)} نقش</small></button>`).join('')||'<p class="lead">سناریویی پیدا نشد.</p>'}</div>`;
+ }
+}
+function openRoleCard(r){
+ openBank('roles');
+ const cls=r.side==='مافیا'?'mafia':(r.side==='شهروند'?'cit':'ind');
+ document.getElementById('bankBody').innerHTML=`
+  <button class="backbtn" onclick="drawBank()">← همه‌ی نقش‌ها</button>
+  <div class="rolebig ${cls}">${rolePhoto(r)}
+   <h2>${escH(r.name)}</h2>
+   <div>${escH(r.side)}${r.scenario?' • سناریو: '+escH(r.scenario):''}</div>
+   <p>${escH(r.description)||'متن کارت این نقش هنوز اضافه نشده است.'}</p>
+  </div>`;
+ document.getElementById('bankOverlay').scrollTop=0;
+}
+async function openRoleByName(name,scenario){
+ await loadBank();
+ const r=(bankRoles||[]).find(x=>x.name===name&&(!scenario||x.scenario===scenario))||(bankRoles||[]).find(x=>x.name===name);
+ if(r)openRoleCard(r);else openBank('roles');
+}
+function openScenarioCard(sc){
+ openBank('scenarios');
+ document.getElementById('bankBody').innerHTML=`
+  <button class="backbtn" onclick="drawBank()">← همه‌ی سناریوها</button>
+  <div class="detaildesc"><h2 style="margin-top:0">🎬 ${escH(sc.title)}</h2>
+  <p class="lead">${fa(sc.roles.length)} نقش در این سناریو؛ روی هر نقش بزن تا کارتش باز شود:</p>
+  <div class="chips">${sc.roles.map(n=>`<button class="rchip" onclick="openRoleByName('${escH(n).replace(/'/g,"\\'")}','${escH(sc.title).replace(/'/g,"\\'")}')">${escH(n)}</button>`).join('')}</div></div>`;
+ document.getElementById('bankOverlay').scrollTop=0;
+}
+async function openScenarioByTitle(t){await loadBank();const sc=(bankScenarios||[]).find(x=>x.title===t);if(sc)openScenarioCard(sc)}
+document.getElementById('bankSearch').addEventListener('input',drawBank);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBank()});
+loadBank();
 
 // bottom nav: scroll to section + active highlight
 const navLinks=[...document.querySelectorAll('nav a[data-nav]')];
