@@ -705,7 +705,7 @@ async function deleteVote(req,res,env){
 async function topRoleReactions(req,res,env){
   await readBody(req).catch(()=>({}));
   const tok=await adminToken(env);
-  const roles=[],pages=[],scenarios=[];let pageToken="";
+  const roles=[],pages=[],scenarios=[],cards=[];let pageToken="";
   for(let i=0;i<10;i++){
     const url=FS_BASE+"/likes?pageSize=300"+(pageToken?"&pageToken="+encodeURIComponent(pageToken):"");
     const r=await fetch(url,{headers:{Authorization:"Bearer "+tok}});
@@ -719,13 +719,15 @@ async function topRoleReactions(req,res,env){
       if(key.startsWith("role_"))roles.push({name:key.slice(5),likeCount,dislikeCount,score:likeCount-dislikeCount});
       else if(key.startsWith("page_"))pages.push({handle:key.slice(5),likeCount,dislikeCount,score:likeCount-dislikeCount});
       else if(key.startsWith("scenario_"))scenarios.push({name:key.slice(9),likeCount,dislikeCount,score:likeCount-dislikeCount});
+      else if(key.startsWith("card_"))cards.push({name:key.slice(5),likeCount,dislikeCount,score:likeCount-dislikeCount});
     }
     pageToken=d.nextPageToken||"";if(!pageToken)break;
   }
   roles.sort((a,b)=>b.score-a.score||b.likeCount-a.likeCount||a.name.localeCompare(b.name,"fa"));
   pages.sort((a,b)=>b.score-a.score||b.likeCount-a.likeCount);
   scenarios.sort((a,b)=>b.score-a.score||b.likeCount-a.likeCount||a.name.localeCompare(b.name,"fa"));
-  return sendJson(res,200,{ok:true,roles:roles.slice(0,50),pages:pages.slice(0,500),scenarios:scenarios.slice(0,100)});
+  cards.sort((a,b)=>b.score-a.score||b.likeCount-a.likeCount||a.name.localeCompare(b.name,"fa"));
+  return sendJson(res,200,{ok:true,roles:roles.slice(0,50),pages:pages.slice(0,500),scenarios:scenarios.slice(0,100),cards:cards.slice(0,100)});
 }
 
 async function toggleReaction(req,res,env){

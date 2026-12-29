@@ -41,7 +41,7 @@ h2{margin:34px 4px 6px;font-size:25px}h2 span{color:#e11d48}.lead{color:#d6c2c6;
 .vs{display:flex;justify-content:space-between;background:#12090b;border:1px solid #3f1d24;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;text-align:center;margin-top:16px}
 .step{flex:1;max-width:200px;border-radius:18px 18px 0 0;padding:16px 8px}
-.s1{background:linear-gradient(#f59e0b,#92400e);height:170px}.s2{background:linear-gradient(#e5e7eb,#6b7280);height:130px;color:#111}.s3{background:linear-gradient(#d97706,#78350f);height:105px}
+.s1{background:linear-gradient(160deg,#fde68a,#f59e0b 55%,#92400e);height:185px;color:#111;box-shadow:0 0 28px #f59e0b88}.s2{background:linear-gradient(160deg,#f9fafb,#d1d5db 55%,#6b7280);height:145px;color:#111;box-shadow:0 0 20px #e5e7eb66}.s3{background:linear-gradient(160deg,#fbbf24,#b45309 55%,#78350f);height:120px;box-shadow:0 0 20px #d9770666}.step small{opacity:.85}
 /* scenario stats */
 .scen{background:#1a1114;border:1px solid #3f1d24;border-radius:20px;padding:18px}
 .bar{display:flex;height:26px;border-radius:999px;overflow:hidden;margin:10px 0;font-size:12px;font-weight:900}
@@ -230,7 +230,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <button class="tile t6" onclick="openLearn('beginner')"><span class="tic">🎓</span><b>دانشگاه مافیا</b><small>مسیر تازه‌کار، رفتارشناسی، واژه‌نامه، سؤالات متداول</small></button>
 <button class="tile t7" onclick="openPage('qr')"><span class="tic">📱</span><b>اتاق QR</b><small>🚧 در دست ساخت — به‌زودی</small></button>
 <button class="tile t5" onclick="openPage('scenes')"><span class="tic">🎬</span><b>صحنه‌های جذاب در بازی مافیا</b><small>🚧 در دست ساخت — به‌زودی</small></button>
-<button class="tile t9" onclick="openPage('ranking')"><span class="tic">📊</span><b>رتبه‌بندی</b><small>نمودار نقش‌ها، پیج‌ها و سناریوهای محبوب</small></button>
+<button class="tile t9" onclick="openPage('ranking')"><span class="tic">📊</span><b>رتبه‌بندی</b><small>سکو، جدول و نمودار محبوبیت کارت‌ها، پیج‌ها، کافه‌ها، نقش‌ها و سناریوها</small></button>
 </div>
 
 <div class="socials">
@@ -267,9 +267,11 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div id="rankingOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
 <h2>📊 رتبه‌بندی <span>محبوب‌ها</span></h2>
 <p class="lead">نمودارها از لایک، دیسلایک و ستاره‌های واقعی کاربران ساخته می‌شوند و با هر رأی تازه جابه‌جا می‌شوند.</p>
-<div class="chartbox"><h3>🎭 نقش‌های محبوب</h3><div id="chartRoles"><p class="lead">در حال بارگذاری…</p></div></div>
-<div class="chartbox"><h3>☕ کافه و پیج‌های محبوب</h3><div id="chartPages"><p class="lead">در حال بارگذاری…</p></div></div>
-<div class="chartbox"><h3>🎬 سناریوهای محبوب</h3><div id="chartScenarios"><p class="lead">در حال بارگذاری…</p></div></div>
+<div class="chartbox"><h3>🃏 محبوبیت کارت‌های حرکت آخر</h3><div id="chartCards"><p class="lead">در حال بارگذاری…</p></div></div>
+<div class="chartbox"><h3>📍 محبوبیت پیج‌ها</h3><div id="chartPages"><p class="lead">در حال بارگذاری…</p></div></div>
+<div class="chartbox"><h3>☕ محبوبیت کافه‌ها</h3><div id="chartCafes"><p class="lead">در حال بارگذاری…</p></div></div>
+<div class="chartbox"><h3>🎭 محبوبیت نقش‌ها</h3><div id="chartRoles"><p class="lead">در حال بارگذاری…</p></div></div>
+<div class="chartbox"><h3>🎬 محبوبیت سناریوها</h3><div id="chartScenarios"><p class="lead">در حال بارگذاری…</p></div></div>
 <button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
 <div id="catalogOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
 <h2 id="tonight">📍 پیج‌های مافیا <span>در سراسر ایران</span></h2>
@@ -539,23 +541,26 @@ function drawToday(){
 function chartHtml(items,cls){
  if(!items.length)return '<p class="lead">هنوز امتیازی ثبت نشده است؛ با لایک، دیسلایک یا ستاره دادن، این نمودار ساخته می‌شود.</p>';
  const max=Math.max(...items.map(x=>Math.max(0,x.score)),1);
- const medals=['🥇','🥈','🥉'];const top=items.slice(0,3);const order=top.length===3?[1,0,2]:top.map((_,i)=>i);
- const podium='<div class="podium">'+order.map(i=>{const x=top[i];return `<div class="step s${i+1}"><div style="font-size:34px">${medals[i]}</div><b>${escH(x.label)}</b><div><small>${escH(x.meta||'')}</small></div></div>`}).join('')+'</div>';
- const table='<div style="overflow-x:auto;margin:14px 0"><table style="width:100%;border-collapse:collapse;text-align:center"><thead><tr><th>رتبه</th><th>نام</th><th>امتیاز نهایی</th><th>جزئیات</th></tr></thead><tbody>'+items.map((x,i)=>`<tr><td>${fa(i+1)}</td><td><b>${escH(x.label)}</b></td><td>${fa(x.score)}</td><td><small>${escH(x.meta||'')}</small></td></tr>`).join('')+'</tbody></table></div><h4>📈 نمودار عملکرد</h4>';
+ const medals=['🥇 کارت طلایی','🥈 کارت نقره‌ای','🥉 کارت برنزی'];const top=items.slice(0,3);const order=top.length===3?[1,0,2]:top.map((_,i)=>i);
+ const podium='<div class="podium">'+order.map(i=>{const x=top[i];return `<div class="step s${i+1}"><div style="font-size:17px;font-weight:900">${medals[i]}</div><b>${escH(x.label)}</b><div><small>${escH(x.meta||'')}</small></div></div>`}).join('')+'</div>';
+ const table='<div style="overflow-x:auto;margin:14px 0"><table style="width:100%;border-collapse:collapse;text-align:center"><thead><tr><th>رتبه</th><th>نام</th><th>👍 لایک</th><th>👎 دیسلایک</th><th>👥 رأی‌دهنده</th><th>امتیاز نهایی</th><th>جزئیات</th></tr></thead><tbody>'+items.map((x,i)=>`<tr><td>${fa(i+1)}</td><td><b>${escH(x.label)}</b></td><td>${fa(x.likes||0)}</td><td>${fa(x.dislikes||0)}</td><td>${fa(x.voters||0)}</td><td><b>${fa(x.score)}</b></td><td><small>${escH(x.meta||'')}</small></td></tr>`).join('')+'</tbody></table></div><h4>📈 نمودار عملکرد</h4>';
  return podium+table+items.map((x,i)=>`<div class="chartrow"><div class="chartnum">${fa(i+1)}</div><div><div class="chartlabel"><b>${escH(x.label)}</b><small>${escH(x.meta||'')}</small></div><div class="barwrap"><div class="barfill ${cls||''}" style="width:${Math.max(3,Math.round(Math.max(0,x.score)*100/max))}%"></div></div></div></div>`).join('');
 }
-let chartData={roles:[],pages:[],scenarios:[]};
+let chartData={roles:[],pages:[],scenarios:[],cards:[]};
+function reactItems(list){return list.filter(x=>(x.likeCount||0)+(x.dislikeCount||0)>0).slice(0,10).map(x=>({label:x.name,score:x.score,likes:x.likeCount||0,dislikes:x.dislikeCount||0,voters:(x.likeCount||0)+(x.dislikeCount||0),meta:'👍 '+fa(x.likeCount||0)+' • 👎 '+fa(x.dislikeCount||0)+' • 👥 '+fa((x.likeCount||0)+(x.dislikeCount||0))+' رأی‌دهنده'}))}
 async function drawCharts(){
- const er=document.getElementById('chartRoles'),ep=document.getElementById('chartPages'),es=document.getElementById('chartScenarios');if(!er)return;
- try{const d=await api('/reactions/top',{});if(d){chartData={roles:d.roles||[],pages:d.pages||[],scenarios:d.scenarios||[]};
-  pageLikes={};chartData.pages.forEach(x=>{pageLikes[normHandle(x.handle)]=x.score||0});}}catch(e){}
- er.innerHTML=chartHtml(chartData.roles.filter(x=>(x.likeCount||0)+(x.dislikeCount||0)>0).slice(0,10).map(x=>({label:x.name,score:x.score,meta:'👍 '+fa(x.likeCount||0)+' • 👎 '+fa(x.dislikeCount||0)+' • امتیاز '+fa(x.score)})),'');
- const byHandle={};(catalogData||[]).forEach(c=>{byHandle[ratingId(c)]=c});
- const pageItems=(catalogData||[]).map(c=>{const a=agg(c);const likes=pageLikes[ratingId(c)]||0;return{c,a,likes,score:pageScore(c)}})
-  .filter(x=>x.a.n>0||x.likes!==0).sort((a,b)=>b.score-a.score||(b.c.followers||0)-(a.c.followers||0)).slice(0,10)
-  .map(x=>({label:x.c.title||x.c.handle,score:x.score,meta:(x.a.n?'⭐ '+fa(x.a.avg.toFixed(1))+' از '+fa(x.a.n)+' رأی':'بدون ستاره')+' • امتیاز لایک '+fa(x.likes)+' • '+escH(x.c.city||'')}));
- ep.innerHTML=chartHtml(pageItems,'blue');
- es.innerHTML=chartHtml(chartData.scenarios.filter(x=>(x.likeCount||0)+(x.dislikeCount||0)>0).slice(0,10).map(x=>({label:x.name,score:x.score,meta:'👍 '+fa(x.likeCount||0)+' • 👎 '+fa(x.dislikeCount||0)+' • امتیاز '+fa(x.score)})),'green');
+ const er=document.getElementById('chartRoles'),ep=document.getElementById('chartPages'),es=document.getElementById('chartScenarios'),ec=document.getElementById('chartCards'),ek=document.getElementById('chartCafes');if(!er)return;
+ try{const d=await api('/reactions/top',{});if(d){chartData={roles:d.roles||[],pages:d.pages||[],scenarios:d.scenarios||[],cards:d.cards||[]};
+  pageLikes={};window.pageReacts={};chartData.pages.forEach(x=>{pageLikes[normHandle(x.handle)]=x.score||0;pageReacts[normHandle(x.handle)]=x});}}catch(e){}
+ er.innerHTML=chartHtml(reactItems(chartData.roles),'');
+ ec.innerHTML=chartHtml(reactItems(chartData.cards),'green');
+ const mkPage=x=>({label:x.c.title||x.c.handle,score:x.score,likes:x.likeCount,dislikes:x.dislikeCount,voters:x.a.n+x.likeCount+x.dislikeCount,meta:(x.a.n?'⭐ '+fa(x.a.avg.toFixed(1))+' از '+fa(x.a.n)+' رأی ستاره':'بدون ستاره')+' • 👍 '+fa(x.likeCount)+' • 👎 '+fa(x.dislikeCount)+' • '+escH(x.c.city||'')});
+ const allPages=(catalogData||[]).map(c=>{const a=agg(c);const r=(window.pageReacts||{})[ratingId(c)]||{};return{c,a,likeCount:r.likeCount||0,dislikeCount:r.dislikeCount||0,score:pageScore(c)}})
+  .filter(x=>x.a.n>0||x.likeCount+x.dislikeCount>0).sort((a,b)=>b.score-a.score||(b.c.followers||0)-(a.c.followers||0));
+ const isCafe=c=>String(c.type||'').includes('کافه');
+ ep.innerHTML=chartHtml(allPages.filter(x=>!isCafe(x.c)).slice(0,10).map(mkPage),'blue');
+ ek.innerHTML=chartHtml(allPages.filter(x=>isCafe(x.c)).slice(0,10).map(mkPage),'blue');
+ es.innerHTML=chartHtml(reactItems(chartData.scenarios),'green');
 }
 function drawRanking(){
  const list=document.getElementById('rankList');if(!list)return;
