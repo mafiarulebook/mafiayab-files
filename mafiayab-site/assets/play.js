@@ -32,7 +32,7 @@ function scenarioPool(){
 }
 // ترکیب پیشنهادی مثل اپ: برحسب تعداد بازیکن، از نقش‌های همان سناریو
 function suggestComposition(){
- const pool=scenarioPool();if(!pool.length)return;
+ const pool=scenarioPool();if(!pool.length){deal.counts={'شهروند ساده':deal.players};return}
  const bySide=side=>pool.filter(n=>roleOf(n,deal.scenario).side===side);
  const mafia=bySide('مافیا'),cit=bySide('شهروند'),ind=bySide('مستقل'),semi=bySide('نیمه مستقل'),army=bySide('لشگر سیاه');
  const P=deal.players,counts={};
@@ -81,7 +81,7 @@ function drawDealSetup(){
   const sa=roleOf(a,deal.scenario).side,sb=roleOf(b,deal.scenario).side;
   const ord={'مافیا':0,'شهروند':1,'مستقل':2,'نیمه مستقل':3,'لشگر سیاه':4};
   return (ord[sa]??5)-(ord[sb]??5)||a.localeCompare(b,'fa')});
- const sideCount={};names.forEach(n=>{const s=roleOf(n,deal.scenario).side||'نامشخص';sideCount[s]=(sideCount[s]||0)+deal.counts[n]});
+ const sideCount={};Object.entries(deal.counts).forEach(([n,c])=>{const s=roleOf(n,deal.scenario).side||'نامشخص';sideCount[s]=(sideCount[s]||0)+(Number(c)||0)});
  $('playBody').innerHTML=`
  <h2 style="margin-top:0">🎴 پخش <span>نقش</span></h2>
  <p class="lead">مثل اپ: اول سناریو را انتخاب کن؛ نقش‌های همان سناریو می‌آیند و با + و − ترکیب را برحسب تعداد بازیکن تنظیم کن.</p>
