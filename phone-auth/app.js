@@ -397,7 +397,7 @@ async function adminToken(env){
   if(adminTok&&adminExp>Date.now()+60000)return adminTok;
   const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
   const now=Math.floor(Date.now()/1000);
-  const input=base64Url(JSON.stringify({alg:"RS256",typ:"JWT"}))+"."+base64Url(JSON.stringify({iss:sa.client_email,scope:"https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600}));
+  const input=base64Url(JSON.stringify({alg:"RS256",typ:"JWT"}))+"."+base64Url(JSON.stringify({iss:sa.client_email,scope:"https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/cloud-platform",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600}));
   const signer=crypto.createSign("RSA-SHA256");signer.update(input);
   const jwt=input+"."+base64Url(signer.sign(sa.private_key));
   const res=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion:jwt}).toString()});
