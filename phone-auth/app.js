@@ -323,7 +323,7 @@ function profileFromDoc(doc, fallbackPhone) {
     displayName: sv("displayName"), city: sv("city"),
     age: (f.age && f.age.integerValue) || sv("age"),
     email: sv("email"), mafiaPage: sv("mafiaPage"), instagram: sv("instagram"),
-    username: sv("username"),
+    username: sv("username"), loginEmail: sv("loginEmail"),
     photo: sv("photo"),
     notifUpdates: !(f.notifUpdates && f.notifUpdates.booleanValue === false),
     twoFactor: !!(f.twoFactor && f.twoFactor.booleanValue),
@@ -437,7 +437,9 @@ async function setPassword(req,res,env){
   if(taken.some(u=>u.uid!==auth.uid))return sendJson(res,409,{error:"این نام کاربری گرفته شده است؛ یکی دیگر انتخاب کن",code:"username-taken"});
   const cur=await firestoreDoc(auth.uid,String(body.idToken),"GET");
   const prof=cur.ok?profileFromDoc(cur.data,auth.phone):{};
-  const email=(prof.email&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(prof.email))?prof.email:synthEmail(username);
+  const usernameOnly=body.mode==="username-only";
+  const contactEmail=(prof.email&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(prof.email)&&!prof.email.endsWith("@users.mafiayab.ir"))?prof.email:"";
+  const email=usernameOnly?synthEmail(username):(contactEmail||synthEmail(username));
   // Admin update (service account): client accounts:update is blocked by
   // email-change verification for phone/custom-token users.
   let up;
@@ -448,15 +450,93 @@ async function setPassword(req,res,env){
   }catch(e){up={status:0,ok:false,data:{error:{message:String(e.message||e)}}}}
   if(!up.ok){
     const m=(up.data.error&&up.data.error.message)||"";
-    if(m.includes("EMAIL_EXISTS")||m.includes("already exists"))return sendJson(res,409,{error:"این ایمیل/نام کاربری روی حساب دیگری ثبت شده است",code:"email-exists"});
+    if(m.includes("EMAIL_EXISTS")||m.includes("already exists"))return sendJson(res,409,{error:"این ایمیل روی حساب دیگری (احتمالاً حساب اپ) ثبت شده است. می‌توانی فقط با نام کاربری ادامه بدهی یا دو حساب را یکی کنی.",code:"email-exists",canUsernameOnly:!usernameOnly,canMerge:!!contactEmail});
     console.error("set password failed",up.status,m);
     return sendJson(res,502,{error:"ثبت رمز انجام نشد",code:"identity-"+up.status,detail:m});
   }
   const relogin=await identity(env,"accounts:signInWithPassword",{email,password,returnSecureToken:true});
   if(relogin.ok)up.data={idToken:relogin.data.idToken,refreshToken:relogin.data.refreshToken,expiresIn:relogin.data.expiresIn};
-  const fields={username:{stringValue:username},email:{stringValue:email},updatedAt:{timestampValue:new Date().toISOString()}};
-  await firestoreDoc(auth.uid,up.data.idToken||String(body.idToken),"PATCH",fields,Object.keys(fields));
-  return sendJson(res,200,{ok:true,username,email,uid:auth.uid,idToken:up.data.idToken,refreshToken:up.data.refreshToken,expiresIn:Number(up.data.expiresIn||3600)});
+  const fields={username:{stringValue:username},loginEmail:{stringValue:email},updatedAt:{timestampValue:new Date().toISOString()}};
+  if(!usernameOnly)fields.email={stringValue:email};
+  else if(contactEmail)fields.email={stringValue:contactEmail};
+  await fsAdminPatch(env,auth.uid,fields);
+  return sendJson(res,200,{ok:true,username,email,loginEmail:email,usernameOnly,uid:auth.uid,idToken:up.data.idToken,refreshToken:up.data.refreshToken,expiresIn:Number(up.data.expiresIn||3600)});
+}
+
+async function fsAdminGet(env,path){
+  const tok=await adminToken(env);
+  const res=await fetch(FS_BASE+"/"+path,{headers:{Authorization:"Bearer "+tok}});
+  const data=await res.json().catch(()=>({}));return{status:res.status,ok:res.ok,data};
+}
+async function fsAdminPatchPath(env,path,fields){
+  const tok=await adminToken(env);
+  const url=FS_BASE+"/"+path+"?"+Object.keys(fields).map(k=>"updateMask.fieldPaths="+k).join("&");
+  const res=await fetch(url,{method:"PATCH",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({fields})});
+  const data=await res.json().catch(()=>({}));return{status:res.status,ok:res.ok,data};
+}
+// Merge current (phone) account into existing email account after proving
+// ownership of BOTH: current idToken + existing account password.
+async function mergeAccount(req,res,env){
+  const body=await readBody(req);
+  const auth=body.idToken&&await verifyIdToken(env,String(body.idToken));
+  if(!auth)return sendJson(res,401,{error:"نشست ورود معتبر نیست؛ دوباره وارد شوید",code:"auth-invalid"});
+  const email=String(body.email||"").trim().toLowerCase();
+  const password=String(body.password||"");
+  const username=String(body.username||"").trim().toLowerCase().replace(/^@/,"");
+  const newPassword=String(body.newPassword||"");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!password)return sendJson(res,400,{error:"ایمیل و رمز حساب قبلی را وارد کن",code:"merge-invalid"});
+  if(username&&!/^[a-z0-9._]{3,30}$/.test(username))return sendJson(res,400,{error:"نام کاربری درست نیست",code:"username-invalid"});
+  if(newPassword&&newPassword.length<6)return sendJson(res,400,{error:"رمز جدید حداقل ۶ حرف باشد",code:"password-weak"});
+  const ip=String(req.headers["x-forwarded-for"]||req.socket.remoteAddress||"unknown").split(",")[0].trim();
+  if(!bumpCounter(`merge-ip:${ip}`,10))return sendJson(res,429,{error:"تلاش زیاد شد؛ کمی صبر کن",code:"merge-rate"});
+  const sign=await identity(env,"accounts:signInWithPassword",{email,password,returnSecureToken:true});
+  if(!sign.ok)return sendJson(res,401,{error:"رمز حساب قبلی درست نیست؛ ادغام انجام نشد",code:"merge-password-invalid"});
+  const targetUid=sign.data.localId;
+  if(targetUid===auth.uid)return sendJson(res,200,{ok:true,merged:false,uid:targetUid,email,idToken:sign.data.idToken,refreshToken:sign.data.refreshToken,expiresIn:Number(sign.data.expiresIn||3600)});
+  if(username){const taken=await findUserByUsername(env,username).catch(()=>[]);
+    if(taken.some(u=>u.uid!==auth.uid&&u.uid!==targetUid))return sendJson(res,409,{error:"این نام کاربری گرفته شده است؛ یکی دیگر انتخاب کن",code:"username-taken"});}
+  const [curDoc,tgtDoc,curFav,tgtFav]=await Promise.all([
+    fsAdminGet(env,"users/"+encodeURIComponent(auth.uid)),
+    fsAdminGet(env,"users/"+encodeURIComponent(targetUid)),
+    fsAdminGet(env,"user_likes/"+encodeURIComponent(auth.uid)),
+    fsAdminGet(env,"user_likes/"+encodeURIComponent(targetUid))]);
+  const cur=curDoc.ok?profileFromDoc(curDoc.data,auth.phone):{};
+  const tgt=tgtDoc.ok?profileFromDoc(tgtDoc.data,""):{};
+  const pick=(a,b)=>a||b||"";
+  const fields={
+    userId:{stringValue:targetUid},
+    username:{stringValue:username||tgt.username||cur.username||""},
+    displayName:{stringValue:pick(tgt.displayName,cur.displayName)},
+    city:{stringValue:pick(tgt.city,cur.city)},
+    email:{stringValue:email},loginEmail:{stringValue:email},
+    mafiaPage:{stringValue:pick(tgt.mafiaPage,cur.mafiaPage)},
+    instagram:{stringValue:pick(tgt.instagram,cur.instagram)},
+    mobileNumber:{stringValue:pick(cur.mobileNumber,tgt.mobileNumber)},
+    phoneNumber:{stringValue:pick(cur.mobileNumber,tgt.mobileNumber)},
+    photo:{stringValue:pick(tgt.photo,cur.photo)},
+    mergedFrom:{stringValue:auth.uid},
+    updatedAt:{timestampValue:new Date().toISOString()}};
+  const age=tgt.age||cur.age;
+  if(age)fields.age={integerValue:String(parseInt(age,10))};
+  const w=await fsAdminPatchPath(env,"users/"+encodeURIComponent(targetUid),fields);
+  if(!w.ok)return sendJson(res,502,{error:"ادغام پروفایل انجام نشد",code:"firestore-"+w.status});
+  const items=[...new Set([...(tgtFav.ok?arrVals(tgtFav.data,"items"):[]),...(curFav.ok?arrVals(curFav.data,"items"):[])])];
+  const dislikes=[...new Set([...(tgtFav.ok?arrVals(tgtFav.data,"dislikeItems"):[]),...(curFav.ok?arrVals(curFav.data,"dislikeItems"):[])])].filter(x=>!items.includes(x));
+  await fsAdminPatchPath(env,"user_likes/"+encodeURIComponent(targetUid),{
+    items:{arrayValue:{values:items.map(v=>({stringValue:v}))}},
+    dislikeItems:{arrayValue:{values:dislikes.map(v=>({stringValue:v}))}}});
+  await fsAdminPatchPath(env,"users/"+encodeURIComponent(auth.uid),{
+    mergedInto:{stringValue:targetUid},updatedAt:{timestampValue:new Date().toISOString()}});
+  let session={idToken:sign.data.idToken,refreshToken:sign.data.refreshToken,expiresIn:sign.data.expiresIn};
+  if(newPassword){
+    const tok=await adminToken(env);
+    const r=await fetch("https://identitytoolkit.googleapis.com/v1/projects/gen-lang-client-0958476640/accounts:update",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({localId:targetUid,password:newPassword})});
+    if(r.ok){const rel=await identity(env,"accounts:signInWithPassword",{email,password:newPassword,returnSecureToken:true});
+      if(rel.ok)session={idToken:rel.data.idToken,refreshToken:rel.data.refreshToken,expiresIn:rel.data.expiresIn};}
+  }
+  return sendJson(res,200,{ok:true,merged:true,uid:targetUid,email,username:fields.username.stringValue,
+    phone:fields.mobileNumber.stringValue,favorites:items.length,
+    idToken:session.idToken,refreshToken:session.refreshToken,expiresIn:Number(session.expiresIn||3600)});
 }
 async function loginPassword(req,res,env){
   const body=await readBody(req);
@@ -468,7 +548,7 @@ async function loginPassword(req,res,env){
   let email=username.includes("@")?username:"",phone="";
   if(!email){
     const found=await findUserByUsername(env,username).catch(()=>[]);
-    if(found.length){email=found[0].profile.email||synthEmail(username);phone=found[0].profile.mobileNumber||""}
+    if(found.length){email=found[0].profile.loginEmail||found[0].profile.email||synthEmail(username);phone=found[0].profile.mobileNumber||""}
     else email=synthEmail(username);
   }
   const r=await identity(env,"accounts:signInWithPassword",{email,password,returnSecureToken:true});
@@ -615,6 +695,7 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/profile/settings") return await saveSettings(req,res,env);
       if (req.method === "POST" && url.pathname === "/profile/email") return await changeEmail(req,res,env);
       if (req.method === "POST" && url.pathname === "/set-password") return await setPassword(req,res,env);
+      if (req.method === "POST" && url.pathname === "/merge-account") return await mergeAccount(req,res,env);
       if (req.method === "POST" && url.pathname === "/login-password") return await loginPassword(req,res,env);
       if (req.method === "POST" && url.pathname === "/favorites") return await getFavorites(req,res,env);
       if (req.method === "POST" && url.pathname === "/favorites/toggle") return await toggleFavorite(req,res,env);
