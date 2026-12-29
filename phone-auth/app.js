@@ -456,28 +456,53 @@ async function setPassword(req,res,env){
   if(password.length<6)return sendJson(res,400,{error:"رمز عبور حداقل ۶ حرف باشد",code:"password-weak"});
   const cur=await firestoreDoc(auth.uid,String(body.idToken),"GET");
   const prof=cur.ok?profileFromDoc(cur.data,auth.phone):{};
+  const usernameOnly=body.mode==="username-only";
   const taken=(await findUserByUsername(env,username).catch(()=>[])).filter(u=>u.uid!==auth.uid);
+  let claimedUsername=false;
   if(taken.length){
-    const own=taken.find(u=>samePerson(prof,u.profile,auth.phone)||u.profile.mergedInto===auth.uid||prof.mergedInto===u.uid||u.profile.mergedFrom===auth.uid);
-    if(own){
+    const isOwn=u=>samePerson(prof,u.profile,auth.phone)||u.profile.mergedInto===auth.uid||prof.mergedInto===u.uid||u.profile.mergedFrom===auth.uid;
+    const own=taken.find(isOwn);
+    if(own&&usernameOnly&&taken.every(isOwn)){
+      // Current account is phone-verified and matches the other account by
+      // email/phone: claim the username for this account. The old account
+      // keeps its profile/favorites; only its username fields are cleared.
+      for(const u of taken){
+        const w=await fsAdminPatchPath(env,"users/"+encodeURIComponent(u.uid),{
+          username:{stringValue:""},usernameLower:{stringValue:""},
+          usernameTransferredTo:{stringValue:auth.uid},
+          updatedAt:{timestampValue:new Date().toISOString()}});
+        if(!w.ok)return sendJson(res,502,{error:"انتقال نام کاربری انجام نشد",code:"username-claim-failed",detail:"firestore-"+w.status});
+      }
+      claimedUsername=true;
+    }else if(own){
       const mergeEmail=[own.profile.loginEmail,own.profile.email,prof.email].map(v=>String(v||"").trim().toLowerCase()).find(v=>v&&!v.endsWith("@users.mafiayab.ir"))||"";
       const mergeLoginEmail=String(own.profile.loginEmail||"").trim().toLowerCase()||synthEmail(username);
-      return sendJson(res,409,{error:"این نام کاربری روی حساب قبلی خودت است؛ رمز آن حساب را بزن تا دو حساب یکی شوند و با همین نام ادامه بدهی.",code:"username-own-other",canMerge:true,mergeEmail,mergeLoginEmail,username});
+      return sendJson(res,409,{error:"این نام کاربری روی حساب قبلی خودت است؛ رمز آن حساب را بزن تا دو حساب یکی شوند، یا «فقط با نام کاربری ادامه بده» را بزن تا نام کاربری به همین حساب منتقل شود.",code:"username-own-other",canMerge:true,canUsernameOnly:true,mergeEmail,mergeLoginEmail,username});
+    }else{
+      const suggestion=await suggestUsername(env,username);
+      return sendJson(res,409,{error:"این نام کاربری گرفته شده است؛ یکی دیگر انتخاب کن"+(suggestion?("، مثلاً «"+suggestion+"»"):""),code:"username-taken",suggestion});
     }
-    const suggestion=await suggestUsername(env,username);
-    return sendJson(res,409,{error:"این نام کاربری گرفته شده است؛ یکی دیگر انتخاب کن"+(suggestion?("، مثلاً «"+suggestion+"»"):""),code:"username-taken",suggestion});
   }
-  const usernameOnly=body.mode==="username-only";
   const contactEmail=(prof.email&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(prof.email)&&!prof.email.endsWith("@users.mafiayab.ir"))?prof.email:"";
-  const email=usernameOnly?synthEmail(username):(contactEmail||synthEmail(username));
+  let email=usernameOnly?synthEmail(username):(contactEmail||synthEmail(username));
   // Admin update (service account): client accounts:update is blocked by
-  // email-change verification for phone/custom-token users.
-  let up;
-  try{
-    const tok=await adminToken(env);
-    const r=await fetch("https://identitytoolkit.googleapis.com/v1/projects/gen-lang-client-0958476640/accounts:update",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({localId:auth.uid,email,password,emailVerified:true})});
-    up={status:r.status,ok:r.ok,data:await r.json().catch(()=>({}))};
-  }catch(e){up={status:0,ok:false,data:{error:{message:String(e.message||e)}}}}
+  // email-change verification for phone/custom-token users. In
+  // username-only mode the synthetic email may still belong to the old
+  // account's Auth record, so fall back to a unique synthetic variant;
+  // login by username reads loginEmail from the profile either way.
+  const uidTag=String(auth.uid).toLowerCase().replace(/[^a-z0-9]/g,"").slice(-6);
+  const emailCands=usernameOnly?[email,synthEmail(username+"."+uidTag),synthEmail(username+".2"),synthEmail(username+".3")]:[email];
+  let up=null;
+  for(const cand of emailCands){
+    try{
+      const tok=await adminToken(env);
+      const r=await fetch("https://identitytoolkit.googleapis.com/v1/projects/gen-lang-client-0958476640/accounts:update",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({localId:auth.uid,email:cand,password,emailVerified:true})});
+      up={status:r.status,ok:r.ok,data:await r.json().catch(()=>({}))};
+    }catch(e){up={status:0,ok:false,data:{error:{message:String(e.message||e)}}}}
+    if(up.ok){email=cand;break}
+    const m=(up.data.error&&up.data.error.message)||"";
+    if(!(m.includes("EMAIL_EXISTS")||m.includes("already exists")))break;
+  }
   if(!up.ok){
     const m=(up.data.error&&up.data.error.message)||"";
     if(m.includes("EMAIL_EXISTS")||m.includes("already exists"))return sendJson(res,409,{error:"این ایمیل روی حساب دیگری (احتمالاً حساب اپ) ثبت شده است. می‌توانی فقط با نام کاربری ادامه بدهی یا دو حساب را یکی کنی.",code:"email-exists",canUsernameOnly:!usernameOnly,canMerge:!!contactEmail});
@@ -490,7 +515,7 @@ async function setPassword(req,res,env){
   if(!usernameOnly)fields.email={stringValue:email};
   else if(contactEmail)fields.email={stringValue:contactEmail};
   await fsAdminPatch(env,auth.uid,fields);
-  return sendJson(res,200,{ok:true,username,email,loginEmail:email,usernameOnly,uid:auth.uid,idToken:up.data.idToken,refreshToken:up.data.refreshToken,expiresIn:Number(up.data.expiresIn||3600)});
+  return sendJson(res,200,{ok:true,username,email,loginEmail:email,usernameOnly,claimedUsername,uid:auth.uid,idToken:up.data.idToken,refreshToken:up.data.refreshToken,expiresIn:Number(up.data.expiresIn||3600)});
 }
 
 async function fsAdminGet(env,path){
