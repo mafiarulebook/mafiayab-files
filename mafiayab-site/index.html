@@ -130,6 +130,11 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 .termrow{background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:14px 16px;margin:8px 0;line-height:2}.termrow b{color:#fbbf24}
 @media(max-width:600px){.learntabs{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.logo{font-size:42px}.qrbox{grid-template-columns:1fr}.code{text-align:center}}
+.pagecard .mod{color:#fbbf24;font-weight:900}
+.toggle{display:flex;gap:6px}.toggle button{background:#1a1114;color:#fff;border:1px solid #7f1d1d;border-radius:999px;padding:11px 16px;font-family:inherit;font-weight:900;cursor:pointer}.toggle button.on{background:#e11d48}
+.badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:900}.badge.act{background:#14532d;color:#bbf7d0}.badge.inact{background:#3f1d24;color:#fca5a5}
+.stepcard{cursor:pointer;text-align:right;width:100%;font-family:inherit;color:#fff}.stepcard:hover{border-color:#e11d48}
+.socials{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}.socials a,.socials span{background:#1a1114;border:1px solid #7f1d1d;border-radius:999px;padding:9px 16px;font-weight:900}.socials span{opacity:.55}
 </style></head><body><div class="wrap">
 
 <section class="hero" id="home"><div class="logo">مافیا<span>یاب</span></div>
@@ -155,18 +160,20 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div class="card"><div class="ic">🎙️</div><b>گرداننده‌بازیکن</b><p>به‌زودی — خودت هم بازی کن؛ اپ شب را برایت می‌چرخاند.</p></div></div>
 
 <h2 id="tonight">📍 پیج‌های مافیا <span>در سراسر ایران</span></h2>
-<p class="lead">۲٬۵۹۱ پیج فعال در سراسر ایران. شهر، اسم پیج یا هندل را جستجو کن، به هر پیج ستاره بده و برای هماهنگی بازی از دایرکت همان پیج پیام بده. رزرو آنلاین نداریم.</p>
-<div class="searchbox"><input id="catalogSearch" type="search" placeholder="🔍 جستجو در کاتالوگ: تهران، شیراز، اسم پیج یا هندل…" autocomplete="off"></div>
+<p class="lead">۲٬۵۹۱ پیج فعال و پیج‌های غیرفعال در سراسر ایران. اول جستجو کن یا فیلتر بزن — شهر، روز، فعال/غیرفعال یا اسم گرداننده — تا نتیجه‌ها بیایند. رزرو آنلاین نداریم؛ برای هماهنگی از دایرکت همان پیج پیام بده.</p>
+<div class="searchbox"><input id="catalogSearch" type="search" placeholder="🔍 جستجو: اسم پیج، هندل، شهر یا گرداننده…" autocomplete="off"></div>
+<div class="searchbox"><input id="catalogModerator" type="search" placeholder="🎙️ جستجوی گرداننده… مثلاً «امیر رسولی»" autocomplete="off"></div>
 <div class="catfilters">
 <select id="catalogCity" aria-label="فیلتر شهر"><option value="">🏙️ همه‌ی شهرها</option></select>
 <select id="catalogDay" aria-label="فیلتر روز بازی"><option value="">🗓️ همه‌ی روزها</option><option>شنبه</option><option>یکشنبه</option><option>دوشنبه</option><option>سه‌شنبه</option><option>چهارشنبه</option><option>پنجشنبه</option><option>جمعه</option></select>
+<div class="toggle" id="catalogActive"><button type="button" data-act="">همه</button><button type="button" data-act="1">✅ فعال</button><button type="button" data-act="0">⛔ غیرفعال</button></div>
 <button id="catalogClear" type="button">✖ پاک کردن فیلترها</button>
 </div>
-<div id="catalogResults" class="pages" style="margin-top:12px"></div>
+<div id="catalogResults" class="pages" style="margin-top:12px"><p class="lead" style="grid-column:1/-1">🔍 برای دیدن پیج‌ها، جستجو کن یا یک فیلتر انتخاب کن.</p></div>
 
 <h2 id="tehran">📍 پیج‌های منتخب <span>تهران</span></h2>
-<p class="lead">چند پیج منتخب تهران از میان کاتالوگ سراسری؛ روی هر پیج بزن تا صفحه‌ی خودش باز شود: عکس و لوگو، لوکیشن، اطلاعات گرداننده، تماس و نظرسنجی امتیازی.</p>
-<div class="pages" id="tehranPages"></div>
+<p class="lead">پیج‌های فعال تهران، مثل ریل‌های روزانه؛ روی هر پیج بزن تا صفحه‌ی خودش باز شود: لوگو، گرداننده، روزهای بازی، لوکیشن و نظرسنجی امتیازی.</p>
+<div class="pages" id="tehranPages"></div><div style="text-align:center;margin-top:12px"><button class="bankbtn" id="tehranMore" onclick="tehranShow+=30;drawTehran()">نمایش پیج‌های بیشتر تهران</button></div>
 
 <h2 id="rating">⭐ رتبه‌بندی <span>پیج‌های مافیا</span></h2>
 <p class="lead">به همه‌ی ۲٬۵۹۱ پیج کاتالوگ می‌توانی ستاره بدهی؛ این رتبه‌بندی پرامتیازترین پیج‌ها را از رأی واقعی کاربران نشان می‌دهد و هیچ میانگین نمونه‌ای در آن نیست.</p>
@@ -185,15 +192,17 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <h2 id="beginner">🎓 مسیر <span>تازه‌کار</span></h2>
 <p class="lead">بدون حساب، شروع سریع مهمان؛ سه قدم تا اولین بازی.</p>
 <div class="path">
-<div class="stepcard"><div class="num">۱</div><b>یاد بگیر</b><p class="lead">قوانین شب و روز، رأی‌گیری و دفاعیه در چند دقیقه.</p></div>
-<div class="stepcard"><div class="num">۲</div><b>تمرین کن</b><p class="lead">بازی تمرینی با سناریوی پیشنهادی بر اساس تعداد نفر.</p></div>
-<div class="stepcard"><div class="num">۳</div><b>بازی واقعی</b><p class="lead">در کاتالوگ پیج‌های شهرت را پیدا کن و از دایرکت پیج هماهنگ کن.</p></div>
+<button class="stepcard" onclick="openBeginner('rules')"><div class="num">۱</div><b>یاد بگیر ←</b><p class="lead">قوانین شب و روز، رأی‌گیری و دفاعیه در چند دقیقه.</p></button>
+<button class="stepcard" onclick="openBeginner('practice')"><div class="num">۲</div><b>تمرین کن ←</b><p class="lead">بازی تمرینی با سناریوی پیشنهادی بر اساس تعداد نفر.</p></button>
+<button class="stepcard" onclick="openBeginner('real')"><div class="num">۳</div><b>بازی واقعی ←</b><p class="lead">در کاتالوگ پیج‌های شهرت را پیدا کن و از دایرکت پیج هماهنگ کن.</p></button>
 </div>
 <div class="rolecard" style="margin-top:12px"><small>کارت نقش تازه‌کارپسند</small><h3>🕵️ کارآگاه — تیم شهروند</h3>
 <p><b>هدف:</b> مافیاها را پیدا کن، بدون اینکه خودت لو بروی.</p>
 <p><b>چه کار کنید:</b> هر شب یک نفر را استعلام کن؛ روز با سؤال و استدلال شهر را راهنمایی کن.</p>
 <p><b>نکته:</b> اطلاعاتت را یک‌باره خالی نکن؛ اول بگذار شهر خودش حرف بزند.</p></div>
 
+<h2 id="learn">🎓 <span>آموزش</span></h2>
+<p class="lead">رفتارشناسی، گردانندگی، واژه‌نامه و سؤالات متداول.</p>
 <div class="grid" style="margin-top:12px">
 <button class="card learncard" onclick="openLearn('behavior')"><b>🧠 رفتارشناسی</b><p>۲۰ موضوع رفتار و استدلال در بازی. ←</p></button>
 <button class="card learncard" onclick="openLearn('guides')"><b>🎙️ گردانندگی</b><p>۸۳ راهنمای سناریو و ترتیب بیداری. ←</p></button>
@@ -202,6 +211,10 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 
 <h2 id="profile">👤 <span>پروفایل</span></h2>
 <div class="card" style="text-align:center;padding:26px"><div style="font-size:52px">🎩</div><b>مهمان مافیایاب</b><p>ورود به حساب به‌زودی می‌آید؛ فعلاً مهمان از بانک نقش‌ها، سناریوها و کاتالوگ استفاده کن و به پیج‌های مافیا امتیاز بده.</p></div>
+<div class="socials">
+<a href="https://instagram.com/mafiarulebook" target="_blank" rel="noopener">📷 اینستاگرام</a>
+<span>💬 واتس‌اپ (به‌زودی)</span><span>🛍️ بازار (به‌زودی)</span><span>📱 مایکت (به‌زودی)</span><span>▶️ یوتیوب (به‌زودی)</span>
+</div>
 <footer>مافیایاب — بانک نقش، سناریو و کاتالوگ مافیا ایران<br>design by mafiarulebook</footer>
 <div id="detailOverlay" role="dialog" aria-modal="true"><div class="detailwrap" id="detailContent"></div></div>
 <div id="bankOverlay" role="dialog" aria-modal="true"><div class="detailwrap">
@@ -235,6 +248,47 @@ const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 
 // cafe/page rating — Firebase Firestore (cafe_votes), local fallback
 const CDN_LOGO='https://cdn.jsdelivr.net/gh/mafiarulebook/mafiayab-files@main/logos/';
+const RAW_LOGO='https://raw.githubusercontent.com/mafiarulebook/mafiayab-files/main/logos/';
+const escH=t=>String(t||'').replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function logoImg(handle,name,cls){
+ const f=encodeURIComponent(normHandle(handle)+'.webp');
+ return `<img class="${cls||''}" src="${CDN_LOGO}${f}" alt="لوگوی ${escH(name||handle)}" loading="lazy" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='${RAW_LOGO}${f}'}else{this.outerHTML='<div class=ph>🎩</div>'}">`;
+}
+function pageCardHtml(c){
+ const id=ratingId(c);
+ return `<div class="pagecard" onclick="openCatalogDetail('${escH(c.handle)}')" style="cursor:pointer">${logoImg(c.handle,c.title)}
+ <b>${escH(c.title||c.handle)}</b><small dir="ltr">@${escH(c.handle)}</small>
+ ${c.moderator?`<small class="mod">🎙️ گرداننده: ${escH(c.moderator)}</small>`:''}
+ <small>📍 ${escH(c.city)}${c.district?'، '+escH(c.district):''}</small>${c.days?`<small>🗓️ ${escH(c.days)}</small>`:''}
+ <small><span class="badge ${c.active===false?'inact':'act'}">${c.active===false?'⛔ غیرفعال':'✅ فعال'}</span></small>
+ <div class="catrate" onclick="event.stopPropagation()"><div>${rateAvgHtml(id)}</div><div class="stars">${rateStarsHtml(id)}</div><div class="myrate">${myRates[id]?'✅ امتیاز شما: '+fa(myRates[id])+' ستاره':''}</div></div></div>`;
+}
+function openCatalogDetail(handle){
+ const c=(catalogData||[]).find(x=>normHandle(x.handle)===normHandle(handle));
+ if(!c)return;openId='cat:'+c.handle;
+ const loc=[c.city,c.district,c.address].filter(Boolean).join('، ');
+ const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(loc||c.city);
+ document.getElementById('detailContent').innerHTML=`
+  <button class="backbtn" onclick="closeDetail()">← بازگشت</button>
+  <div class="detailhero">${logoImg(c.handle,c.title,'logoimg')}
+   <h2>${escH(c.title||c.handle)}</h2><div class="loc">📍 ${escH(loc)}</div>
+   <div style="margin-top:8px"><span class="badge ${c.active===false?'inact':'act'}">${c.active===false?'⛔ غیرفعال':'✅ فعال'}</span> ${rateAvgHtml(ratingId(c))}</div>
+   <div class="btns">
+    <a class="btn" href="https://ig.me/m/${escH(c.handle)}" target="_blank" rel="noopener">💬 تماس با گرداننده</a>
+    <a class="btn alt" href="https://instagram.com/${escH(c.handle)}" target="_blank" rel="noopener">📷 پیج اینستاگرام</a>
+    <a class="btn gold" href="${maps}" target="_blank" rel="noopener">🗺️ لوکیشن</a>
+   </div></div>
+  ${c.moderator?`<div class="kvrow"><b>گرداننده</b><span>${escH(c.moderator)}</span></div>`:''}
+  ${c.days?`<div class="kvrow"><b>روزهای بازی</b><span>${escH(c.days)}</span></div>`:''}
+  <div class="kvrow"><b>شهر</b><span>${escH(loc)}</span></div>
+  ${c.followers?`<div class="kvrow"><b>فالوور</b><span>${fa(c.followers)}</span></div>`:''}
+  <div class="kvrow"><b>هندل</b><span dir="ltr">@${escH(c.handle)}</span></div>
+  <div class="pollbox"><h3 style="margin:0 0 6px">⭐ نظرسنجی این پیج</h3>
+   <div class="stars">${rateStarsHtml(ratingId(c))}</div><div>${rateAvgHtml(ratingId(c))}</div>
+   <div class="myrate">${myRates[ratingId(c)]?'✅ امتیاز شما: '+fa(myRates[ratingId(c)])+' ستاره':''}</div></div>
+  <button class="backbtn" onclick="closeDetail()">← بازگشت به سایت</button>`;
+ const o=document.getElementById('detailOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';
+}
 const cafes=[
  {id:'midnight',name:'کافه میدنایت',city:'تهران، سهروردی جنوبی',tehran:true,handle:'midnight.gameclub',logo:'midnight.gameclub.webp',loc:'تهران، سهروردی جنوبی، برادران نوبخت',org:'شاهین نوروزی',days:'هر روز، از ساعت ۲۰',desc:'میدنایت، کافه بازی و مافیا؛ شب‌های مافیا و بوردگیم با سناریوهای فست، پیشرفته و همه‌ی سناریوها. گروه مافیا پارول هم به این کافه ملحق شده است. هماهنگی از طریق دایرکت پیج.'},
  {id:'mafia313',name:'مافیا ۳۱۳',city:'تهران، دریاچه چیتگر',tehran:true,handle:'_mafia313__',logo:'_mafia313__.webp',loc:'تهران، دریاچه چیتگر',org:'مهدی لیدر',days:'هر شب',desc:'خانواده مافیا ۳۱۳ در غرب تهران؛ سناریوهای متنوع از جمله پیشرفته و شب مافیا، با فضای دوستانه و خانوادگی و تأکید بر احترام بین بازیکن‌ها.'},
@@ -326,13 +380,14 @@ drawRanking();loadVotes();
 // Tehran pages grid + detail view
 function starsHtml(c,big){return rateStarsHtml(ratingId(c))}
 function avgText(c){return rateAvgHtml(ratingId(c))}
+let tehranShow=30;
 function drawTehran(){
  const el=document.getElementById('tehranPages');if(!el)return;
- el.innerHTML=cafes.filter(c=>c.tehran).map(c=>`
-  <button class="pagecard" onclick="openDetail('${c.id}')">
-   <img src="${CDN_LOGO}${c.logo}" alt="لوگوی ${c.name}" loading="lazy" onerror="this.outerHTML='<div class=ph>🎩</div>'">
-   <b>${c.name}</b><small>📍 ${c.city}</small><small>${avgText(c)}</small>
-  </button>`).join('');
+ if(!catalogData){el.innerHTML='<p class="lead">در حال بارگذاری پیج‌های تهران…</p>';return}
+ const list=catalogData.filter(c=>c.active!==false&&String(c.city).includes('تهران')).sort((a,b)=>(b.followers||0)-(a.followers||0));
+ el.innerHTML=list.slice(0,tehranShow).map(pageCardHtml).join('');
+ const more=document.getElementById('tehranMore');
+ if(more)more.style.display=tehranShow>=list.length?'none':'';
 }
 function renderDetail(id){
  const c=cafes.find(x=>x.id===id);if(!c)return;
@@ -396,7 +451,6 @@ if(sInput){sInput.addEventListener('input',runSearch);sInput.addEventListener('f
 // role/scenario bank — real data (data/roles.json + data/scenarios.json), sample fallback
 let bankRoles=null,bankScenarios=null,bankTab='roles',bankSide='همه',bankLoaded=false,bankPromise=null;
 const sampleRoles=[{name:'پدرخوانده',side:'مافیا',sideKey:'MAFIA',scenario:'پدرخوانده',description:'رئیس مافیا؛ تعیین شلیک شب با اوست.'},{name:'کارآگاه',side:'شهروند',sideKey:'CITIZEN',scenario:'شب مافیا',description:'هر شب یک نفر را استعلام می‌کند.'},{name:'دکتر',side:'شهروند',sideKey:'CITIZEN',scenario:'شب مافیا',description:'هر شب یک نفر را از حمله نجات می‌دهد.'}];
-const escH=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function loadBank(){
  if(bankPromise)return bankPromise;bankLoaded=true;bankPromise=(async()=>{
  try{
@@ -450,8 +504,15 @@ function openRoleCard(r){
   <div class="rolebig ${cls}">${rolePhoto(r)}
    <h2>${escH(r.name)}</h2>
    <div>${escH(r.side)}${r.scenario?' • سناریو: '+escH(r.scenario):''}</div>
-   <p>${escH(r.description)||'متن کارت این نقش هنوز اضافه نشده است.'}</p>
+   ${(r.description?r.description.split(/\n+/).map(p=>`<p>${escH(p)}</p>`).join(''):'<p>متن کارت این نقش هنوز اضافه نشده است.</p>')}
+   <div id="roleGuideExtra"></div>
   </div>`;
+ loadGuidesData().then(gs=>{
+  const g=(gs||[]).find(x=>x.titleFa===r.scenario);
+  const gr=g&&[...(g.mafia||[]),...(g.citizens||[]),...(g.independents||[])].find(x=>x.nameFa===r.name);
+  const el=document.getElementById('roleGuideExtra');
+  if(el&&gr)el.innerHTML=`${gr.ability&&!(r.description||'').includes(gr.ability.slice(0,30))?`<p><b>توانایی در راهنمای سناریو:</b> ${escH(gr.ability)}</p>`:''}${gr.tip?`<p>💡 <b>نکته:</b> ${escH(gr.tip)}</p>`:''}${gr.mistake?`<p>⚠️ <b>اشتباه رایج:</b> ${escH(gr.mistake)}</p>`:''}`;
+ });
  document.getElementById('bankOverlay').scrollTop=0;
 }
 async function openRoleByName(name,scenario){
@@ -481,26 +542,39 @@ async function loadCatalog(){
   const counts={};catalogData.forEach(c=>{if(c.city)counts[c.city]=(counts[c.city]||0)+1});
   Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b,'fa')).forEach(city=>{
    const o=document.createElement('option');o.value=city;o.textContent='🏙️ '+city+' ('+fa(counts[city])+')';citySel.appendChild(o);});
-  drawCatalog('');drawRanking();}
+  drawCatalog('');drawRanking();drawTehran();}
  catch(e){document.getElementById('catalogResults').innerHTML='<p class="lead">کاتالوگ در دسترس نبود؛ صفحه را تازه کن.</p>';}
 }
+let catalogActiveFilter='';
 function drawCatalog(q){
  const el=document.getElementById('catalogResults');if(!el||!catalogData)return;
  const nq=normFa(q);
  const cityF=(document.getElementById('catalogCity')||{}).value||'';
  const dayF=(document.getElementById('catalogDay')||{}).value||'';
+ const modF=normFa((document.getElementById('catalogModerator')||{}).value||'');
+ if(!nq&&!cityF&&!dayF&&!modF&&catalogActiveFilter===''){
+  el.innerHTML='<p class="lead" style="grid-column:1/-1">🔍 برای دیدن پیج‌ها، جستجو کن یا یک فیلتر انتخاب کن: شهر، روز هفته، فعال/غیرفعال یا اسم گرداننده.</p>';return;
+ }
  let hits=catalogData.filter(c=>(!nq||normFa(c.title+' '+c.handle+' '+c.city+' '+c.district+' '+c.moderator).includes(nq))
+   &&(!modF||normFa(c.moderator+' '+c.title).includes(modF))
    &&(!cityF||c.city===cityF)
+   &&(catalogActiveFilter===''||(catalogActiveFilter==='1')===(c.active!==false))
    &&(!dayF||String(c.days||'').split('،').map(d=>d.trim()).includes(dayF)));
  hits.sort((a,b)=>(b.followers||0)-(a.followers||0));
  el.innerHTML=(hits.length?`<p class="lead" style="grid-column:1/-1">${fa(hits.length)} پیج پیدا شد${hits.length>30?' — ۳۰ تای اول نشان داده می‌شود؛ جستجو را دقیق‌تر کن':''}</p>`:'<p class="lead">پیجی پیدا نشد.</p>')+
- hits.slice(0,30).map(c=>{const id=ratingId(c);return `<div class="pagecard"><a href="https://instagram.com/${escH(c.handle)}" target="_blank" rel="noopener"><b>${escH(c.title||c.handle)}</b><small dir="ltr">@${escH(c.handle)}</small><small>📍 ${escH(c.city)}${c.district?'، '+escH(c.district):''}</small>${c.days?`<small>🗓️ ${escH(c.days)}</small>`:''}${c.moderator?`<small>🎙️ ${escH(c.moderator)}</small>`:''}</a><div class="catrate"><div>${rateAvgHtml(id)}</div><div class="stars">${rateStarsHtml(id)}</div><div class="myrate">${myRates[id]?'✅ امتیاز شما: '+fa(myRates[id])+' ستاره':''}</div></div></div>`}).join('');
+ hits.slice(0,30).map(pageCardHtml).join('');
 }
 const catInput=document.getElementById('catalogSearch');
 let catTimer=null;if(catInput)catInput.addEventListener('input',()=>{clearTimeout(catTimer);catTimer=setTimeout(()=>drawCatalog(catInput.value),150)});
 ['catalogCity','catalogDay'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',()=>drawCatalog(catInput?catInput.value:''))});
+const catMod=document.getElementById('catalogModerator');
+if(catMod)catMod.addEventListener('input',()=>{clearTimeout(catTimer);catTimer=setTimeout(()=>drawCatalog(catInput?catInput.value:''),150)});
+document.querySelectorAll('#catalogActive button').forEach(b=>b.addEventListener('click',()=>{
+ catalogActiveFilter=b.dataset.act;
+ document.querySelectorAll('#catalogActive button').forEach(x=>x.classList.toggle('on',x===b));
+ drawCatalog(catInput?catInput.value:'');}));
 const catClear=document.getElementById('catalogClear');
-if(catClear)catClear.addEventListener('click',()=>{if(catInput)catInput.value='';document.getElementById('catalogCity').value='';document.getElementById('catalogDay').value='';drawCatalog('')});
+if(catClear)catClear.addEventListener('click',()=>{if(catInput)catInput.value='';if(catMod)catMod.value='';document.getElementById('catalogCity').value='';document.getElementById('catalogDay').value='';catalogActiveFilter='';document.querySelectorAll('#catalogActive button').forEach(x=>x.classList.remove('on'));drawCatalog('')});
 loadCatalog();
 
 
@@ -561,6 +635,19 @@ async function openPopularRole(name,scenario){
 }
 drawPopular();
 
+// beginner path — clickable full info
+const BEGINNER={
+ rules:{t:'🎓 یاد بگیر — قوانین شب و روز',b:`<p><b>شب:</b> همه چشم‌ها را می‌بندند. گرداننده به ترتیب، نقش‌های شب را بیدار می‌کند؛ مافیا شلیک شب را انتخاب می‌کند، دکتر یک نفر را نجات می‌دهد و کارآگاه استعلام می‌گیرد. هر نقش فقط نوبت خودش بیدار می‌شود و بقیه نباید چشم باز کنند.</p><p><b>روز:</b> گرداننده نتیجه‌ی شب را اعلام می‌کند. بعد نوبت صحبت است: هر بازیکن در نوبت خودش حرف می‌زند، سؤال می‌پرسد و از خودش دفاع می‌کند. هدف شهر پیدا کردن مافیاهاست و هدف مافیا، لو نرفتن و حذف شهروندها.</p><p><b>رأی‌گیری و دفاعیه:</b> بعد از صحبت‌ها رأی‌گیری می‌شود؛ بازیکنانی که رأی کافی بیاورند وارد دفاعیه می‌شوند و از خودشان دفاع می‌کنند. بعد رأی نهایی گرفته می‌شود و بازیکن انتخاب‌شده از بازی خارج می‌شود. در بعضی سناریوها کارت حرکت آخر هم بعد از خروج کشیده می‌شود.</p><p><b>برد:</b> شهر وقتی برنده می‌شود که همه‌ی مافیاها حذف شوند؛ مافیا وقتی برنده می‌شود که تعدادش با شهروندهای باقی‌مانده برابر شود. نقش‌های مستقل شرط برد خودشان را دارند که روی کارت هر نقش نوشته شده است.</p>`},
+ practice:{t:'🎓 تمرین کن',b:`<p>برای شروع، سناریوی ساده با تعداد کم انتخاب کن: شب مافیا برای ۱۰ تا ۱۲ نفر مناسب است. اول نقش‌های اصلی را یاد بگیر: پدرخوانده، کارآگاه، دکتر و شهروند ساده.</p><p>در بانک سناریوها، سناریو را باز کن تا نقش‌هایش را ببینی؛ روی هر نقش بزن تا توضیح کاملش از بانک نقش‌ها بیاید. ترکیب پیشنهادی و ترتیب بیداری هر سناریو در بخش گردانندگی (آموزش) هست.</p><p><button class="bankbtn" onclick="closeLearn();openBank('scenarios')">🎬 رفتن به بانک سناریوها</button></p>`},
+ real:{t:'🎓 بازی واقعی',b:`<p>در کاتالوگ، شهرت را از فیلتر انتخاب کن یا اسم پیج و گرداننده را جستجو کن. با فیلتر روز هفته فقط بازی‌های همان روز را ببین و پیج‌های فعال را از غیرفعال جدا کن.</p><p>روی هر پیج بزن تا لوگو، گرداننده، روزهای بازی و لوکیشنش را ببینی؛ برای هماهنگی و رزرو صندلی از دایرکت همان پیج در اینستاگرام پیام بده — رزرو آنلاین در سایت نداریم.</p><p><button class="bankbtn" onclick="closeLearn();document.getElementById('tonight').scrollIntoView({behavior:'smooth'})">📍 رفتن به کاتالوگ پیج‌ها</button></p>`}
+};
+function openBeginner(k){
+ const d=BEGINNER[k];if(!d)return;
+ const o=document.getElementById('learnOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';
+ document.getElementById('learnTitle').textContent=d.t;
+ document.querySelectorAll('.learntab').forEach(x=>x.classList.remove('on'));
+ document.getElementById('learnBody').innerHTML=`<div class="detaildesc">${d.b}</div>`;
+}
 // learn: behavior / guides / glossary / faq — real data
 let learnTab='behavior',learnData={},learnLoaded=false;
 const FAQ=[
