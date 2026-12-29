@@ -231,7 +231,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <button class="tile t7" onclick="openPage('qr')"><span class="tic">📱</span><b>اتاق QR</b><small>🚧 در دست ساخت — به‌زودی</small></button>
 <button class="tile t5" onclick="openPage('scenes')"><span class="tic">🎬</span><b>صحنه‌های جذاب در بازی مافیا</b><small>🚧 در دست ساخت — به‌زودی</small></button>
 <button class="tile t9" onclick="openPage('ranking')"><span class="tic">📊</span><b>رتبه‌بندی</b><small>سکو، جدول و نمودار محبوبیت کارت‌ها، پیج‌ها، کافه‌ها، نقش‌ها و سناریوها</small></button>
-<button class="tile t8" onclick="openPage('polls')"><span class="tic">🗳️</span><b>رأی‌گیری</b><small>بهترین سناریو، بازیکن، نقش، کافه و گرداننده — هرکس می‌تواند رأی بدهد</small></button>
+<button class="tile t8" onclick="openPage('polls')"><span class="tic">🗳️</span><b>رأی‌گیری</b><small>بهترین سناریو، بازیکن، نقش، کافه و گرداننده — سه انتخاب با امتیاز ۱ تا ۱۰</small></button>
 </div>
 
 <div class="socials">
@@ -278,7 +278,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
 <div id="pollsOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
 <h2>🗳️ رأی‌گیری <span>بهترین‌ها</span></h2>
-<p class="lead">در هر دسته یک رأی داری؛ هر وقت خواستی رأیت را عوض کن. نتیجه‌ها همان لحظه در رتبه‌بندی و نمودارها حساب می‌شوند. مهمان هم می‌تواند رأی بدهد.</p>
+<p class="lead">در هر دسته سه انتخاب داری؛ برای هر انتخاب از منوی کرکره‌ای امتیاز ۱ تا ۱۰ بده و دکمه ثبت را بزن. رأیت به نام خودت همیشه می‌ماند و هر وقت خواستی عوضش کن. نتیجه‌ها بر اساس مجموع امتیاز در رتبه‌بندی و نمودارها حساب می‌شوند.</p>
 <div id="pollCats"><p class="lead">در حال بارگذاری رأی‌گیری…</p></div>
 <button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
 <div id="catalogOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
@@ -568,38 +568,71 @@ async function fetchPolls(){
  if(d&&d.results)pollData=d;
  return pollData;
 }
+let pollSel={};
+function pollSlots(cat){
+ if(!pollSel[cat]){
+  const mine=(pollData.mine&&pollData.mine[cat]&&pollData.mine[cat].selections)||[];
+  pollSel[cat]=[0,1,2].map(i=>mine[i]?{key:mine[i].key,label:mine[i].label,score:mine[i].score}:{key:'',label:'',score:10});
+ }
+ return pollSel[cat];
+}
 async function drawPolls(){
  const box=document.getElementById('pollCats');if(!box)return;
  box.innerHTML='<p class="lead">در حال بارگذاری رأی‌گیری…</p>';
  try{await Promise.all([loadBank(),catalogData?Promise.resolve():loadCatalog(),fetchPolls()])}catch(e){}
+ pollSel={};
  box.innerHTML=POLL_DEFS.map(def=>{
   const res=(pollData.results&&pollData.results[def.cat])||[];
   const mine=pollData.mine&&pollData.mine[def.cat];
-  const total=res.reduce((a,x)=>a+x.votes,0),max=Math.max(1,...res.map(x=>x.votes));
-  const bars=res.slice(0,10).map((x,i)=>`<div class="chartrow"><div class="chartnum">${fa(i+1)}</div><div><div class="chartlabel"><b>${escH(x.label)}</b><small>${fa(x.votes)} رأی • ${fa(total?Math.round(x.votes*100/total):0)}٪${mine&&mine.key===x.key?' • ✅ رأی تو':''}</small></div><div class="barwrap"><div class="barfill green" style="width:${Math.max(3,Math.round(x.votes*100/max))}%"></div></div></div></div>`).join('');
+  const myKeys=new Set(((mine&&mine.selections)||[]).map(x=>x.key));
+  const totalScore=res.reduce((a,x)=>a+(x.score||0),0),totalVotes=res.reduce((a,x)=>a+(x.votes||0),0),max=Math.max(1,...res.map(x=>x.score||0));
+  const bars=res.slice(0,10).map((x,i)=>`<div class="chartrow"><div class="chartnum">${fa(i+1)}</div><div><div class="chartlabel"><b>${escH(x.label)}</b><small>${fa(x.score||0)} امتیاز • ${fa(x.votes||0)} انتخاب • ${fa(totalScore?Math.round((x.score||0)*100/totalScore):0)}٪${myKeys.has(x.key)?' • ✅ انتخاب تو':''}</small></div><div class="barwrap"><div class="barfill green" style="width:${Math.max(3,Math.round((x.score||0)*100/max))}%"></div></div></div></div>`).join('');
+  const slots=pollSlots(def.cat).map((sel,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap">
+    <b style="min-width:74px">انتخاب ${fa(i+1)}</b>
+    <span id="pollSelLabel-${def.cat}-${i}" style="flex:1;min-width:130px">${sel.label?'✅ <b>'+escH(sel.label)+'</b>':'<span style="opacity:.75">هنوز انتخاب نشده</span>'}</span>
+    <label>امتیاز <select id="pollScore-${def.cat}-${i}" onchange="setPollScore('${def.cat}',${i},this.value)" style="padding:8px;border-radius:10px">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${sel.score===n?' selected':''}>${fa(n)}</option>`).join('')}</select></label>
+    <div class="searchbox" style="flex:1 1 100%"><input type="search" id="pollSearch-${def.cat}-${i}" placeholder="🔍 جستجو و انتخاب ${def.title}…" autocomplete="off" oninput="drawPollOptions('${def.cat}',${i})"></div>
+    <div id="pollOptions-${def.cat}-${i}" style="flex:1 1 100%"></div>
+   </div>`).join('');
   return `<div class="chartbox"><h3>${def.icon} رأی‌گیری ${def.title}</h3>
-  <p class="lead" style="margin:4px 0">${mine?'✅ رأی تو: <b>'+escH(mine.label)+'</b> — برای عوض کردنش، گزینه تازه را انتخاب کن.':'هنوز رأی نداده‌ای؛ جستجو کن و انتخاب کن.'} (${fa(total)} رأی تا حالا)</p>
-  <div class="searchbox"><input type="search" id="pollSearch-${def.cat}" placeholder="🔍 جستجو و انتخاب ${def.title}…" autocomplete="off" oninput="drawPollOptions('${def.cat}')"></div>
-  <div id="pollOptions-${def.cat}" style="margin:8px 0"></div>
+  <p class="lead" style="margin:4px 0">${mine&&mine.selections&&mine.selections.length?'✅ رأی ثبت‌شده تو'+(mine.voterName?' به نام <b>'+escH(mine.voterName)+'</b>':'')+': '+mine.selections.map(x=>escH(x.label)+' ('+fa(x.score)+' امتیاز)').join('، ')+' — برای عوض کردنش انتخاب‌ها را تغییر بده و دوباره ثبت کن.':'سه انتخاب متفاوت برگزین، به هرکدام امتیاز ۱ تا ۱۰ بده و ثبت کن.'} (${fa(totalVotes)} انتخاب و ${fa(totalScore)} امتیاز تا حالا)</p>
+  ${slots}
+  <button class="btn gold" style="margin:8px 0" onclick="submitPoll('${def.cat}')">🗳️ ثبت رأی ${def.title}</button>
+  <div id="pollMsg-${def.cat}" class="lead"></div>
   ${bars||'<p class="lead">هنوز رأیی ثبت نشده — اولین نفر باش 🗳️</p>'}</div>`;
  }).join('');
 }
-function drawPollOptions(cat){
- const input=document.getElementById('pollSearch-'+cat),box=document.getElementById('pollOptions-'+cat);if(!input||!box)return;
+function setPollScore(cat,i,v){pollSlots(cat)[i].score=parseInt(v,10)||10}
+function pickPoll(cat,i,key,label){
+ const slots=pollSlots(cat);
+ if(slots.some((x,j)=>j!==i&&x.key===key)){alert('این گزینه را قبلاً در همین دسته انتخاب کرده‌ای؛ یک انتخاب دیگر بزن.');return}
+ slots[i]={key,label,score:slots[i].score||10};
+ const el=document.getElementById('pollSelLabel-'+cat+'-'+i);if(el)el.innerHTML='✅ <b>'+escH(label)+'</b>';
+ const box=document.getElementById('pollOptions-'+cat+'-'+i);if(box)box.innerHTML='';
+ const input=document.getElementById('pollSearch-'+cat+'-'+i);if(input)input.value='';
+}
+function drawPollOptions(cat,i){
+ const input=document.getElementById('pollSearch-'+cat+'-'+i),box=document.getElementById('pollOptions-'+cat+'-'+i);if(!input||!box)return;
  const q=normFa(input.value);if(!q){box.innerHTML='';return}
  const hits=pollCandidates(cat).filter(x=>normFa(x.label+' '+(x.sub||'')).includes(q)).slice(0,12);
- let html=hits.map(x=>`<button class="bankbtn" style="margin:3px" onclick="votePoll('${cat}',decodeURIComponent('${encodeURIComponent(x.key)}'),decodeURIComponent('${encodeURIComponent(x.label)}'))">🗳️ ${escH(x.label)}${x.sub?' <small>('+escH(x.sub)+')</small>':''}</button>`).join('');
+ let html=hits.map(x=>`<button class="bankbtn" style="margin:3px" onclick="pickPoll('${cat}',${i},decodeURIComponent('${encodeURIComponent(x.key)}'),decodeURIComponent('${encodeURIComponent(x.label)}'))">🗳️ ${escH(x.label)}${x.sub?' <small>('+escH(x.sub)+')</small>':''}</button>`).join('');
  if(cat==='player'&&input.value.trim().length>=2&&!hits.some(x=>normFa(x.label)===q))
-  html+=`<button class="bankbtn" style="margin:3px" onclick="votePoll('player',decodeURIComponent('${encodeURIComponent(input.value.trim())}'),decodeURIComponent('${encodeURIComponent(input.value.trim())}'))">➕ ثبت «${escH(input.value.trim())}» به‌عنوان بازیکن</button>`;
+  html+=`<button class="bankbtn" style="margin:3px" onclick="pickPoll('player',${i},decodeURIComponent('${encodeURIComponent(input.value.trim())}'),decodeURIComponent('${encodeURIComponent(input.value.trim())}'))">➕ ثبت «${escH(input.value.trim())}» به‌عنوان بازیکن</button>`;
  box.innerHTML=html||'<p class="lead">گزینه‌ای پیدا نشد.</p>';
 }
-async function votePoll(cat,key,label){
+async function submitPoll(cat){
+ const slots=pollSlots(cat).map((x,i)=>({key:x.key,label:x.label,score:parseInt((document.getElementById('pollScore-'+cat+'-'+i)||{}).value,10)||x.score||10}));
+ const msg=document.getElementById('pollMsg-'+cat);
+ if(slots.some(x=>!x.key)||new Set(slots.map(x=>x.key)).size!==3){if(msg)msg.textContent='هر سه انتخاب را متفاوت انتخاب کن، بعد ثبت را بزن.';return}
  let sess=null;try{sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null')}catch(e){}
- try{const d=await api('/polls/vote',{category:cat,candidateKey:key,candidateLabel:label,voterId,idToken:sess?sess.idToken:''});
-  if(d&&d.results)pollData=d;drawPolls();
- }catch(e){alert('ثبت رأی انجام نشد: '+(e.message||e))}
+ const voterName=(window._prof&&(window._prof.displayName||window._prof.username))||(sess?'کاربر مافیایاب':'مهمان');
+ try{const d=await api('/polls/vote',{category:cat,selections:slots,voterId,voterName,idToken:sess?sess.idToken:''});
+  if(d&&d.results)pollData=d;await drawPolls();
+  const m2=document.getElementById('pollMsg-'+cat);if(m2)m2.textContent='رأیت به نام '+voterName+' ثبت شد ✅';
+ }catch(e){if(msg)msg.textContent='ثبت رأی انجام نشد: '+(e.message||e)}
 }
-function pollVotes(cat,label){const r=((pollData.results||{})[cat]||[]).find(x=>x.key===label||x.label===label);return r?r.votes:0}
+function pollVotes(cat,label){const r=((pollData.results||{})[cat]||[]).find(x=>x.key===label||x.label===label);return r?(r.score||0):0}
+function pollVoteCount(cat,label){const r=((pollData.results||{})[cat]||[]).find(x=>x.key===label||x.label===label);return r?(r.votes||0):0}
 
 function chartHtml(items,cls){
  if(!items.length)return '<p class="lead">هنوز امتیازی ثبت نشده است؛ با لایک، دیسلایک یا ستاره دادن، این نمودار ساخته می‌شود.</p>';
@@ -613,11 +646,11 @@ let chartData={roles:[],pages:[],scenarios:[],cards:[]};
 function reactItems(list,cat){
  const map={};
  list.forEach(x=>{map[x.name]={label:x.name,score:x.score,likes:x.likeCount||0,dislikes:x.dislikeCount||0,voters:(x.likeCount||0)+(x.dislikeCount||0),poll:0}});
- if(cat)((pollData.results||{})[cat]||[]).forEach(r=>{const m=map[r.label]||(map[r.label]={label:r.label,score:0,likes:0,dislikes:0,voters:0,poll:0});m.poll=r.votes;m.score+=r.votes;m.voters+=r.votes});
+ if(cat)((pollData.results||{})[cat]||[]).forEach(r=>{const m=map[r.label]||(map[r.label]={label:r.label,score:0,likes:0,dislikes:0,voters:0,poll:0});m.poll=r.score||0;m.score+=r.score||0;m.voters+=r.votes||0});
  return Object.values(map).filter(x=>x.likes+x.dislikes+x.poll>0).sort((a,b)=>b.score-a.score||b.poll-a.poll).slice(0,10)
-  .map(x=>({...x,meta:'👍 '+fa(x.likes)+' • 👎 '+fa(x.dislikes)+(x.poll?' • 🗳️ '+fa(x.poll)+' رأی بهترین':'')+' • 👥 '+fa(x.voters)+' رأی‌دهنده'}));
+  .map(x=>({...x,meta:'👍 '+fa(x.likes)+' • 👎 '+fa(x.dislikes)+(x.poll?' • 🗳️ '+fa(x.poll)+' امتیاز رأی‌گیری':'')+' • 👥 '+fa(x.voters)+' رأی‌دهنده'}));
 }
-function pollChartItems(cat){return ((pollData.results||{})[cat]||[]).slice(0,10).map(r=>({label:r.label,score:r.votes,likes:r.votes,dislikes:0,voters:r.votes,meta:'🗳️ '+fa(r.votes)+' رأی بهترین'}))}
+function pollChartItems(cat){return ((pollData.results||{})[cat]||[]).slice(0,10).map(r=>({label:r.label,score:r.score||0,likes:r.votes||0,dislikes:0,voters:r.votes||0,meta:'🗳️ '+fa(r.score||0)+' امتیاز از '+fa(r.votes||0)+' انتخاب'}))}
 async function drawCharts(){
  const er=document.getElementById('chartRoles'),ep=document.getElementById('chartPages'),es=document.getElementById('chartScenarios'),ec=document.getElementById('chartCards'),ek=document.getElementById('chartCafes');if(!er)return;
  try{await fetchPolls()}catch(e){}

@@ -749,16 +749,26 @@ async function pollResults(env,mineKey){
     if(!r.ok)throw new Error("firestore-"+r.status);
     for(const doc of (d.documents||[])){
       const f=doc.fields||{};
-      const cat=f.category&&f.category.stringValue,key=f.candidateKey&&f.candidateKey.stringValue,label=f.candidateLabel&&f.candidateLabel.stringValue,voter=f.voterKey&&f.voterKey.stringValue;
-      if(!POLL_CATS.includes(cat)||!key||!label)continue;
-      const id=cat+"|"+key;
-      agg[id]=agg[id]||{key,label,votes:0};agg[id].votes++;agg[id].label=label;
-      if(mineKey&&voter===mineKey)mine[cat]={key,label};
+      const cat=f.category&&f.category.stringValue,voter=f.voterKey&&f.voterKey.stringValue;
+      if(!POLL_CATS.includes(cat))continue;
+      let sels=[];
+      try{sels=JSON.parse((f.selectionsJson&&f.selectionsJson.stringValue)||"[]")}catch(e){}
+      if(!Array.isArray(sels)||!sels.length){
+        const key=f.candidateKey&&f.candidateKey.stringValue,label=f.candidateLabel&&f.candidateLabel.stringValue;
+        if(key&&label)sels=[{key,label,score:1}];
+      }
+      sels=sels.filter(x=>x&&x.key&&x.label).slice(0,3).map(x=>({key:String(x.key).slice(0,120),label:String(x.label).slice(0,120),score:Math.min(10,Math.max(1,parseInt(x.score,10)||1))}));
+      for(const sel of sels){
+        const id=cat+"|"+sel.key;
+        agg[id]=agg[id]||{key:sel.key,label:sel.label,votes:0,score:0};
+        agg[id].votes++;agg[id].score+=sel.score;agg[id].label=sel.label;
+      }
+      if(mineKey&&voter===mineKey)mine[cat]={selections:sels,voterName:(f.voterName&&f.voterName.stringValue)||""};
     }
     pageToken=d.nextPageToken||"";if(!pageToken)break;
   }
   for(const id of Object.keys(agg)){const cat=id.split("|")[0];results[cat].push(agg[id]);}
-  POLL_CATS.forEach(c=>results[c].sort((a,b)=>b.votes-a.votes||a.label.localeCompare(b.label,"fa")));
+  POLL_CATS.forEach(c=>results[c].sort((a,b)=>b.score-a.score||b.votes-a.votes||a.label.localeCompare(b.label,"fa")));
   return {results,mine};
 }
 async function getPolls(req,res,env){
@@ -769,14 +779,19 @@ async function getPolls(req,res,env){
 }
 async function votePoll(req,res,env){
   const body=await readBody(req);
-  const cat=String(body.category||""),key=String(body.candidateKey||"").trim().slice(0,120),label=String(body.candidateLabel||"").trim().slice(0,120);
-  if(!POLL_CATS.includes(cat)||!key||!label||/[<>]/.test(key+label))
-    return sendJson(res,400,{error:"رأی درست نیست",code:"poll-invalid"});
+  const cat=String(body.category||"");
+  let sels=Array.isArray(body.selections)?body.selections:[];
+  if(!sels.length&&body.candidateKey)sels=[{key:body.candidateKey,label:body.candidateLabel,score:1}];
+  sels=sels.slice(0,3).map(x=>({key:String((x&&x.key)||"").trim().slice(0,120),label:String((x&&x.label)||"").trim().slice(0,120),score:parseInt(x&&x.score,10)}));
+  const keys=new Set(sels.map(x=>x.key));
+  if(!POLL_CATS.includes(cat)||sels.length!==3||keys.size!==3||sels.some(x=>!x.key||!x.label||/[<>]/.test(x.key+x.label)||!(x.score>=1&&x.score<=10)))
+    return sendJson(res,400,{error:"سه انتخاب متفاوت با امتیاز ۱ تا ۱۰ لازم است",code:"poll-invalid"});
   const voterKey=await pollIdentity(env,body);
   if(!voterKey)return sendJson(res,400,{error:"شناسه رأی‌دهنده درست نیست",code:"poll-voter"});
+  const voterName=String(body.voterName||"").replace(/[<>]/g,"").trim().slice(0,60);
   const docId=cat+"_"+crypto.createHash("sha256").update(voterKey).digest("hex").slice(0,40);
   const tok=await adminToken(env);
-  const fields={category:{stringValue:cat},candidateKey:{stringValue:key},candidateLabel:{stringValue:label},voterKey:{stringValue:voterKey},updatedAt:{timestampValue:new Date().toISOString()}};
+  const fields={category:{stringValue:cat},candidateKey:{stringValue:sels[0].key},candidateLabel:{stringValue:sels[0].label},selectionsJson:{stringValue:JSON.stringify(sels)},voterKey:{stringValue:voterKey},voterName:{stringValue:voterName},updatedAt:{timestampValue:new Date().toISOString()}};
   const mask=Object.keys(fields).map(k=>"updateMask.fieldPaths="+k).join("&");
   const r=await fetch(FS_BASE+"/poll_votes/"+docId+"?"+mask,{method:"PATCH",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({fields})});
   if(!r.ok)return sendJson(res,502,{error:"ثبت رأی انجام نشد",code:"firestore-"+r.status});
