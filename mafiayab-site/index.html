@@ -844,12 +844,12 @@ function normPhone(v){let d=faNum(v).replace(/[^0-9+]/g,'');if(d.startsWith('+98
 function mask(p){return p?p.slice(0,5)+'•••'+p.slice(-4):''}
 function msg(t){$('authMsg').textContent=t||''}
 let pendingPhone='';
-async function api(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'خطا در ارتباط با سرور');return d}
+function startCooldown(sec){const b=$('authSendBtn');const orig=b.textContent;b.disabled=true;let left=sec;const tick=()=>{if(left<=0){b.disabled=false;b.textContent=orig;return}b.textContent='ارسال مجدد ('+left+' ثانیه)';left--;setTimeout(tick,1000)};tick()}
+async function api(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error((d.error||'خطا در ارتباط با سرور')+(d.code?' (کد خطا: '+d.code+(d.detail?' — '+d.detail:'')+')':''));e.code=d.code;e.status=r.status;throw e}return d}
 window.sendAuthCode=async function(){const phone=normPhone($('authPhone').value);if(!/^\+989\d{9}$/.test(phone)){msg('شماره موبایل ایران را درست وارد کن؛ مثل 09123456789');return}
  $('authSendBtn').disabled=true;msg('در حال ارسال کد… (بیدار شدن سرور ممکن است کمی طول بکشد)');
- try{await api('/send-code',{phone});pendingPhone=phone;$('authCodeRow').style.display='block';msg('کد پیامکی به '+mask(phone)+' ارسال شد.')}
- catch(e){msg(e.message||'ارسال پیامک انجام نشد؛ دوباره تلاش کن.')}
- $('authSendBtn').disabled=false};
+ try{await api('/send-code',{phone});pendingPhone=phone;$('authCodeRow').style.display='block';msg('کد پیامکی به '+mask(phone)+' ارسال شد.');startCooldown(60)}
+ catch(e){msg((e.message||'ارسال پیامک انجام نشد؛ دوباره تلاش کن.')+(e.status===502?' شارژ یا قالب پیامک پنل SMS.ir را چک کن و یک دقیقه بعد دوباره بزن.':e.status===429?' کمی صبر کن و دوباره بزن.':''));$('authSendBtn').disabled=false}};
 async function syncProfile(sess){try{
  const base='https://firestore.googleapis.com/v1/projects/gen-lang-client-0958476640/databases/ai-studio-android-9eed87e3-6a2d-49db-9ac3-dc419e5a984e/documents/users/'+sess.uid;
  const r=await fetch(base,{headers:{Authorization:'Bearer '+sess.idToken}});

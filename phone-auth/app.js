@@ -200,6 +200,7 @@ async function sendCode(req, res, env) {
   cooldowns.set(phone, Date.now() + RESEND_COOLDOWN_MS);
 
   let ok = false;
+  let smsDetail = {};
   try {
     const smsRes = await fetch("https://api.sms.ir/v1/send/verify", {
       method: "POST",
@@ -216,13 +217,17 @@ async function sendCode(req, res, env) {
     });
     const data = await smsRes.json().catch(() => ({}));
     ok = smsRes.ok && (data.status === undefined || data.status === 1);
-  } catch {
+    if (!ok) smsDetail = { http: smsRes.status, status: data.status, message: data.message || data.error || "" };
+  } catch (e) {
     ok = false;
+    smsDetail = { http: 0, message: String(e && e.message || e) };
   }
   if (!ok) {
     otps.delete(phone);
     cooldowns.delete(phone);
-    return sendJson(res, 502, { error: "ارسال پیامک انجام نشد" });
+    console.error("sms.ir send failed:", JSON.stringify(smsDetail));
+    const code = smsDetail.status !== undefined ? smsDetail.status : smsDetail.http;
+    return sendJson(res, 502, { error: "ارسال پیامک انجام نشد", code: "smsir-" + code, detail: smsDetail.message || "" });
   }
   return sendJson(res, 200, { ok: true });
 }
