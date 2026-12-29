@@ -183,6 +183,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 .switchrow{display:flex;justify-content:space-between;align-items:center;gap:14px;background:#12090b;border:1px solid #3f1d24;border-radius:16px;padding:14px 16px;margin:10px 0}
 .switchrow input{width:24px;height:24px;accent-color:#e11d48;flex:none}
 .bankthumb{width:64px;height:64px;object-fit:cover;border-radius:12px;display:block;margin:0 auto 6px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.tile{aspect-ratio:1;background:linear-gradient(160deg,#2a0d12,#12090b);border:1px solid #7f1d1d;border-radius:22px;color:#fff;font-family:inherit;cursor:pointer;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}.tile:hover{border-color:#fbbf24}.tile .tic{font-size:44px}.tile b{font-size:19px}.tile small{color:#fca5a5;line-height:1.8}.pageOverlay{display:none;position:fixed;inset:0;background:#0d0a0b;z-index:105;overflow-y:auto}.pageOverlay.open{display:block}@media(max-width:600px){.tiles{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><div class="wrap">
 
 <section class="hero" id="home"><div class="userwrap"><button class="userbtn" id="userBtn" onclick="toggleUserMenu(event)" aria-haspopup="menu"><span class="useravatar" id="userAvatar">👤</span><span id="userBtnName">کاربر / ورود</span><span id="userCaret" style="display:none">▾</span></button><button class="notifbtn" id="notifBtn" onclick="openNotifs()" aria-label="اعلان‌ها">🔔<span class="notifbadge" id="notifBadge" style="display:none"></span></button></div>
@@ -194,8 +195,8 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <button class="umitem danger" onclick="closeUserMenu();logoutAuth()">↩️ خروج</button>
 </div><img class="herologo" src="assets/logo.webp" alt="لوگوی مافیایاب"><div class="logo">مافیا<span>یاب</span></div>
 <div class="slogan">شب که میشه، شهر بیدار میشه…</div>
-<p class="sub">بانک نقش و سناریو و کاتالوگ پیج‌های مافیا در سراسر ایران — همه در یک جا. اتاق QR پخش نقش به‌زودی می‌آید.</p>
-<div class="btns"><a class="btn" href="#qr">🎴 اتاق QR (به‌زودی)</a><a class="btn gold" href="#tonight">📍 امشب کجا بازی هست؟</a><a class="btn alt" href="#beginner">🎓 تازه‌کارم</a><a class="btn" href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود نرم‌افزار از بازار</a><a class="btn alt" href="https://myket.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود از مایکت</a></div></section>
+<p class="sub">بانک نقش و سناریو و کاتالوگ پیج‌های مافیا در سراسر ایران — همه در یک جا.</p>
+<div class="btns"><a class="btn" href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود نرم‌افزار از بازار</a><a class="btn alt" href="https://myket.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود از مایکت</a></div></section>
 
 <div class="stats">
 <div class="stat clickable" onclick="openBank('roles')"><b>۴۲۱</b><small>نقش در بانک نقش‌ها ←</small></div>
@@ -206,6 +207,27 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div class="searchbox"><input id="searchInput" type="search" placeholder="🔍 جستجو کن: نقش، سناریو، شهر یا کافه… مثلاً «بازپرس» یا «مافیا ۳۱۳»" autocomplete="off">
 <div id="searchResults"></div></div>
 
+<h2 id="roles">🎭 <span>نقش‌های</span> محبوب</h2>
+<button class="bankbtn" onclick="openBank('roles')">🎭 مشاهده همه‌ی ۴۲۱ نقش بانک نقش‌ها</button>
+<div class="roles" id="popularRoles"><p class="lead">در حال بارگذاری نقش‌های محبوب از بانک نقش‌ها…</p></div>
+<p class="lead" style="margin-top:12px">🧩 پیشرفته: ترکیب دلخواهت را بساز • ✨ بدون سناریو: آزادانه نقش‌ها را خودت بچین • نقش‌های هم‌نام با سناریو در پرانتز و برچسب منبع متن.</p>
+
+
+<div class="tiles">
+<button class="tile" onclick="openPage('qr')"><span class="tic">📱</span><b>اتاق QR</b><small>پخش نقش و گرداننده هوشمند</small></button>
+<button class="tile" onclick="openDeal()"><span class="tic">🎴</span><b>پخش نقش</b><small>برحسب سناریو، مثل اپ</small></button>
+<button class="tile" onclick="openLeague()"><span class="tic">🏆</span><b>تورنومنت و لیگ</b><small>جدول و براکت حذفی</small></button>
+<button class="tile" onclick="openPage('catalog')"><span class="tic">📍</span><b>پیج‌های مافیا سراسر کشور</b><small>جستجو، منتخب تهران و رتبه‌بندی</small></button>
+<button class="tile" onclick="openPage('beginner')"><span class="tic">🎓</span><b>مسیر تازه‌کار</b><small>سه قدم تا اولین بازی</small></button>
+<button class="tile" onclick="openLearn('behavior')"><span class="tic">📚</span><b>آموزش</b><small>رفتارشناسی، گردانندگی، واژه‌نامه</small></button>
+</div>
+
+<div class="socials">
+<a href="https://instagram.com/mafiarulebook" target="_blank" rel="noopener">📷 اینستاگرام</a>
+<span>💬 واتس‌اپ (به‌زودی)</span><a href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">🛍️ دانلود از بازار</a><a href="https://myket.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">📱 دانلود از مایکت</a><a href="https://www.youtube.com/@Mafia.rulebook" target="_blank" rel="noopener">▶️ یوتیوب</a>
+</div>
+<footer>مافیایاب — بانک نقش، سناریو و کاتالوگ مافیا ایران<br>design by mafiarulebook</footer>
+<div id="qrOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
 <h2 id="qr">📱 اتاق <span>QR</span> — به‌زودی</h2>
 <p class="lead">پخش نقش با QR و گرداننده‌ی هوشمند هنوز آماده نیست و به‌زودی اضافه می‌شود؛ فعلاً از بانک نقش‌ها و کاتالوگ پیج‌ها استفاده کن.</p>
 <div class="grid" style="margin-top:12px">
@@ -215,14 +237,9 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div class="card"><div class="ic">🎙️</div><b>گرداننده‌بازیکن</b><p>به‌زودی — خودت هم بازی کن؛ اپ شب را برایت می‌چرخاند.</p></div></div>
 
 
-<h2 id="deal">🎴 پخش <span>نقش</span></h2>
-<p class="lead">مثل اپ، برحسب سناریو: سناریو را انتخاب کن، ترکیب نقش‌هایش را با تعداد بازیکن تنظیم کن و گوشی را دست‌به‌دست بچرخان تا هر نفر نقش خودش را ببیند.</p>
-<button class="bankbtn" onclick="openDeal()">🎴 شروع پخش نقش</button>
-
-<h2 id="league">🏆 تورنومنت و <span>لیگ</span></h2>
-<p class="lead">لیگ همه‌با‌همه با جدول امتیاز یا تورنومنت حذفی با براکت بساز؛ سناریو، بازیکن‌ها و نتیجه‌ها را ثبت کن و جدول را به اشتراک بگذار.</p>
-<button class="bankbtn" onclick="openLeague()">🏆 ساخت تورنومنت / لیگ</button>
-
+<div style="text-align:center;margin-top:14px"><button class="bankbtn" onclick="openDeal()">🎴 پخش نقش</button></div>
+<button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
+<div id="catalogOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
 <h2 id="tonight">📍 پیج‌های مافیا <span>در سراسر ایران</span></h2>
 <p class="lead">۲٬۵۹۱ پیج فعال و پیج‌های غیرفعال در سراسر ایران. اول جستجو کن یا فیلتر بزن — شهر، روز، فعال/غیرفعال یا اسم گرداننده — تا نتیجه‌ها بیایند. رزرو آنلاین نداریم؛ برای هماهنگی از دایرکت همان پیج پیام بده.</p>
 <div class="searchbox"><input id="catalogSearch" type="search" placeholder="🔍 جستجو: اسم پیج، هندل، شهر یا گرداننده…" autocomplete="off"></div>
@@ -247,19 +264,8 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div id="rankList"></div>
 <p class="lead" style="margin-top:10px">📌 امتیازها در فایربیس ثبت می‌شود و میانگین، از رأی همه‌ی کاربران ساخته می‌شود. هر مرورگر برای هر پیج یک رأی دارد و می‌تواند رأیش را عوض کند.</p>
 
-<h2 id="scenarios">🎬 بانک <span>سناریوها</span></h2>
-<button class="bankbtn" onclick="openBank('scenarios')">🎬 مشاهده همه‌ی ۷۶ سناریو</button>
-<p class="lead">سناریوهای بانک مافیایاب با نقش‌های هر سناریو؛ آمار برد واقعی هنوز جمع نشده و عدد نمونه‌ای نشان داده نمی‌شود.</p>
-
-<h2 id="multiverse">🌌 بانک <span>مولتی‌ورس</span></h2>
-<button class="bankbtn" onclick="openBank('multiverse')">🌌 مشاهده همه‌ی ۴۷۳ نقش مولتی‌ورس</button>
-<p class="lead">نقش‌های مولتی‌ورس با متن فارسی و انگلیسی؛ روی هر نقش بزن تا توضیح کاملش باز شود.</p>
-
-<h2 id="roles">🎭 <span>نقش‌های</span> محبوب</h2>
-<button class="bankbtn" onclick="openBank('roles')">🎭 مشاهده همه‌ی ۴۲۱ نقش بانک نقش‌ها</button>
-<div class="roles" id="popularRoles"><p class="lead">در حال بارگذاری نقش‌های محبوب از بانک نقش‌ها…</p></div>
-<p class="lead" style="margin-top:12px">🧩 پیشرفته: ترکیب دلخواهت را بساز • ✨ بدون سناریو: آزادانه نقش‌ها را خودت بچین • نقش‌های هم‌نام با سناریو در پرانتز و برچسب منبع متن.</p>
-
+<button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
+<div id="beginnerOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
 <h2 id="beginner">🎓 مسیر <span>تازه‌کار</span></h2>
 <p class="lead">بدون حساب، شروع سریع مهمان؛ سه قدم تا اولین بازی.</p>
 <div class="path">
@@ -272,19 +278,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <p><b>چه کار کنید:</b> هر شب یک نفر را استعلام کن؛ روز با سؤال و استدلال شهر را راهنمایی کن.</p>
 <p><b>نکته:</b> اطلاعاتت را یک‌باره خالی نکن؛ اول بگذار شهر خودش حرف بزند.</p></div>
 
-<h2 id="learn">🎓 <span>آموزش</span></h2>
-<p class="lead">رفتارشناسی، گردانندگی، واژه‌نامه و سؤالات متداول.</p>
-<div class="grid" style="margin-top:12px">
-<button class="card learncard" onclick="openLearn('behavior')"><b>🧠 رفتارشناسی</b><p>۲۰ موضوع رفتار و استدلال در بازی. ←</p></button>
-<button class="card learncard" onclick="openLearn('guides')"><b>🎙️ گردانندگی</b><p>۸۳ راهنمای سناریو و ترتیب بیداری. ←</p></button>
-<button class="card learncard" onclick="openLearn('glossary')"><b>📖 واژه‌نامه</b><p>اصطلاح‌های مافیا، ساده و قابل جست‌وجو. ←</p></button>
-<button class="card learncard" onclick="openLearn('faq')"><b>❓ سؤالات متداول</b><p>پاسخ کوتاه، شروع سریع. ←</p></button></div>
-
-<div class="socials">
-<a href="https://instagram.com/mafiarulebook" target="_blank" rel="noopener">📷 اینستاگرام</a>
-<span>💬 واتس‌اپ (به‌زودی)</span><a href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">🛍️ دانلود از بازار</a><a href="https://myket.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">📱 دانلود از مایکت</a><a href="https://www.youtube.com/@Mafia.rulebook" target="_blank" rel="noopener">▶️ یوتیوب</a>
-</div>
-<footer>مافیایاب — بانک نقش، سناریو و کاتالوگ مافیا ایران<br>design by mafiarulebook</footer>
+<button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
 <div id="detailOverlay" role="dialog" aria-modal="true"><div class="detailwrap" id="detailContent"></div></div>
 <div id="bankOverlay" role="dialog" aria-modal="true"><div class="detailwrap">
 <button class="backbtn" onclick="closeBank()">← بازگشت</button>
@@ -383,7 +377,7 @@ const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 // --- browser back/forward (History API): every overlay/view is a history entry ---
 let navDepth=0,navApplying=false;
 function pushView(state,hash){if(navApplying)return;navDepth++;try{history.pushState(Object.assign({},state,{depth:navDepth}),'',hash||location.hash)}catch(e){}}
-function hideOverlays(){['detailOverlay','bankOverlay','learnOverlay','playOverlay','notifOverlay','settingsOverlay','profileOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
+function hideOverlays(){['qrOverlay','catalogOverlay','beginnerOverlay','detailOverlay','bankOverlay','learnOverlay','playOverlay','notifOverlay','settingsOverlay','profileOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
 function backView(){if(navDepth>0)history.back();else hideOverlays()}
 function closeView(views){const st=history.state;if(st&&views.indexOf(st.view)>=0&&navDepth>0)history.back();else hideOverlays()}
 function applyView(st){
@@ -398,6 +392,7 @@ function applyView(st){
   else if(st.view==='mvrole')openMvByName(st.name,{push:false});
   else if(st.view==='learn')openLearn(st.tab,{push:false});
   else if(st.view==='beginner')openBeginner(st.key,{push:false});
+  else if(st.view==='page')openPage(st.page,{push:false});
   else if(st.view==='deal')openDeal({push:false});
   else if(st.view==='league')openLeague({push:false});
   else if(st.view==='notifs')openNotifs({push:false});
@@ -406,6 +401,8 @@ function applyView(st){
  }finally{navApplying=false}
  navDepth=(st&&st.depth)||0;
 }
+function openPage(page,opts){hideOverlays();const o=document.getElementById(page+'Overlay');if(!o)return;o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';if(!opts||opts.push!==false)pushView({view:'page',page:page},'#'+page)}
+function closePage(){closeView(['page'])}
 window.addEventListener('popstate',e=>applyView(e.state));
 try{history.replaceState({view:'section',section:(location.hash||'#home').slice(1),depth:0},'',location.href)}catch(e){}
 
@@ -608,9 +605,9 @@ drawTehran();
 
 // search: cafes/pages, roles, scenarios
 const searchIndex=[
- ...cafes.map(c=>({label:c.name,sub:c.city,kind:c.tehran?'پیج تهران':'کافه و پیج',act:()=>c.tehran?openDetail(c.id):document.getElementById('rating').scrollIntoView({behavior:'smooth'})})),
+ ...cafes.map(c=>({label:c.name,sub:c.city,kind:c.tehran?'پیج تهران':'کافه و پیج',act:()=>c.tehran?openDetail(c.id):openPage('catalog')})),
  ...['پدرخوانده','کارآگاه','دکتر','ناتاشا','جوکر','بازپرس','شهروند ساده','مافیای ساده','تک‌تیرانداز','زودیاک','قمارباز','گمبلر','وکیل','ماسون','جاسوس'].map(r=>({label:r,sub:'بانک نقش‌ها',kind:'نقش',act:()=>document.getElementById('roles').scrollIntoView({behavior:'smooth'})})),
- ...['شب مافیا','بازپرس','زودیاک','پدرخوانده','پیشرفته','بدون سناریو'].map(r=>({label:'سناریوی '+r,sub:'آمار و راهنمای سناریو',kind:'سناریو',act:()=>document.getElementById('scenarios').scrollIntoView({behavior:'smooth'})}))
+ ...['شب مافیا','بازپرس','زودیاک','پدرخوانده','پیشرفته','بدون سناریو'].map(r=>({label:'سناریوی '+r,sub:'آمار و راهنمای سناریو',kind:'سناریو',act:()=>openBank('scenarios')}))
 ];
 const normFa=t=>String(t||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/‌/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
 const sInput=document.getElementById('searchInput'),sBox=document.getElementById('searchResults');
@@ -844,7 +841,7 @@ drawPopular();
 const BEGINNER={
  rules:{t:'🎓 یاد بگیر — قوانین شب و روز',b:`<p><b>شب:</b> همه چشم‌ها را می‌بندند. گرداننده به ترتیب، نقش‌های شب را بیدار می‌کند؛ مافیا شلیک شب را انتخاب می‌کند، دکتر یک نفر را نجات می‌دهد و کارآگاه استعلام می‌گیرد. هر نقش فقط نوبت خودش بیدار می‌شود و بقیه نباید چشم باز کنند.</p><p><b>روز:</b> گرداننده نتیجه‌ی شب را اعلام می‌کند. بعد نوبت صحبت است: هر بازیکن در نوبت خودش حرف می‌زند، سؤال می‌پرسد و از خودش دفاع می‌کند. هدف شهر پیدا کردن مافیاهاست و هدف مافیا، لو نرفتن و حذف شهروندها.</p><p><b>رأی‌گیری و دفاعیه:</b> بعد از صحبت‌ها رأی‌گیری می‌شود؛ بازیکنانی که رأی کافی بیاورند وارد دفاعیه می‌شوند و از خودشان دفاع می‌کنند. بعد رأی نهایی گرفته می‌شود و بازیکن انتخاب‌شده از بازی خارج می‌شود. در بعضی سناریوها کارت حرکت آخر هم بعد از خروج کشیده می‌شود.</p><p><b>برد:</b> شهر وقتی برنده می‌شود که همه‌ی مافیاها حذف شوند؛ مافیا وقتی برنده می‌شود که تعدادش با شهروندهای باقی‌مانده برابر شود. نقش‌های مستقل شرط برد خودشان را دارند که روی کارت هر نقش نوشته شده است.</p>`},
  practice:{t:'🎓 تمرین کن',b:`<p>برای شروع، سناریوی ساده با تعداد کم انتخاب کن: شب مافیا برای ۱۰ تا ۱۲ نفر مناسب است. اول نقش‌های اصلی را یاد بگیر: پدرخوانده، کارآگاه، دکتر و شهروند ساده.</p><p>در بانک سناریوها، سناریو را باز کن تا نقش‌هایش را ببینی؛ روی هر نقش بزن تا توضیح کاملش از بانک نقش‌ها بیاید. ترکیب پیشنهادی و ترتیب بیداری هر سناریو در بخش گردانندگی (آموزش) هست.</p><p><button class="bankbtn" onclick="openBank('scenarios')">🎬 رفتن به بانک سناریوها</button></p>`},
- real:{t:'🎓 بازی واقعی',b:`<p>در کاتالوگ، شهرت را از فیلتر انتخاب کن یا اسم پیج و گرداننده را جستجو کن. با فیلتر روز هفته فقط بازی‌های همان روز را ببین و پیج‌های فعال را از غیرفعال جدا کن.</p><p>روی هر پیج بزن تا لوگو، گرداننده، روزهای بازی و لوکیشنش را ببینی؛ برای هماهنگی و رزرو صندلی از دایرکت همان پیج در اینستاگرام پیام بده — رزرو آنلاین در سایت نداریم.</p><p><button class="bankbtn" onclick="hideOverlays();pushView({view:'section',section:'tonight'},'#tonight');document.getElementById('tonight').scrollIntoView({behavior:'smooth'})">📍 رفتن به کاتالوگ پیج‌ها</button></p>`}
+ real:{t:'🎓 بازی واقعی',b:`<p>در کاتالوگ، شهرت را از فیلتر انتخاب کن یا اسم پیج و گرداننده را جستجو کن. با فیلتر روز هفته فقط بازی‌های همان روز را ببین و پیج‌های فعال را از غیرفعال جدا کن.</p><p>روی هر پیج بزن تا لوگو، گرداننده، روزهای بازی و لوکیشنش را ببینی؛ برای هماهنگی و رزرو صندلی از دایرکت همان پیج در اینستاگرام پیام بده — رزرو آنلاین در سایت نداریم.</p><p><button class="bankbtn" onclick="openPage('catalog')">📍 رفتن به کاتالوگ پیج‌ها</button></p>`}
 };
 function openBeginner(k,opts){
  const d=BEGINNER[k];if(!d)return;
@@ -915,12 +912,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLearn()});
 const navLinks=[...document.querySelectorAll('nav a[data-nav]')];
 function setActive(id){navLinks.forEach(a=>a.classList.toggle('active',a.dataset.nav===id))}
 navLinks.forEach(a=>a.addEventListener('click',e=>{
+  if(a.dataset.nav==='tonight'){e.preventDefault();setActive('tonight');openPage('catalog');return}
+  if(a.dataset.nav==='deal'){e.preventDefault();setActive('deal');openDeal();return}
   if(a.dataset.nav==='profile'){e.preventDefault();setActive('profile');openAuth();return}
   const t=document.getElementById(a.dataset.nav);
   if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});pushView({view:'section',section:a.dataset.nav},'#'+a.dataset.nav);setActive(a.dataset.nav)}
 }));
 const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)setActive(en.target.id)})},{rootMargin:'-40% 0px -55% 0px'});
-['home','tonight','qr','roles'].forEach(id=>{const el=document.getElementById(id);if(el)spy.observe(el)});
+['home','roles'].forEach(id=>{const el=document.getElementById(id);if(el)spy.observe(el)});
 setActive('home');
 </script>
 
