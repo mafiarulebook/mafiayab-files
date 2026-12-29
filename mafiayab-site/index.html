@@ -216,8 +216,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <button class="tile t2" onclick="openDeal()"><img class="dealogo" src="assets/logo.webp" alt="لوگوی پخش نقش"><b class="bigtitle">پخش نقش</b><small>برحسب سناریو، مثل اپ</small></button>
 <button class="tile t3" onclick="openLeague('knockout')"><span class="tic">🥊</span><b>تورنومنت</b><small>براکت حذفی</small></button>
 <button class="tile t1" onclick="openLeague('league')"><span class="tic">🏆</span><b>لیگ</b><small>همه با همه + جدول امتیاز</small></button>
-<button class="tile t5" onclick="openPage('beginner')"><span class="tic">🎓</span><b>مسیر تازه‌کار</b><small>سه قدم تا اولین بازی</small></button>
-<button class="tile t6" onclick="openLearn('behavior')"><span class="tic">📚</span><b>دانشگاه مافیا</b><small>رفتارشناسی، واژه‌نامه، سؤالات متداول</small></button>
+<button class="tile t6" onclick="openLearn('beginner')"><span class="tic">🎓</span><b>دانشگاه مافیا</b><small>مسیر تازه‌کار، رفتارشناسی، واژه‌نامه، سؤالات متداول</small></button>
 <button class="tile t7" onclick="openPage('qr')"><span class="tic">📱</span><b>اتاق QR</b><small>🚧 در دست ساخت — به‌زودی</small></button>
 </div>
 
@@ -263,20 +262,6 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <p class="lead" style="margin-top:10px">📌 امتیازها در فایربیس ثبت می‌شود و میانگین، از رأی همه‌ی کاربران ساخته می‌شود. هر مرورگر برای هر پیج یک رأی دارد و می‌تواند رأیش را عوض کند.</p>
 
 <button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
-<div id="beginnerOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
-<h2 id="beginner">🎓 مسیر <span>تازه‌کار</span></h2>
-<p class="lead">بدون حساب، شروع سریع مهمان؛ سه قدم تا اولین بازی.</p>
-<div class="path">
-<button class="stepcard" onclick="openBeginner('rules')"><div class="num">۱</div><b>یاد بگیر ←</b><p class="lead">قوانین شب و روز، رأی‌گیری و دفاعیه در چند دقیقه.</p></button>
-<button class="stepcard" onclick="openBeginner('practice')"><div class="num">۲</div><b>تمرین کن ←</b><p class="lead">بازی تمرینی با سناریوی پیشنهادی بر اساس تعداد نفر.</p></button>
-<button class="stepcard" onclick="openBeginner('real')"><div class="num">۳</div><b>بازی واقعی ←</b><p class="lead">در کاتالوگ پیج‌های شهرت را پیدا کن و از دایرکت پیج هماهنگ کن.</p></button>
-</div>
-<div class="rolecard" style="margin-top:12px"><small>کارت نقش تازه‌کارپسند</small><h3>🕵️ کارآگاه — تیم شهروند</h3>
-<p><b>هدف:</b> مافیاها را پیدا کن، بدون اینکه خودت لو بروی.</p>
-<p><b>چه کار کنید:</b> هر شب یک نفر را استعلام کن؛ روز با سؤال و استدلال شهر را راهنمایی کن.</p>
-<p><b>نکته:</b> اطلاعاتت را یک‌باره خالی نکن؛ اول بگذار شهر خودش حرف بزند.</p></div>
-
-<button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
 <div id="detailOverlay" role="dialog" aria-modal="true"><div class="detailwrap" id="detailContent"></div></div>
 <div id="bankOverlay" role="dialog" aria-modal="true"><div class="detailwrap">
 <button class="backbtn" onclick="closeBank()">← بازگشت</button>
@@ -291,6 +276,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <button class="backbtn" onclick="closeLearn()">← بازگشت</button>
 <h2 style="margin-top:0" id="learnTitle">🎓 دانشگاه مافیا</h2>
 <div class="learntabs">
+<button class="learntab" data-learn="beginner" onclick="setLearnTab('beginner')">🎓 مسیر تازه‌کار</button>
 <button class="learntab" data-learn="behavior" onclick="setLearnTab('behavior')">🧠 رفتارشناسی</button>
 <button class="learntab" data-learn="glossary" onclick="setLearnTab('glossary')">📖 واژه‌نامه</button>
 <button class="learntab" data-learn="faq" onclick="setLearnTab('faq')">❓ سؤالات متداول</button>
@@ -399,7 +385,7 @@ function applyView(st){
  }finally{navApplying=false}
  navDepth=(st&&st.depth)||0;
 }
-function openPage(page,opts){hideOverlays();const o=document.getElementById(page+'Overlay');if(!o)return;o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';if(!opts||opts.push!==false)pushView({view:'page',page:page},'#'+page)}
+function openPage(page,opts){if(page==='beginner'){openLearn('beginner',opts);return}hideOverlays();const o=document.getElementById(page+'Overlay');if(!o)return;o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';if(!opts||opts.push!==false)pushView({view:'page',page:page},'#'+page)}
 function closePage(){closeView(['page'])}
 window.addEventListener('popstate',e=>applyView(e.state));
 try{history.replaceState({view:'section',section:(location.hash||'#home').slice(1),depth:0},'',location.href)}catch(e){}
@@ -884,9 +870,10 @@ function openBeginner(k,opts){
  const d=BEGINNER[k];if(!d)return;
  hideOverlays();const o=document.getElementById('learnOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';
  if(!opts||opts.push!==false)pushView({view:'beginner',key:k},'#beginner-'+k);
- document.getElementById('learnTitle').textContent=d.t;
- document.querySelectorAll('.learntab').forEach(x=>x.classList.remove('on'));
- document.getElementById('learnBody').innerHTML=`<div class="detaildesc">${d.b}</div>`;
+ document.getElementById('learnTitle').textContent='🎓 دانشگاه مافیا — '+d.t;
+ document.querySelectorAll('.learntab').forEach(x=>x.classList.toggle('on',x.dataset.learn==='beginner'));
+ document.getElementById('learnSearch').style.display='none';
+ document.getElementById('learnBody').innerHTML=`<button class="backbtn" onclick="learnTab='';setLearnTab('beginner')">← مسیر تازه‌کار</button><div class="detaildesc">${d.b}</div>`;
 }
 // learn: behavior / glossary / faq — scenario and role guides live inside their bank cards
 let learnTab='behavior',learnData={},learnLoaded=false;
@@ -897,7 +884,7 @@ const FAQ=[
  ['امتیازدهی پیج‌ها چطور کار می‌کند؟','به هر پیج کاتالوگ می‌توانی ۱ تا ۵ ستاره بدهی. میانگین از رأی واقعی کاربران ساخته می‌شود؛ هر مرورگر برای هر پیج یک رأی دارد و می‌تواند رأیش را عوض کند.'],
  ['برای استفاده از سایت باید حساب بسازم؟','نه؛ مهمان هم از بانک نقش‌ها، سناریوها، کاتالوگ و امتیازدهی استفاده کن. اگر خواستی با شماره تلفن وارد شو؛ همان حساب اپلیکیشن است.'],
  ['نقش یا سناریوی خاصی را چطور پیدا کنم؟','از جستجوی بالای صفحه یا بانک نقش‌ها و سناریوها؛ در بانک نقش‌ها فیلتر ساید (شهروند، مافیا، مستقل و…) هم هست.'],
- ['تازه‌کارم؛ از کجا شروع کنم؟','مسیر تازه‌کار را ببین، بعد واژه‌نامه و رفتارشناسی را بخوان و در کاتالوگ پیج‌های شهرت را پیدا کن.'],
+ ['تازه‌کارم؛ از کجا شروع کنم؟','در دانشگاه مافیا مسیر تازه‌کار را ببین، بعد واژه‌نامه و رفتارشناسی را بخوان و در کاتالوگ پیج‌های شهرت را پیدا کن.'],
  ['گرداننده‌ام؛ راهنمای سناریو کجاست؟','راهنمای هر سناریو داخل همان سناریو در بانک سناریوهاست و راهنمای هر نقش داخل کارت همان نقش؛ ترکیب پیشنهادی، ترتیب بیداری و نکته‌ها همان‌جا آمده‌اند.'],
  ['اتاق QR پخش نقش آماده است؟','هنوز نه؛ اتاق QR و گرداننده‌ی هوشمند به‌زودی می‌آیند و فعلاً در سایت فعال نیستند.']
 ];
@@ -915,8 +902,20 @@ function closeLearn(){closeView(['learn','beginner'])}
 function setLearnTab(t){if(learnTab!==t){learnTab=t;document.getElementById('learnSearch').value='';drawLearn();document.getElementById('learnOverlay').scrollTop=0;history.replaceState(Object.assign({},history.state||{},{view:'learn',tab:t,depth:navDepth}),'','#learn-'+t)}}
 function drawLearn(){
  document.querySelectorAll('.learntab').forEach(x=>x.classList.toggle('on',x.dataset.learn===learnTab));
- const titles={behavior:'🎓 دانشگاه مافیا — 🧠 رفتارشناسی',glossary:'🎓 دانشگاه مافیا — 📖 واژه‌نامه',faq:'🎓 دانشگاه مافیا — ❓ سؤالات متداول'};
- document.getElementById('learnTitle').textContent=titles[learnTab];
+ const titles={beginner:'🎓 دانشگاه مافیا — مسیر تازه‌کار',behavior:'🎓 دانشگاه مافیا — 🧠 رفتارشناسی',glossary:'🎓 دانشگاه مافیا — 📖 واژه‌نامه',faq:'🎓 دانشگاه مافیا — ❓ سؤالات متداول'};
+ document.getElementById('learnTitle').textContent=titles[learnTab]||titles.beginner;
+ document.getElementById('learnSearch').style.display=learnTab==='beginner'?'none':'';
+ if(learnTab==='beginner'){
+  document.getElementById('learnBody').innerHTML=`<p class="lead">بدون حساب، شروع سریع مهمان؛ سه قدم تا اولین بازی.</p><div class="path">
+<button class="stepcard" onclick="openBeginner('rules')"><div class="num">۱</div><b>یاد بگیر ←</b><p class="lead">قوانین شب و روز، رأی‌گیری و دفاعیه در چند دقیقه.</p></button>
+<button class="stepcard" onclick="openBeginner('practice')"><div class="num">۲</div><b>تمرین کن ←</b><p class="lead">بازی تمرینی با سناریوی پیشنهادی بر اساس تعداد نفر.</p></button>
+<button class="stepcard" onclick="openBeginner('real')"><div class="num">۳</div><b>بازی واقعی ←</b><p class="lead">در کاتالوگ پیج‌های شهرت را پیدا کن و از دایرکت پیج هماهنگ کن.</p></button>
+</div><div class="rolecard" style="margin-top:12px"><small>کارت نقش تازه‌کارپسند</small><h3>🕵️ کارآگاه — تیم شهروند</h3>
+<p><b>هدف:</b> مافیاها را پیدا کن، بدون اینکه خودت لو بروی.</p>
+<p><b>چه کار کنید:</b> هر شب یک نفر را استعلام کن؛ روز با سؤال و استدلال شهر را راهنمایی کن.</p>
+<p><b>نکته:</b> اطلاعاتت را یک‌باره خالی نکن؛ اول بگذار شهر خودش حرف بزند.</p></div>`;
+  return;
+ }
  const q=normFa(document.getElementById('learnSearch').value),body=document.getElementById('learnBody');
  const match=t=>!q||normFa(t).includes(q);
  if(learnTab==='faq'){
