@@ -329,6 +329,7 @@ function profileFromDoc(doc, fallbackPhone) {
     twoFactor: !!(f.twoFactor && f.twoFactor.booleanValue),
     disabled: !!(f.disabled && f.disabled.booleanValue),
     mobileNumber: sv("mobileNumber") || sv("phoneNumber") || fallbackPhone || "",
+    mergedInto: sv("mergedInto"), mergedFrom: sv("mergedFrom"),
   };
 }
 
@@ -413,11 +414,31 @@ async function adminToken(env){
   adminTok=d.access_token;adminExp=Date.now()+(d.expires_in||3600)*1000;return adminTok;
 }
 async function findUserByUsername(env,username){
+  username=String(username||"").trim().toLowerCase().replace(/^@/,"");
   const tok=await adminToken(env);
-  const res=await fetch(FS_BASE+":runQuery",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"users"}],where:{fieldFilter:{field:{fieldPath:"username"},op:"EQUAL",value:{stringValue:username}}},limit:5}})});
-  const d=await res.json().catch(()=>[]);
-  if(!res.ok||!Array.isArray(d))return [];
-  return d.filter(x=>x.document).map(x=>({uid:x.document.name.split("/").pop(),profile:profileFromDoc(x.document,"")}));
+  const out=new Map();
+  for(const field of ["usernameLower","username"]){
+    const res=await fetch(FS_BASE+":runQuery",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"users"}],where:{fieldFilter:{field:{fieldPath:field},op:"EQUAL",value:{stringValue:username}}},limit:5}})});
+    const d=await res.json().catch(()=>[]);
+    if(res.ok&&Array.isArray(d))for(const x of d)if(x.document){const uid=x.document.name.split("/").pop();out.set(uid,{uid,profile:profileFromDoc(x.document,"")});}
+  }
+  return [...out.values()].filter(u=>String(u.profile.username||"").toLowerCase()===username);
+}
+const normPhone=v=>{const d=String(v||"").replace(/\D/g,"");return d?d.slice(-10):""};
+function samePerson(a,b,authPhone){
+  const emails=x=>[x.email,x.loginEmail].map(v=>String(v||"").trim().toLowerCase()).filter(v=>v&&!v.endsWith("@users.mafiayab.ir"));
+  if(emails(a).some(e=>emails(b).includes(e)))return true;
+  const pa=normPhone(a.mobileNumber)||normPhone(authPhone),pb=normPhone(b.mobileNumber);
+  if(pa&&pb&&pa===pb)return true;
+  return false;
+}
+async function suggestUsername(env,username){
+  for(const cand of [username+"1",username+"_1",username+".1",username+"2",username+"_mafia"]){
+    if(cand.length>30)continue;
+    const f=await findUserByUsername(env,cand).catch(()=>[]);
+    if(!f.length)return cand;
+  }
+  return "";
 }
 async function identity(env,path,body){
   const key=env.FIREBASE_API_KEY||DEFAULT_FIREBASE_API_KEY;
@@ -433,10 +454,18 @@ async function setPassword(req,res,env){
   const password=String(body.password||"");
   if(!/^[a-z0-9._]{3,30}$/.test(username))return sendJson(res,400,{error:"نام کاربری باید ۳ تا ۳۰ حرف انگلیسی، عدد، نقطه یا زیرخط باشد",code:"username-invalid"});
   if(password.length<6)return sendJson(res,400,{error:"رمز عبور حداقل ۶ حرف باشد",code:"password-weak"});
-  const taken=await findUserByUsername(env,username).catch(()=>[]);
-  if(taken.some(u=>u.uid!==auth.uid))return sendJson(res,409,{error:"این نام کاربری گرفته شده است؛ یکی دیگر انتخاب کن",code:"username-taken"});
   const cur=await firestoreDoc(auth.uid,String(body.idToken),"GET");
   const prof=cur.ok?profileFromDoc(cur.data,auth.phone):{};
+  const taken=(await findUserByUsername(env,username).catch(()=>[])).filter(u=>u.uid!==auth.uid);
+  if(taken.length){
+    const own=taken.find(u=>samePerson(prof,u.profile,auth.phone)||u.profile.mergedInto===auth.uid||prof.mergedInto===u.uid||u.profile.mergedFrom===auth.uid);
+    if(own){
+      const mergeEmail=[own.profile.loginEmail,own.profile.email,prof.email].map(v=>String(v||"").trim().toLowerCase()).find(v=>v&&!v.endsWith("@users.mafiayab.ir"))||"";
+      return sendJson(res,409,{error:"این نام کاربری روی حساب قبلی خودت است؛ رمز آن حساب را بزن تا دو حساب یکی شوند و با همین نام ادامه بدهی.",code:"username-own-other",canMerge:!!mergeEmail,mergeEmail,username});
+    }
+    const suggestion=await suggestUsername(env,username);
+    return sendJson(res,409,{error:"این نام کاربری گرفته شده است؛ یکی دیگر انتخاب کن"+(suggestion?("، مثلاً «"+suggestion+"»"):""),code:"username-taken",suggestion});
+  }
   const usernameOnly=body.mode==="username-only";
   const contactEmail=(prof.email&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(prof.email)&&!prof.email.endsWith("@users.mafiayab.ir"))?prof.email:"";
   const email=usernameOnly?synthEmail(username):(contactEmail||synthEmail(username));
@@ -456,7 +485,7 @@ async function setPassword(req,res,env){
   }
   const relogin=await identity(env,"accounts:signInWithPassword",{email,password,returnSecureToken:true});
   if(relogin.ok)up.data={idToken:relogin.data.idToken,refreshToken:relogin.data.refreshToken,expiresIn:relogin.data.expiresIn};
-  const fields={username:{stringValue:username},loginEmail:{stringValue:email},updatedAt:{timestampValue:new Date().toISOString()}};
+  const fields={username:{stringValue:username},usernameLower:{stringValue:username},loginEmail:{stringValue:email},updatedAt:{timestampValue:new Date().toISOString()}};
   if(!usernameOnly)fields.email={stringValue:email};
   else if(contactEmail)fields.email={stringValue:contactEmail};
   await fsAdminPatch(env,auth.uid,fields);
@@ -494,7 +523,7 @@ async function mergeAccount(req,res,env){
   const targetUid=sign.data.localId;
   if(targetUid===auth.uid)return sendJson(res,200,{ok:true,merged:false,uid:targetUid,email,idToken:sign.data.idToken,refreshToken:sign.data.refreshToken,expiresIn:Number(sign.data.expiresIn||3600)});
   if(username){const taken=await findUserByUsername(env,username).catch(()=>[]);
-    if(taken.some(u=>u.uid!==auth.uid&&u.uid!==targetUid))return sendJson(res,409,{error:"این نام کاربری گرفته شده است؛ یکی دیگر انتخاب کن",code:"username-taken"});}
+    if(taken.some(u=>u.uid!==auth.uid&&u.uid!==targetUid)){const suggestion=await suggestUsername(env,username);return sendJson(res,409,{error:"این نام کاربری گرفته شده است؛ یکی دیگر انتخاب کن"+(suggestion?("، مثلاً «"+suggestion+"»"):""),code:"username-taken",suggestion});}}
   const [curDoc,tgtDoc,curFav,tgtFav]=await Promise.all([
     fsAdminGet(env,"users/"+encodeURIComponent(auth.uid)),
     fsAdminGet(env,"users/"+encodeURIComponent(targetUid)),
@@ -505,7 +534,7 @@ async function mergeAccount(req,res,env){
   const pick=(a,b)=>a||b||"";
   const fields={
     userId:{stringValue:targetUid},
-    username:{stringValue:username||tgt.username||cur.username||""},
+    username:{stringValue:(username||tgt.username||cur.username||"").toLowerCase()},usernameLower:{stringValue:(username||tgt.username||cur.username||"").toLowerCase()},
     displayName:{stringValue:pick(tgt.displayName,cur.displayName)},
     city:{stringValue:pick(tgt.city,cur.city)},
     email:{stringValue:email},loginEmail:{stringValue:email},
