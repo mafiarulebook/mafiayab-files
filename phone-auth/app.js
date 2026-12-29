@@ -461,7 +461,8 @@ async function setPassword(req,res,env){
     const own=taken.find(u=>samePerson(prof,u.profile,auth.phone)||u.profile.mergedInto===auth.uid||prof.mergedInto===u.uid||u.profile.mergedFrom===auth.uid);
     if(own){
       const mergeEmail=[own.profile.loginEmail,own.profile.email,prof.email].map(v=>String(v||"").trim().toLowerCase()).find(v=>v&&!v.endsWith("@users.mafiayab.ir"))||"";
-      return sendJson(res,409,{error:"این نام کاربری روی حساب قبلی خودت است؛ رمز آن حساب را بزن تا دو حساب یکی شوند و با همین نام ادامه بدهی.",code:"username-own-other",canMerge:!!mergeEmail,mergeEmail,username});
+      const mergeLoginEmail=String(own.profile.loginEmail||"").trim().toLowerCase()||synthEmail(username);
+      return sendJson(res,409,{error:"این نام کاربری روی حساب قبلی خودت است؛ رمز آن حساب را بزن تا دو حساب یکی شوند و با همین نام ادامه بدهی.",code:"username-own-other",canMerge:true,mergeEmail,mergeLoginEmail,username});
     }
     const suggestion=await suggestUsername(env,username);
     return sendJson(res,409,{error:"این نام کاربری گرفته شده است؛ یکی دیگر انتخاب کن"+(suggestion?("، مثلاً «"+suggestion+"»"):""),code:"username-taken",suggestion});
@@ -518,8 +519,22 @@ async function mergeAccount(req,res,env){
   if(newPassword&&newPassword.length<6)return sendJson(res,400,{error:"رمز جدید حداقل ۶ حرف باشد",code:"password-weak"});
   const ip=String(req.headers["x-forwarded-for"]||req.socket.remoteAddress||"unknown").split(",")[0].trim();
   if(!bumpCounter(`merge-ip:${ip}`,10))return sendJson(res,429,{error:"تلاش زیاد شد؛ کمی صبر کن",code:"merge-rate"});
-  const sign=await identity(env,"accounts:signInWithPassword",{email,password,returnSecureToken:true});
-  if(!sign.ok)return sendJson(res,401,{error:"رمز حساب قبلی درست نیست؛ ادغام انجام نشد",code:"merge-password-invalid"});
+  // Contact email may differ from Auth login email (synthetic username email
+  // or Google account). Try every candidate for the username's account.
+  const cand=new Set([String(body.loginEmail||"").trim().toLowerCase(),email]);
+  if(username){
+    cand.add(synthEmail(username));
+    const found=await findUserByUsername(env,username).catch(()=>[]);
+    for(const u of found){if(u.profile.loginEmail)cand.add(String(u.profile.loginEmail).trim().toLowerCase());if(u.profile.email)cand.add(String(u.profile.email).trim().toLowerCase());}
+  }
+  let sign=null,lastErr="";
+  for(const em of cand){
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))continue;
+    const r=await identity(env,"accounts:signInWithPassword",{email:em,password,returnSecureToken:true});
+    if(r.ok){sign=r;break}
+    lastErr=(r.data&&r.data.error&&r.data.error.message)||("HTTP "+r.status);
+  }
+  if(!sign)return sendJson(res,401,{error:"ادغام انجام نشد؛ رمز حساب قبلی قبول نشد. اگر حساب قبلی با گوگل ساخته شده و رمز ندارد، «فقط با نام کاربری ادامه بده» را بزن.",code:"merge-password-invalid",detail:String(lastErr).slice(0,120)});
   const targetUid=sign.data.localId;
   if(targetUid===auth.uid)return sendJson(res,200,{ok:true,merged:false,uid:targetUid,email,idToken:sign.data.idToken,refreshToken:sign.data.refreshToken,expiresIn:Number(sign.data.expiresIn||3600)});
   if(username){const taken=await findUserByUsername(env,username).catch(()=>[]);
