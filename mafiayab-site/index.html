@@ -242,7 +242,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <a href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener"><img src="assets/bazaar.png" alt="کافه‌بازار">دانلود از بازار</a>
 <a href="https://myket.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener"><img src="assets/myket.png" alt="مایکت">دانلود از مایکت</a>
 </div>
-<footer>مافیایاب — بانک نقش، سناریو و کاتالوگ مافیا ایران<br>design by mafiarulebook<div id="visitCounter" style="margin-top:10px;color:#fca5a5">👁️ شمارنده بازدید…</div></footer>
+<footer>مافیایاب — بانک نقش، سناریو و کاتالوگ مافیا ایران<br>design by mafiarulebook</footer>
 <div id="adminOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closeAdmin()">← بازگشت</button>
 <h2>🛠️ پنل <span>ادمین</span></h2>
 <p class="lead">آمار سایت مافیایاب — فقط برای مدیر سایت.</p>
@@ -1328,9 +1328,7 @@ window.closeAdmin=function(){if(typeof closeView==='function')closeView(['admin'
 (function(){try{let vid=localStorage.getItem('mafiayab-voter-id')||'';
  if(!/^v[a-z0-9]{10,40}$/.test(vid)){vid='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);localStorage.setItem('mafiayab-voter-id',vid)}
  const counted=sessionStorage.getItem('mafiayab-visit-counted');
- api('/visits',{visitorId:vid,count:!counted}).then(d=>{try{sessionStorage.setItem('mafiayab-visit-counted','1')}catch(e){}
-  const el=$('visitCounter');if(el)el.textContent='👁️ بازدید کل: '+faD(d.total)+' — امروز: '+faD(d.today)+' — بازدیدکننده یکتا: '+faD(d.unique);
- }).catch(()=>{const el=$('visitCounter');if(el)el.style.display='none'});
+ api('/visits',{visitorId:vid,count:!counted}).then(()=>{try{sessionStorage.setItem('mafiayab-visit-counted','1')}catch(e){}}).catch(()=>{});
 }catch(e){}})();
 (async function(){try{let sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null');if(!sess||!sess.uid){showGuest();return}
  sess=await ensureFresh(sess)
