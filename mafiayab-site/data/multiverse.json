@@ -3369,6 +3369,272 @@
    "textEn": "The Zombie infects a player each night and wins if the number of infected players ever outnumber the number of healthy players.  General: \"This is an independent/third party-aligned role. Infecting someone does not convert said player - an infected player keeps their role and alignment. This is a much less broken version of a Cult Leader. If your setup has a Zombie, maybe consider also including a Deprogrammer-type role.\"",
    "textFa": "زامبی هر شب یک بازیکن را آلوده می‌کند و وقتی برنده می‌شود که تعداد بازیکنان آلوده هر وقت از تعداد بازیکنان سالم بیشتر شود.  کلیات: «این نقشی با جناح مستقل/شخص ثالث است. آلوده کردن کسی آن بازیکن را تبدیل نمی‌کند؛ بازیکن آلوده نقش و جناحش را حفظ می‌کند. این گونه‌ای بسیار کمتر خراب (broken) از رهبر فرقه (Cult Leader) است. اگر چیدمانتان زامبی دارد، شاید در نظر بگیرید نقشی از نوع برنامه‌زدا (Deprogrammer) هم بگنجانید.»",
    "image": "role_icons/زامبی.webp"
+  },
+  {
+   "nameEn": "Washerwoman",
+   "nameFa": "رخت‌شوی",
+   "info": "Informative | Night | Source: Blood on the Clocktower.",
+   "textEn": "On the first night, learns that one of two players is a particular Townsfolk role.",
+   "textFa": "شب اول می‌فهمد از میان دو بازیکن، یکی نقش شهروندی مشخصی دارد."
+  },
+  {
+   "nameEn": "Librarian",
+   "nameFa": "کتابدار",
+   "info": "Informative | Night | Source: Blood on the Clocktower.",
+   "textEn": "On the first night, learns that one of two players is a particular Outsider, or that no Outsiders are in play.",
+   "textFa": "شب اول می‌فهمد از میان دو بازیکن یکی بیرونیِ مشخصی است، یا هیچ بیرونی‌ای در بازی نیست."
+  },
+  {
+   "nameEn": "Chef",
+   "nameFa": "آشپز",
+   "info": "Informative | Night | Source: Blood on the Clocktower.",
+   "textEn": "On the first night, learns how many pairs of evil players sit next to each other.",
+   "textFa": "شب اول تعداد جفت بازیکنان شروری را که کنار هم نشسته‌اند می‌فهمد."
+  },
+  {
+   "nameEn": "Empath",
+   "nameFa": "همدل",
+   "info": "Informative | Night | Source: Blood on the Clocktower.",
+   "textEn": "Each night, learns how many of their two living neighbours are evil.",
+   "textFa": "هر شب می‌فهمد از دو همسایه زنده‌اش چند نفر شرورند."
+  },
+  {
+   "nameEn": "Undertaker",
+   "nameFa": "مرده‌شوی",
+   "info": "Informative | Night | Source: Blood on the Clocktower.",
+   "textEn": "Each night, learns the character of the player executed during the day.",
+   "textFa": "هر شب نقش بازیکنی را که روز اعدام شده می‌فهمد."
+  },
+  {
+   "nameEn": "Ravenkeeper",
+   "nameFa": "کلاغ‌بان",
+   "info": "Informative | Night | Source: Blood on the Clocktower.",
+   "textEn": "If they die at night, they wake to choose a player and learn that player's character.",
+   "textFa": "اگر شب بمیرد، بیدار می‌شود و نقش یک بازیکن انتخابی را می‌فهمد."
+  },
+  {
+   "nameEn": "Butler",
+   "nameFa": "پیشخدمت",
+   "info": "Support | Night | Source: Blood on the Clocktower.",
+   "textEn": "Each night chooses a master; the next day they may only vote if their master votes.",
+   "textFa": "هر شب یک ارباب انتخاب می‌کند؛ روز بعد فقط اگر اربابش رأی دهد می‌تواند رأی دهد."
+  },
+  {
+   "nameEn": "Recluse",
+   "nameFa": "گوشه‌نشین",
+   "info": "Outsider | Passive | Source: Blood on the Clocktower.",
+   "textEn": "May register as evil and as a Minion or Demon, even while dead.",
+   "textFa": "ممکن است شرور و به‌صورت مینیون یا شیطان ثبت شود، حتی وقتی مرده است."
+  },
+  {
+   "nameEn": "Baron",
+   "nameFa": "بارون",
+   "info": "Minion | Setup | Source: Blood on the Clocktower.",
+   "textEn": "There are two extra Outsiders in play.",
+   "textFa": "دو بیرونی اضافه در بازی حضور دارند."
+  },
+  {
+   "nameEn": "Scarlet Woman",
+   "nameFa": "زن سرخ‌پوش",
+   "info": "Minion | Passive | Source: Blood on the Clocktower.",
+   "textEn": "If there are at least five players alive and the Demon dies, she becomes the Demon.",
+   "textFa": "اگر دست‌کم پنج بازیکن زنده باشند و شیطان بمیرد، او شیطان می‌شود."
+  },
+  {
+   "nameEn": "Snake Charmer",
+   "nameFa": "مارگیر",
+   "info": "Informative | Night | Source: Blood on the Clocktower.",
+   "textEn": "Each night chooses a player; if they choose the Demon, they swap characters and alignments, then the new Snake Charmer is poisoned.",
+   "textFa": "هر شب بازیکنی را انتخاب می‌کند؛ اگر شیطان را انتخاب کند، نقش و جناحشان عوض می‌شود و مارگیر جدید مسموم می‌شود."
+  },
+  {
+   "nameEn": "Mathematician",
+   "nameFa": "ریاضیدان",
+   "info": "Informative | Night | Source: Blood on the Clocktower.",
+   "textEn": "Each night learns how many players' abilities worked abnormally since dawn due to another character's ability.",
+   "textFa": "هر شب می‌فهمد توانایی چند بازیکن از سپیده‌دم به‌خاطر توانایی بازیکن دیگری غیرعادی عمل کرده است."
+  },
+  {
+   "nameEn": "Sage",
+   "nameFa": "حکیم",
+   "info": "Informative | Night | Source: Blood on the Clocktower.",
+   "textEn": "If the Demon kills them, they learn that one of two players is the Demon.",
+   "textFa": "اگر شیطان او را بکشد، می‌فهمد از میان دو بازیکن یکی شیطان است."
+  },
+  {
+   "nameEn": "Mutant",
+   "nameFa": "جهش‌یافته",
+   "info": "Outsider | Day | Source: Blood on the Clocktower.",
+   "textEn": "If they are mad about being an Outsider, they might be executed.",
+   "textFa": "اگر ادعا یا اصرار کند که بیرونی است، ممکن است اعدام شود."
+  },
+  {
+   "nameEn": "Sweetheart",
+   "nameFa": "دلبر",
+   "info": "Outsider | Passive | Source: Blood on the Clocktower.",
+   "textEn": "When they die, one player becomes drunk for the rest of the game.",
+   "textFa": "وقتی بمیرد، یک بازیکن تا پایان بازی مست می‌شود."
+  },
+  {
+   "nameEn": "Klutz",
+   "nameFa": "دست‌وپاچلفتی",
+   "info": "Outsider | Day | Source: Blood on the Clocktower.",
+   "textEn": "When they learn they died, they must publicly choose a living player; if that player is evil, their team loses.",
+   "textFa": "وقتی بفهمد مرده، باید علناً یک بازیکن زنده انتخاب کند؛ اگر او شرور باشد تیمش می‌بازد."
+  },
+  {
+   "nameEn": "Evil Twin",
+   "nameFa": "دوقلوی شرور",
+   "info": "Minion | Setup | Source: Blood on the Clocktower.",
+   "textEn": "They and an opposing good player know each other; good cannot win while both live, and if the good twin is executed evil wins.",
+   "textFa": "او و یک بازیکن خوب مقابل هم را می‌شناسند؛ تا هر دو زنده‌اند خوب نمی‌تواند ببرد و اگر دوقلوی خوب اعدام شود شرور می‌برد."
+  },
+  {
+   "nameEn": "Pit-Hag",
+   "nameFa": "جادوگر گودال",
+   "info": "Minion | Night | Source: Blood on the Clocktower.",
+   "textEn": "Each night chooses a player and a character they become; if a Demon is created, deaths that night are arbitrary.",
+   "textFa": "هر شب بازیکن و نقشی را انتخاب می‌کند تا آن بازیکن همان نقش شود؛ اگر شیطان ساخته شود مرگ‌های آن شب اختیاری‌اند."
+  },
+  {
+   "nameEn": "Fang Gu",
+   "nameFa": "فانگ گو",
+   "info": "Demon | Night | Source: Blood on the Clocktower.",
+   "textEn": "Each night a player dies; the first Outsider killed this way becomes an evil Fang Gu and the original dies instead.",
+   "textFa": "هر شب یک بازیکن می‌میرد؛ اولین بیرونی کشته‌شده به این روش فانگ‌گوی شرور می‌شود و فانگ‌گوی اصلی به‌جایش می‌میرد."
+  },
+  {
+   "nameEn": "Vigormortis",
+   "nameFa": "ویگورمورتیس",
+   "info": "Demon | Night | Source: Blood on the Clocktower.",
+   "textEn": "Each night a player dies; Minions they kill keep their ability and poison a neighbouring Townsfolk.",
+   "textFa": "هر شب یک بازیکن می‌میرد؛ مینیون‌هایی که می‌کشد توانایی‌شان را نگه می‌دارند و یک شهروند همسایه را مسموم می‌کنند."
+  },
+  {
+   "nameEn": "No Dashii",
+   "nameFa": "نو داشی",
+   "info": "Demon | Night | Source: Blood on the Clocktower.",
+   "textEn": "Each night a player dies; their Townsfolk neighbours are poisoned.",
+   "textFa": "هر شب یک بازیکن می‌میرد و همسایه‌های شهروند او مسموم‌اند."
+  },
+  {
+   "nameEn": "Vortox",
+   "nameFa": "ورتوکس",
+   "info": "Demon | Night | Source: Blood on the Clocktower.",
+   "textEn": "Each night a player dies; Townsfolk abilities yield false information and if nobody is executed, evil wins.",
+   "textFa": "هر شب یک بازیکن می‌میرد؛ اطلاعات توانایی‌های شهروندان نادرست است و اگر کسی اعدام نشود شرور می‌برد."
+  },
+  {
+   "nameEn": "Cerenovus",
+   "nameFa": "سرنووس",
+   "info": "Minion | Night | Source: Blood on the Clocktower.",
+   "textEn": "Each night chooses a player and a good character; that player is mad they are that character tomorrow or might be executed.",
+   "textFa": "هر شب بازیکن و نقش خوبی را انتخاب می‌کند؛ آن بازیکن فردا باید اصرار کند همان نقش است وگرنه ممکن است اعدام شود."
+  },
+  {
+   "nameEn": "Ambusher",
+   "nameFa": "کمین‌گر شبانه",
+   "info": "Mafia Killing | Night | Source: Town of Salem.",
+   "textEn": "Chooses a player to ambush; one random visitor to that player is attacked, and other visitors learn the Ambusher's identity.",
+   "textFa": "بازیکنی را برای کمین انتخاب می‌کند؛ یک بازدیدکننده تصادفی او هدف حمله قرار می‌گیرد و بقیه بازدیدکننده‌ها هویت کمین‌گر را می‌فهمند."
+  },
+  {
+   "nameEn": "Jailor",
+   "nameFa": "زندانبان شهر",
+   "info": "Town Killing | Night | Source: Town of Salem.",
+   "textEn": "Jails a player each night, role-blocking and protecting them, and may execute the jailed player a limited number of times.",
+   "textFa": "هر شب بازیکنی را زندانی می‌کند، توانایی‌اش را می‌بندد و از او محافظت می‌کند و تعداد محدودی بار می‌تواند زندانی را اعدام کند."
+  },
+  {
+   "nameEn": "Vampire Hunter",
+   "nameFa": "شکارچی خون‌آشام",
+   "info": "Town Killing | Night | Source: Town of Salem.",
+   "textEn": "Checks a player each night and attacks them if they are a Vampire; becomes a Vigilante when all Vampires are gone.",
+   "textFa": "هر شب بازیکنی را بررسی می‌کند و اگر خون‌آشام باشد به او حمله می‌کند؛ وقتی همه خون‌آشام‌ها تمام شوند نگهبان مسلح می‌شود."
+  },
+  {
+   "nameEn": "Lookout",
+   "nameFa": "دیده‌بان",
+   "info": "Town Investigative | Night | Source: Town of Salem.",
+   "textEn": "Watches a player's house at night and learns who visited them.",
+   "textFa": "شب خانه یک بازیکن را زیر نظر می‌گیرد و می‌فهمد چه کسانی به او سر زده‌اند."
+  },
+  {
+   "nameEn": "Banker",
+   "nameFa": "بانکدار",
+   "info": "Support | Night | Source: MafiaScum.",
+   "textEn": "May give a player money or an economic benefit that can be spent on abilities, depending on the setup.",
+   "textFa": "می‌تواند به بازیکن پول یا مزیت اقتصادی بدهد که طبق چیدمان برای توانایی‌ها خرج شود."
+  },
+  {
+   "nameEn": "Bookie",
+   "nameFa": "شرط‌بند",
+   "info": "Mafia Support | Day | Source: MafiaScum.",
+   "textEn": "Predicts who will be eliminated that day; if correct, the mafia gains an extra kill.",
+   "textFa": "پیش‌بینی می‌کند چه کسی آن روز حذف می‌شود؛ اگر درست باشد مافیا یک کشتن اضافه می‌گیرد."
+  },
+  {
+   "nameEn": "Developer",
+   "nameFa": "توسعه‌یابنده",
+   "info": "Support | Night | Source: MafiaScum.",
+   "textEn": "Can grant or develop another player's ability over time, depending on the setup.",
+   "textFa": "می‌تواند طبق چیدمان، توانایی بازیکن دیگری را در طول زمان ایجاد یا تقویت کند."
+  },
+  {
+   "nameEn": "Traffic Analyst",
+   "nameFa": "تحلیلگر رفت‌وآمد",
+   "info": "Informative | Night | Source: MafiaScum.",
+   "textEn": "Learns whether a chosen player can communicate privately with anyone.",
+   "textFa": "می‌فهمد بازیکن انتخاب‌شده می‌تواند با کسی ارتباط خصوصی داشته باشد یا نه."
+  },
+  {
+   "nameEn": "Fox",
+   "nameFa": "روباه",
+   "info": "Informative | Night | Source: Werewolf Online.",
+   "textEn": "Checks a player and learns whether they are suspicious; a wrong innocent result can cost the Fox its power.",
+   "textFa": "بازیکنی را بررسی می‌کند و می‌فهمد مشکوک است یا نه؛ نتیجه بی‌گناهی اشتباه ممکن است قدرت روباه را از بین ببرد."
+  },
+  {
+   "nameEn": "Bear Tamer",
+   "nameFa": "مربی خرس",
+   "info": "Informative | Night | Source: Werewolf Online.",
+   "textEn": "If a werewolf sits next to them, their bear growls at night, warning them.",
+   "textFa": "اگر گرگینه‌ای کنار او نشسته باشد، خرسش شب غرش می‌کند و به او هشدار می‌دهد."
+  },
+  {
+   "nameEn": "Chemist",
+   "nameFa": "شیمیدان",
+   "info": "Killing | Night | Source: Werewolf Online.",
+   "textEn": "Has potions that can kill or protect, but their experiments can be dangerous.",
+   "textFa": "معجون‌هایی دارد که می‌توانند بکشند یا محافظت کنند، اما آزمایش‌هایش خطرناک‌اند."
+  },
+  {
+   "nameEn": "Pyromaniac",
+   "nameFa": "آتش‌افروز دیوانه",
+   "info": "Killing | Night | Source: Werewolf Online.",
+   "textEn": "Douses players in oil and may ignite all doused players at once.",
+   "textFa": "بازیکنان را به نفت آغشته می‌کند و می‌تواند همه آغشته‌ها را یک‌جا آتش بزند."
+  },
+  {
+   "nameEn": "Piper",
+   "nameFa": "نی‌زن",
+   "info": "Third Party | Night | Source: Werewolf Online.",
+   "textEn": "Charms players each night and wins when all living players are charmed.",
+   "textFa": "هر شب بازیکنان را افسون می‌کند و وقتی همه بازیکنان زنده افسون شده باشند می‌برد."
+  },
+  {
+   "nameEn": "Wild Child",
+   "nameFa": "کودک وحشی",
+   "info": "Conversion | Night | Source: Werewolf Online.",
+   "textEn": "Chooses a role model; if that player dies, the Wild Child becomes a werewolf.",
+   "textFa": "یک الگو انتخاب می‌کند؛ اگر آن بازیکن بمیرد، کودک وحشی گرگینه می‌شود."
+  },
+  {
+   "nameEn": "Stuttering Judge",
+   "nameFa": "قاضی لکنت‌دار",
+   "info": "Town Support | Day | Source: Werewolf Online.",
+   "textEn": "Once per game can secretly trigger a second lynching vote during the day.",
+   "textFa": "یک بار در بازی می‌تواند مخفیانه رأی اعدام دومی در روز فعال کند."
   }
  ]
 }
