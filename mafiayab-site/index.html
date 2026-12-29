@@ -117,6 +117,11 @@ footer{text-align:center;color:#a88;padding:24px}
 .bankgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}@media(max-width:700px){.bankgrid{grid-template-columns:repeat(5,1fr);gap:6px}.bankitem{padding:8px 3px!important;border-radius:12px}.bankthumb{width:100%!important;height:auto!important;aspect-ratio:1}.bankitem b{font-size:12px!important;line-height:1.6}.bankitem b small{display:block;font-size:10px}.bankitem>small{font-size:11px!important}}
 .bankitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:10px;text-align:center;color:#fff;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center}
 .bankitem:hover{border-color:#e11d48}.bankitem b{display:block;margin-bottom:4px;font-size:17px;text-align:center}.bankitem small{color:#fca5a5;font-size:13px;text-align:center}
+.scenitem{position:relative;overflow:hidden;isolation:isolate;justify-content:center;background:linear-gradient(150deg,hsl(var(--h,350) 72% 26%),hsl(calc(var(--h,350) + 45) 78% 12%) 72%)}
+.scenitem::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.62));pointer-events:none}
+.scenbg{position:absolute;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;font-size:72px;line-height:1;opacity:.30;filter:saturate(1.25) drop-shadow(0 4px 10px rgba(0,0,0,.65));pointer-events:none;transform:rotate(-7deg) scale(1.15)}
+.scenitem b,.scenitem small{position:relative;z-index:2;text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.9)}
+.scenitem small{color:#ffe4e6;font-weight:900}
 .rolebig{border-radius:24px;padding:22px;text-align:center;border:2px solid}
 .rolebig img{width:170px;height:170px;object-fit:cover;border-radius:20px;border:2px solid #fbbf24;background:#fff}
 .rolebig h2{margin:12px 0 4px;font-size:30px}.reactbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}.reactbtn{background:#241016;border:1px solid #7f1d1d;color:#fff;border-radius:999px;padding:10px 16px;font-family:inherit;font-weight:900;cursor:pointer;min-width:104px}.reactbtn.active{background:#e11d48;border-color:#fbbf24}.reactbtn.dis.active{background:#374151}.reactscore{font-weight:900;color:#fbbf24;text-align:center}.favrow{text-align:center;margin:8px 0 14px}.scenariocenter{text-align:center}.scenariocenter details{text-align:right}.rolebig p{line-height:2;text-align:right;color:#f3e2e6}
@@ -859,6 +864,13 @@ function rolePhoto(r,cls){
 function mvSymbol(r){const i=(r.info||'').toLowerCase();if(i.includes('killing'))return'🗡️';if(i.includes('protect'))return'🛡️';if(i.includes('informative'))return'🔍';if(i.includes('voting'))return'🗳️';if(i.includes('manipulat'))return'🎭';if(i.includes('misleading'))return'🪞';if(i.includes('communicat'))return'💬';if(i.includes('support'))return'🤝';if(i.includes('role-changing'))return'🔄';if(i.includes('mission')||i.includes('third party'))return'🎯';if(i.includes('linked'))return'🔗';if(i.includes('passive'))return'🌙';return'🌌'}
 function mvSchematic(r){const sym=mvSymbol(r);const ini=(r.nameEn||'MV').split(/\s+/).map(x=>x[0]).join('').slice(0,3).toUpperCase();const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><defs><radialGradient id="g" cx="50%" cy="38%"><stop offset="0%" stop-color="#7f1d3a"/><stop offset="55%" stop-color="#2a0f22"/><stop offset="100%" stop-color="#120812"/></radialGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="168" r="112" fill="none" stroke="#fbbf24" stroke-width="5"/><circle cx="200" cy="168" r="96" fill="rgba(255,255,255,.06)" stroke="#e11d48" stroke-width="2"/><text x="200" y="205" font-size="104" text-anchor="middle">${sym}</text><text x="200" y="332" font-family="Arial" font-size="42" font-weight="bold" fill="#fde68a" text-anchor="middle" letter-spacing="6">${ini}</text><text x="200" y="366" font-family="Arial" font-size="17" fill="#fca5a5" text-anchor="middle" letter-spacing="4">MULTIVERSE</text></svg>`;return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 function mvPhoto(r,cls){if(r.image)return rolePhoto({name:r.nameFa||r.nameEn,image:r.image,sideKey:'INDEPENDENT'},cls);return `<img ${cls?'class="'+cls+'" ':''}src="${mvSchematic(r)}" alt="کارت ${escH(r.nameFa||r.nameEn)}" loading="lazy">`}
+function scenTheme(title){
+ const t=title||'';
+ const map=[['شب مافیا','🌙'],['ناتاشا','💋'],['پیشرفته','🎭'],['کلاسیک','🎩'],['پدرخوانده','🎩'],['جوکر','🃏'],['بازپرس','⚖️'],['محکمه','⚖️'],['زودیاک','♏'],['نقابدار','🎭'],['لشکر سیاه','⚔️'],['آتش','🔥'],['یخ','❄️'],['جنگل','🌲'],['سم','☠️'],['اعتماد','🤝'],['شکنجه','⛓️'],['پرچم','🏳️'],['عاشق','❤️'],['نامزدی','🗳️'],['ماتریس','🔢'],['برگزیده','⭐'],['دربار','👑'],['شاهنامه','📜'],['غرب وحشی','🤠'],['سرخپوست','🪶'],['وندتا','🗡️'],['خائن','🐍'],['رئیس','🏛️'],['روسی','🎲'],['رولت','🎲'],['بازی مرکب','🦑'],['دالتون','🐎'],['تفنگدار','🔫'],['تکاور','🎯'],['ناتو','🪖'],['ارتش','🪖'],['ماسون','🧱'],['هانیبال','🍷'],['اسکورپیون','🦂'],['دزد','🥷'],['ساقی','🍶'],['کاپو','☕'],['نماینده','🏛️'],['مذاکره','💬'],['وضعیت قرمز','🚨'],['آب و هوا','🌦️'],['دنیای موازی','🪞'],['تریپل','3️⃣'],['اکسیر','🧪'],['کافر','🌑'],['میتیک','🐉'],['اسکام','🎣'],['وایت شو','🤍'],['اپیک','⚡'],['کیلر','🔪'],['متخصص','🧠'],['عالیجناب','👑'],['کاور','🕶️'],['تارگت','🎯'],['باشگاه','🏆'],['اهریمن','😈'],['سررئیس','👑'],['سکوت','🤫'],['ملق','🤸'],['گنجشکه','🐦'],['گوردزد','⚰️'],['اسنایپر','🎯'],['فریزر','🧊'],['شرط','🎲'],['زرگر','💎'],['ساعت','⏰']];
+ let sym='🎭';for(const [k,v] of map){if(t.includes(k)){sym=v;break}}
+ let h=0;for(const ch of t)h=(h*31+ch.codePointAt(0))%360;
+ return {sym,hue:h};
+}
 function drawBank(){
  document.getElementById('tabRoles').classList.toggle('on',bankTab==='roles');
  document.getElementById('tabScenarios').classList.toggle('on',bankTab==='scenarios');
@@ -892,7 +904,7 @@ function drawBank(){
   if(!bankScenarios){body.innerHTML='<p class="lead">در حال بارگذاری سناریوها…</p>';return}
   const hits=bankScenarios.filter(sc=>!q||normFa(sc.title).includes(q));
   body.innerHTML=`<p class="lead">${fa(hits.length)} سناریو پیدا شد</p>
-   <div class="bankgrid">${hits.map(sc=>`<button class="bankitem" onclick="openScenarioByTitle('${escH(sc.title).replace(/'/g,"\\'")}')"><b>${escH(sc.title)}</b><small>${fa(sc.roles.length)} نقش</small></button>`).join('')||'<p class="lead">سناریویی پیدا نشد.</p>'}</div>`;
+   <div class="bankgrid">${hits.map(sc=>{const th=scenTheme(sc.title);return `<button class="bankitem scenitem" style="--h:${th.hue}" onclick="openScenarioByTitle('${escH(sc.title).replace(/'/g,"\\'")}')"><span class="scenbg" aria-hidden="true">${th.sym}</span><b>${escH(sc.title)}</b><small>${fa(sc.roles.length)} نقش</small></button>`}).join('')||'<p class="lead">سناریویی پیدا نشد.</p>'}</div>`;
  }
 }
 
@@ -1363,7 +1375,7 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
  if((!opts||opts.push!==false)&&typeof pushView==='function')pushView({view:'notifs'},'#notifs')};
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
-fetch('data/updates.json').then(r=>r.ok?r.json():[]).then(d=>{items=Array.isArray(d)?d:[];badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20261229e').then(r=>r.ok?r.json():[]).then(d=>{items=Array.isArray(d)?d:[];badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
