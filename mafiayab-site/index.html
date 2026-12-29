@@ -54,12 +54,12 @@ h2{margin:34px 4px 6px;font-size:25px}h2 span{color:#e11d48}.lead{color:#d6c2c6;
 .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
 .role{border-radius:18px;padding:18px 10px;text-align:center;border:2px solid}.role .face{font-size:44px}.role b{display:block;margin-top:8px}.role small{opacity:.85}
 .mafia{background:linear-gradient(#450a0a,#1a0505);border-color:#e11d48}.cit{background:linear-gradient(#082f49,#08131a);border-color:#38bdf8}.ind{background:linear-gradient(#451a03,#1a0f05);border-color:#f59e0b}
-nav{position:fixed;bottom:10px;right:12px;left:12px;max-width:760px;margin:auto;background:rgba(20,10,12,.95);border:1px solid #7f1d1d;border-radius:999px;display:flex;justify-content:space-around;padding:12px;font-size:13px;z-index:5}
+html{scroll-behavior:smooth}section[id],h2[id],footer[id]{scroll-margin-top:16px}nav{position:fixed;bottom:10px;right:12px;left:12px;max-width:760px;margin:auto;background:rgba(20,10,12,.95);border:1px solid #7f1d1d;border-radius:999px;display:flex;justify-content:space-around;padding:6px;font-size:13px;z-index:50}nav a{flex:1;text-align:center;padding:10px 2px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}nav a:active,nav a.active{background:#e11d48;font-weight:900}
 footer{text-align:center;color:#a88;padding:24px}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.logo{font-size:42px}.qrbox{grid-template-columns:1fr}.code{text-align:center}}
 </style></head><body><div class="wrap">
 
-<section class="hero"><div class="logo">مافیا<span>یاب</span></div>
+<section class="hero" id="home"><div class="logo">مافیا<span>یاب</span></div>
 <div class="slogan">شب که میشه، شهر بیدار میشه…</div>
 <p class="sub">بانک نقش و سناریو، اتاق QR پخش نقش، گرداننده‌ی هوشمند و کاتالوگ زنده‌ی بازی‌های مافیا در سراسر ایران — همه در یک جا.</p>
 <div class="btns"><a class="btn" href="#qr">🎴 ساخت اتاق و پخش نقش</a><a class="btn gold" href="#tonight">📍 امشب کجا بازی هست؟</a><a class="btn alt" href="#beginner">🎓 تازه‌کارم</a></div></section>
@@ -120,7 +120,7 @@ footer{text-align:center;color:#a88;padding:24px}
 <div class="scen"><b>🎩 پدرخوانده</b><div class="bar"><div class="m" style="width:45%">مافیا ۴۵٪</div><div class="c" style="width:47%">شهروند ۴۷٪</div><div class="i" style="width:8%">۸٪</div></div><small>مافیا با چهره‌های شناخته‌شده</small></div>
 </div>
 
-<h2>🎭 <span>نقش‌های</span> محبوب</h2>
+<h2 id="roles">🎭 <span>نقش‌های</span> محبوب</h2>
 <div class="roles">
 <div class="role mafia"><div class="face">🎩</div><b>پدرخوانده</b><small>تیم مافیا</small></div>
 <div class="role cit"><div class="face">🕵️</div><b>کارآگاه</b><small>تیم شهروند</small></div>
@@ -148,8 +148,10 @@ footer{text-align:center;color:#a88;padding:24px}
 <div class="card"><b>📖 واژه‌نامه</b><p>اصطلاح‌های مافیا، ساده و قابل جست‌وجو.</p></div>
 <div class="card"><b>❓ سؤالات متداول</b><p>پاسخ کوتاه، شروع سریع.</p></div></div>
 
+<h2 id="profile">👤 <span>پروفایل</span></h2>
+<div class="card" style="text-align:center;padding:26px"><div style="font-size:52px">🎩</div><b>مهمان مافیایاب</b><p>برای رزرو صندلی، ساخت اتاق و ثبت قهرمانی کافه‌ات وارد شو.</p><div class="btns"><a class="btn" href="#tonight">📱 ورود با شماره تلفن</a><a class="btn alt" href="#home">ورود با گوگل</a></div></div>
 <footer>مافیایاب — بانک نقش، سناریو و کاتالوگ مافیا ایران<br>design by mafiarulebook</footer>
-<nav><span>🏠 خانه</span><span>📍 کاتالوگ</span><span>🎴 بازی</span><span>🎭 نقش‌ها</span><span>👤 پروفایل</span></nav>
+<nav><a href="#home" data-nav="home">🏠 خانه</a><a href="#tonight" data-nav="tonight">📍 کاتالوگ</a><a href="#qr" data-nav="qr">🎴 بازی</a><a href="#roles" data-nav="roles">🎭 نقش‌ها</a><a href="#profile" data-nav="profile">👤 پروفایل</a></nav>
 </div>
 <script>
 // decorative QR-like pattern
@@ -162,5 +164,16 @@ drawSeats();
 function joinSeat(btn){if(joined<12){joined++;drawSeats();if(joined===12){btn.textContent='✅ همه آمدند؛ پخش نقش آماده است';btn.disabled=true}}}
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 function reserve(btn){const c=btn.parentElement.querySelector('.cnt');let n=parseInt(c.textContent.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));if(n>0){n--;c.textContent=fa(n);btn.textContent='✅ رزرو شد';if(n===0)btn.disabled=true}}
+
+// bottom nav: scroll to section + active highlight
+const navLinks=[...document.querySelectorAll('nav a[data-nav]')];
+function setActive(id){navLinks.forEach(a=>a.classList.toggle('active',a.dataset.nav===id))}
+navLinks.forEach(a=>a.addEventListener('click',e=>{
+  const t=document.getElementById(a.dataset.nav);
+  if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});history.replaceState(null,'','#'+a.dataset.nav);setActive(a.dataset.nav)}
+}));
+const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)setActive(en.target.id)})},{rootMargin:'-40% 0px -55% 0px'});
+['home','tonight','qr','roles','profile'].forEach(id=>{const el=document.getElementById(id);if(el)spy.observe(el)});
+setActive('home');
 </script>
 </body></html>
