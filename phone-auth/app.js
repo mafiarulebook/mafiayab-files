@@ -682,6 +682,30 @@ async function getReaction(req,res,env){
   let uid="";if(body.idToken){const auth=await verifyIdToken(env,String(body.idToken));if(auth)uid=auth.uid;}
   return sendJson(res,200,await reactionState(env,itemKey,uid));
 }
+
+async function topRoleReactions(req,res,env){
+  await readBody(req).catch(()=>({}));
+  const tok=await adminToken(env);
+  const roles=[];let pageToken="";
+  for(let i=0;i<10;i++){
+    const url=FS_BASE+"/likes?pageSize=300"+(pageToken?"&pageToken="+encodeURIComponent(pageToken):"");
+    const r=await fetch(url,{headers:{Authorization:"Bearer "+tok}});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)return sendJson(res,502,{error:"خواندن امتیاز نقش‌ها انجام نشد",code:"firestore-"+r.status});
+    for(const doc of (d.documents||[])){
+      let key="";try{key=decodeURIComponent(String(doc.name||"").split("/").pop()||"")}catch(e){}
+      if(!key.startsWith("role_"))continue;
+      const f=doc.fields||{};
+      const likeCount=Number((f.count&&f.count.integerValue)||0);
+      const dislikeCount=Number((f.dislikeCount&&f.dislikeCount.integerValue)||0);
+      roles.push({name:key.slice(5),likeCount,dislikeCount,score:likeCount-dislikeCount});
+    }
+    pageToken=d.nextPageToken||"";if(!pageToken)break;
+  }
+  roles.sort((a,b)=>b.score-a.score||b.likeCount-a.likeCount||a.name.localeCompare(b.name,"fa"));
+  return sendJson(res,200,{ok:true,roles:roles.slice(0,50)});
+}
+
 async function toggleReaction(req,res,env){
   const body=await readBody(req);const auth=body.idToken&&await verifyIdToken(env,String(body.idToken));
   if(!auth)return sendJson(res,401,{error:"برای امتیاز اول وارد حساب شو",code:"auth-invalid"});
@@ -806,6 +830,7 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/favorites") return await getFavorites(req,res,env);
       if (req.method === "POST" && url.pathname === "/favorites/toggle") return await toggleFavorite(req,res,env);
       if (req.method === "POST" && url.pathname === "/reactions") return await getReaction(req,res,env);
+      if (req.method === "POST" && url.pathname === "/reactions/top") return await topRoleReactions(req,res,env);
       if (req.method === "POST" && url.pathname === "/reactions/toggle") return await toggleReaction(req,res,env);
       return sendJson(res, 404, { error: "not found" });
     } catch {
