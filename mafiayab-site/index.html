@@ -155,6 +155,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 .ltable th,.ltable td{padding:10px 8px;text-align:center;border-bottom:1px solid #3f1d24;white-space:nowrap}
 .ltable th{color:#fbbf24}.ltable tr.top td{background:#451a03;font-weight:900}
 
+.bankthumb{width:64px;height:64px;object-fit:cover;border-radius:12px;display:block;margin:0 auto 6px}
 </style></head><body><div class="wrap">
 
 <section class="hero" id="home"><button class="userbtn" id="userBtn" onclick="openAuth()">👤 کاربر / ورود</button><div class="logo">مافیا<span>یاب</span></div>
@@ -559,12 +560,13 @@ function openBank(tab,opts){bankTab=tab||'roles';hideOverlays();document.getElem
 function closeBank(){closeView(['bank','role','scenario','mvrole'])}
 function setBankTab(t){if(bankTab!==t){bankTab=t;drawBank();pushView({view:'bank',tab:t},'#bank-'+t)}}
 function setBankSide(sd){bankSide=sd;drawBank()}
-function rolePhoto(r){
+function repoUrl(path){return 'https://raw.githubusercontent.com/mafiarulebook/mafiayab-files/main/'+path.split('/').map(encodeURIComponent).join('/')}
+function rolePhoto(r,cls){
  const side=(r.sideKey||'CITIZEN').toLowerCase();
  const clean=r.name.replace(/‌/g,'').replace(/ /g,'_');
- const base='https://cdn.jsdelivr.net/gh/mafiarulebook/mafiayab-files@main/';
- const urls=[base+'card_photos/'+encodeURIComponent(clean+'_'+side+'.webp'),base+'card-photos-classic/'+encodeURIComponent(clean+'_'+side+'.webp'),base+'role_icons/'+encodeURIComponent(r.name+'.webp')];
- return `<img src="${urls[0]}" alt="کارت ${escH(r.name)}" loading="lazy" data-fb="${urls.slice(1).join('|')}" onerror="const f=this.dataset.fb.split('|');if(f[0]){this.dataset.fb=f.slice(1).join('|');this.src=f[0]}else this.remove()">`;
+ const paths=r.image?[r.image]:['card_photos/'+clean+'_'+side+'.webp','card-photos-classic/'+clean+'_'+side+'.webp','role_icons/'+r.name+'.webp'];
+ const urls=[];paths.forEach(x=>{urls.push(repoUrl(x));urls.push('https://cdn.jsdelivr.net/gh/mafiarulebook/mafiayab-files@main/'+x.split('/').map(encodeURIComponent).join('/'))});
+ return `<img ${cls?'class="'+cls+'" ':''}src="${urls[0]}" alt="کارت ${escH(r.name)}" loading="lazy" data-fb="${urls.slice(1).join('|')}" onerror="const f=this.dataset.fb.split('|');if(f[0]){this.dataset.fb=f.slice(1).join('|');this.src=f[0]}else this.remove()">`;
 }
 function drawBank(){
  document.getElementById('tabRoles').classList.toggle('on',bankTab==='roles');
@@ -578,7 +580,7 @@ function drawBank(){
   if(!bankRoles){body.innerHTML='<p class="lead">در حال بارگذاری بانک نقش‌ها…</p>';return}
   const hits=bankRoles.filter(r=>(bankSide==='همه'||r.side===bankSide)&&(!q||normFa(r.name+' '+r.scenario+' '+r.side).includes(q)));
   body.innerHTML=`<p class="lead">${fa(hits.length)} نقش پیدا شد${hits.length>120?' — ۱۲۰ تای اول نشان داده می‌شود؛ جستجو را دقیق‌تر کن':''}</p>
-   <div class="bankgrid">${hits.slice(0,120).map(r=>`<button class="bankitem" onclick="openRoleByName('${escH(r.name).replace(/'/g,"\\'")}','${escH(r.scenario).replace(/'/g,"\\'")}')"><b>${escH(r.name)}${r.scenario?' <small>('+escH(r.scenario)+')</small>':''}</b><small>${escH(r.side)}</small></button>`).join('')||'<p class="lead">نقشی پیدا نشد.</p>'}</div>`;
+   <div class="bankgrid">${hits.slice(0,120).map(r=>`<button class="bankitem" onclick="openRoleByName('${escH(r.name).replace(/'/g,"\\'")}','${escH(r.scenario).replace(/'/g,"\\'")}')">${rolePhoto(r,'bankthumb')}<b>${escH(r.name)}${r.scenario?' <small>('+escH(r.scenario)+')</small>':''}</b><small>${escH(r.side)}</small></button>`).join('')||'<p class="lead">نقشی پیدا نشد.</p>'}</div>`;
  }else if(bankTab==='multiverse'){
   chips.innerHTML='';
   if(!bankMultiverse){body.innerHTML='<p class="lead">در حال بارگذاری بانک مولتی‌ورس…</p>';return}
@@ -603,6 +605,8 @@ function openRoleCard(r,opts){
    <h2>${escH(r.name)}</h2>
    <div>${escH(r.side)}${r.scenario?' • سناریو: '+escH(r.scenario):''}</div>
    ${(r.description?r.description.split(/\n+/).map(p=>`<p>${escH(p)}</p>`).join(''):'<p>متن کارت این نقش هنوز اضافه نشده است.</p>')}
+   ${r.guideText?`<div style="text-align:right"><h3>📖 آموزش کامل نقش</h3>${r.guideText.split(/\n+/).map(p=>`<p>${escH(p)}</p>`).join('')}</div>`:''}
+   ${r.guidePdf?`<p><a class="btn" target="_blank" rel="noopener" href="${repoUrl(r.guidePdf)}">📄 آموزش کامل نقش (پی‌دی‌اف)</a></p>`:''}
    <div id="roleGuideExtra"></div>
   </div>`;
  loadGuidesData().then(gs=>{
