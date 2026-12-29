@@ -155,10 +155,16 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 .ltable th,.ltable td{padding:10px 8px;text-align:center;border-bottom:1px solid #3f1d24;white-space:nowrap}
 .ltable th{color:#fbbf24}.ltable tr.top td{background:#451a03;font-weight:900}
 
+.notifbtn{position:absolute;top:14px;inset-inline-end:14px;z-index:3;width:46px;height:46px;border-radius:50%;background:rgba(20,10,12,.9);border:1px solid #e11d48;color:#fff;font-size:21px;cursor:pointer;font-family:inherit}
+.notifbadge{position:absolute;top:-4px;inset-inline-end:-4px;background:#f59e0b;color:#111;border-radius:999px;min-width:21px;height:21px;display:grid;place-items:center;font-size:12px;font-weight:900;padding:0 5px}
+#notifOverlay{display:none;position:fixed;inset:0;background:rgba(5,2,3,.72);z-index:140}#notifOverlay.open{display:block}
+.notifpanel{max-width:520px;margin:70px auto 0;background:#1a1114;border:1px solid #7f1d1d;border-radius:22px;padding:18px;max-height:calc(100vh - 110px);overflow-y:auto;width:calc(100% - 28px)}
+.notifpanel h3{margin:0 0 4px;font-size:20px}.notifitem{display:flex;gap:12px;background:#12090b;border:1px solid #3f1d24;border-radius:16px;padding:14px;margin:10px 0;text-align:right;width:100%;color:#fff;font-family:inherit;cursor:pointer}
+.notifitem.unread{border-color:#f59e0b}.notifitem .nic{font-size:26px}.notifitem b{display:block;margin-bottom:4px}.notifitem p{margin:0;color:#e7d5d9;line-height:1.9;font-size:14px}.notifitem small{color:#fca5a5}
 .bankthumb{width:64px;height:64px;object-fit:cover;border-radius:12px;display:block;margin:0 auto 6px}
 </style></head><body><div class="wrap">
 
-<section class="hero" id="home"><button class="userbtn" id="userBtn" onclick="openAuth()">👤 کاربر / ورود</button><div class="logo">مافیا<span>یاب</span></div>
+<section class="hero" id="home"><button class="userbtn" id="userBtn" onclick="openAuth()">👤 کاربر / ورود</button><button class="notifbtn" id="notifBtn" onclick="openNotifs()" aria-label="اعلان‌ها">🔔<span class="notifbadge" id="notifBadge" style="display:none"></span></button><div class="logo">مافیا<span>یاب</span></div>
 <div class="slogan">شب که میشه، شهر بیدار میشه…</div>
 <p class="sub">بانک نقش و سناریو و کاتالوگ پیج‌های مافیا در سراسر ایران — همه در یک جا. اتاق QR پخش نقش به‌زودی می‌آید.</p>
 <div class="btns"><a class="btn" href="#qr">🎴 اتاق QR (به‌زودی)</a><a class="btn gold" href="#tonight">📍 امشب کجا بازی هست؟</a><a class="btn alt" href="#beginner">🎓 تازه‌کارم</a><a class="btn" href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود نرم‌افزار از بازار</a><a class="btn alt" href="https://myket.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود از مایکت</a></div></section>
@@ -290,6 +296,11 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div id="playBody"></div>
 <button class="backbtn" onclick="closePlay()" style="margin-top:16px">← بازگشت به سایت</button>
 </div></div>
+<div id="notifOverlay" onclick="if(event.target===this)closeNotifs()"><div class="notifpanel" role="dialog" aria-label="اعلان‌ها">
+<div style="display:flex;justify-content:space-between;align-items:center"><h3>🔔 اعلان‌ها</h3><button class="backbtn" style="margin:0" onclick="closeNotifs()">✖ بستن</button></div>
+<p class="lead" style="margin:4px 0 8px">آپدیت‌های سایت و نرم‌افزار اینجا می‌آید.</p>
+<button class="bankbtn" onclick="markAllNotifsRead()">✅ خواندن همه</button>
+<div id="notifList"><p class="lead">در حال بارگذاری…</p></div></div></div>
 <nav><a href="#home" data-nav="home">🏠 خانه</a><a href="#tonight" data-nav="tonight">📍 کاتالوگ</a><a href="#deal" data-nav="deal">🎴 بازی</a><a href="#roles" data-nav="roles">🎭 نقش‌ها</a><a href="#profile" data-nav="profile">👤 پروفایل</a></nav>
 </div>
 <script>
@@ -298,7 +309,7 @@ const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 // --- browser back/forward (History API): every overlay/view is a history entry ---
 let navDepth=0,navApplying=false;
 function pushView(state,hash){if(navApplying)return;navDepth++;try{history.pushState(Object.assign({},state,{depth:navDepth}),'',hash||location.hash)}catch(e){}}
-function hideOverlays(){['detailOverlay','bankOverlay','learnOverlay','playOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
+function hideOverlays(){['detailOverlay','bankOverlay','learnOverlay','playOverlay','notifOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
 function backView(){if(navDepth>0)history.back();else hideOverlays()}
 function closeView(views){const st=history.state;if(st&&views.indexOf(st.view)>=0&&navDepth>0)history.back();else hideOverlays()}
 function applyView(st){
@@ -315,6 +326,7 @@ function applyView(st){
   else if(st.view==='beginner')openBeginner(st.key,{push:false});
   else if(st.view==='deal')openDeal({push:false});
   else if(st.view==='league')openLeague({push:false});
+  else if(st.view==='notifs')openNotifs({push:false});
  }finally{navApplying=false}
  navDepth=(st&&st.depth)||0;
 }
@@ -878,6 +890,37 @@ window.openAuth=function(){const t=document.getElementById('profile');if(t)t.scr
 (async function(){try{let sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null');if(!sess||!sess.uid){showGuest();return}
  sess=await ensureFresh(sess)
  await showUser(sess)}catch(e){localStorage.removeItem('mafiayabPhoneSession');showGuest()}})();
+})();
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let items=[];
+function readSet(){try{return new Set(JSON.parse(localStorage.getItem('mafiayabNotifRead')||'[]'))}catch(e){return new Set()}}
+function saveRead(s){localStorage.setItem('mafiayabNotifRead',JSON.stringify([...s]))}
+function allItems(){
+ const out=[...items];
+ try{const sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null');
+  const prof=window._prof||{};
+  if(sess&&sess.uid&&!prof.displayName)out.unshift({id:'profile-incomplete',icon:'📝',title:'مشخصاتت کامل نیست',text:'اسم و شهر و پیج اینستاگرامت را در پروفایل کامل کن (اختیاری).',date:''});
+  if(sess&&sess.uid)out.unshift({id:'welcome-'+sess.uid,icon:'🎉',title:'خوش آمدی به مافیایاب',text:'حسابت با اپلیکیشن یکی است و روی همین مرورگر می‌ماند.',date:''});
+ }catch(e){}
+ return out;
+}
+function badge(){const r=readSet();const n=allItems().filter(x=>!r.has(x.id)).length;const b=$('notifBadge');b.style.display=n?'grid':'none';b.textContent=fa(n)}
+function draw(){const r=readSet();const list=allItems();
+ $('notifList').innerHTML=list.length?list.map(x=>`<button class="notifitem ${r.has(x.id)?'':'unread'}" onclick="markNotifRead('${esc(x.id)}')"><span class="nic">${esc(x.icon||'🔔')}</span><span><b>${esc(x.title)}</b><p>${esc(x.text)}</p>${x.date?`<small>${esc(x.date)}</small>`:''}</span></button>`).join(''):'<p class="lead">اعلانی نیست.</p>';
+ badge();}
+window.markNotifRead=function(id){const r=readSet();r.add(id);saveRead(r);draw()};
+window.markAllNotifsRead=function(){const r=readSet();allItems().forEach(x=>r.add(x.id));saveRead(r);draw()};
+window.openNotifs=function(opts){$('notifOverlay').classList.add('open');document.body.style.overflow='hidden';draw();
+ if((!opts||opts.push!==false)&&typeof pushView==='function')pushView({view:'notifs'},'#notifs')};
+window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
+fetch('data/updates.json').then(r=>r.ok?r.json():[]).then(d=>{items=Array.isArray(d)?d:[];badge()}).catch(()=>{items=[];badge()});
+setInterval(badge,5000);
 })();
 </script>
 <script src="assets/play.js"></script>
