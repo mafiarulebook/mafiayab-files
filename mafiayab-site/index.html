@@ -141,7 +141,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <section class="hero" id="home"><button class="userbtn" id="userBtn" onclick="openAuth()">👤 کاربر / ورود</button><div class="logo">مافیا<span>یاب</span></div>
 <div class="slogan">شب که میشه، شهر بیدار میشه…</div>
 <p class="sub">بانک نقش و سناریو و کاتالوگ پیج‌های مافیا در سراسر ایران — همه در یک جا. اتاق QR پخش نقش به‌زودی می‌آید.</p>
-<div class="btns"><a class="btn" href="#qr">🎴 اتاق QR (به‌زودی)</a><a class="btn gold" href="#tonight">📍 امشب کجا بازی هست؟</a><a class="btn alt" href="#beginner">🎓 تازه‌کارم</a><a class="btn" href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود نرم‌افزار از بازار</a></div></section>
+<div class="btns"><a class="btn" href="#qr">🎴 اتاق QR (به‌زودی)</a><a class="btn gold" href="#tonight">📍 امشب کجا بازی هست؟</a><a class="btn alt" href="#beginner">🎓 تازه‌کارم</a><a class="btn" href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود نرم‌افزار از بازار</a><a class="btn alt" href="https://myket.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود از مایکت</a></div></section>
 
 <div class="stats">
 <div class="stat clickable" onclick="openBank('roles')"><b>۴۲۱</b><small>نقش در بانک نقش‌ها ←</small></div>
@@ -222,7 +222,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div id="authLoggedIn" style="display:none"><p id="authUserInfo"></p><button class="btn ghost" onclick="logoutAuth()">خروج از حساب</button></div></div>
 <div class="socials">
 <a href="https://instagram.com/mafiarulebook" target="_blank" rel="noopener">📷 اینستاگرام</a>
-<span>💬 واتس‌اپ (به‌زودی)</span><a href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">🛍️ دانلود از بازار</a><span>📱 مایکت (به‌زودی)</span><a href="https://www.youtube.com/@Mafia.rulebook" target="_blank" rel="noopener">▶️ یوتیوب</a>
+<span>💬 واتس‌اپ (به‌زودی)</span><a href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">🛍️ دانلود از بازار</a><a href="https://myket.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">📱 دانلود از مایکت</a><a href="https://www.youtube.com/@Mafia.rulebook" target="_blank" rel="noopener">▶️ یوتیوب</a>
 </div>
 <footer>مافیایاب — بانک نقش، سناریو و کاتالوگ مافیا ایران<br>design by mafiarulebook</footer>
 <div id="detailOverlay" role="dialog" aria-modal="true"><div class="detailwrap" id="detailContent"></div></div>
@@ -764,49 +764,46 @@ const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)set
 setActive('home');
 </script>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
 (function(){
-const cfg={apiKey:"AIzaSyCLUx6xKHhFCeS_YHEmeKOlChI8XdBGGsw",authDomain:"gen-lang-client-0958476640.firebaseapp.com",projectId:"gen-lang-client-0958476640"};
-try{firebase.initializeApp(cfg)}catch(e){}
-const auth=firebase.auth();auth.languageCode='fa';
-let confirmation=null,verifier=null;
+const API='https://mafiayab-phone-auth.onrender.com';
 const $=id=>document.getElementById(id);
 const faNum=s=>String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 function normPhone(v){let d=faNum(v).replace(/[^0-9+]/g,'');if(d.startsWith('+98'))return d;if(d.startsWith('0098'))return '+'+d.slice(2);if(d.startsWith('98')&&d.length===12)return '+'+d;if(d.startsWith('0'))return '+98'+d.slice(1);if(d.length===10)return '+98'+d;return d}
 function mask(p){return p?p.slice(0,5)+'•••'+p.slice(-4):''}
 function msg(t){$('authMsg').textContent=t||''}
-function friendly(e){const c=(e&&e.code)||'';if(c.includes('invalid-phone'))return 'شماره تلفن درست نیست؛ مثل 09123456789 وارد کن.';if(c.includes('invalid-verification-code'))return 'کد پیامکی اشتباه است؛ دوباره چک کن.';if(c.includes('code-expired'))return 'کد منقضی شده؛ دوباره کد بگیر.';if(c.includes('too-many-requests'))return 'درخواست زیاد شد؛ کمی صبر کن و دوباره تلاش کن.';if(c.includes('captcha')||c.includes('network')||c.includes('internal'))return 'پیامک ارسال نشد؛ اینترنت یا فیلترشکن را چک کن و دوباره تلاش کن.';return 'ورود انجام نشد؛ فیلترشکن را روشن کن و دوباره تلاش کن.'}
+let pendingPhone='';
+async function api(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'خطا در ارتباط با سرور');return d}
 window.sendAuthCode=async function(){const phone=normPhone($('authPhone').value);if(!/^\+989\d{9}$/.test(phone)){msg('شماره موبایل ایران را درست وارد کن؛ مثل 09123456789');return}
- $('authSendBtn').disabled=true;msg('در حال ارسال کد…');
- try{if(!verifier)verifier=new firebase.auth.RecaptchaVerifier('recaptchaBox',{size:'invisible'});
- confirmation=await auth.signInWithPhoneNumber(phone,verifier);
- $('authCodeRow').style.display='block';msg('کد پیامکی به '+mask(phone)+' ارسال شد.');}
- catch(e){msg(friendly(e));if(verifier){try{verifier.clear()}catch(_){}verifier=null}}
+ $('authSendBtn').disabled=true;msg('در حال ارسال کد… (بیدار شدن سرور ممکن است کمی طول بکشد)');
+ try{await api('/send-code',{phone});pendingPhone=phone;$('authCodeRow').style.display='block';msg('کد پیامکی به '+mask(phone)+' ارسال شد.')}
+ catch(e){msg(e.message||'ارسال پیامک انجام نشد؛ دوباره تلاش کن.')}
  $('authSendBtn').disabled=false};
-async function syncProfile(user){try{const tok=await user.getIdToken();
- const base='https://firestore.googleapis.com/v1/projects/gen-lang-client-0958476640/databases/ai-studio-android-9eed87e3-6a2d-49db-9ac3-dc419e5a984e/documents/users/'+user.uid;
- const r=await fetch(base,{headers:{Authorization:'Bearer '+tok}});
+async function syncProfile(sess){try{
+ const base='https://firestore.googleapis.com/v1/projects/gen-lang-client-0958476640/databases/ai-studio-android-9eed87e3-6a2d-49db-9ac3-dc419e5a984e/documents/users/'+sess.uid;
+ const r=await fetch(base,{headers:{Authorization:'Bearer '+sess.idToken}});
  if(r.status===404){const now=new Date().toISOString();
-  const fields={userId:{stringValue:user.uid},username:{stringValue:'user'+(user.phoneNumber||'').replace(/\D/g,'').slice(-10)},displayName:{stringValue:user.displayName||''},mobileNumber:{stringValue:user.phoneNumber||''},email:{stringValue:user.email||''},createdAt:{timestampValue:now},updatedAt:{timestampValue:now}};
-  await fetch(base,{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields})});}
- else if(r.ok){const d=await r.json();const f=d.fields||{};return{displayName:(f.displayName||{}).stringValue||'',mobileNumber:(f.mobileNumber||{}).stringValue||user.phoneNumber||''}}
- }catch(e){}return{displayName:user.displayName||'',mobileNumber:user.phoneNumber||''}}
-window.verifyAuthCode=async function(){const code=faNum($('authCode').value).replace(/\D/g,'');if(!confirmation){msg('اول کد پیامکی بگیر.');return}
- $('authVerifyBtn').disabled=true;msg('در حال ورود…');
- try{await confirmation.confirm(code);msg('')}catch(e){msg(friendly(e))}$('authVerifyBtn').disabled=false};
-window.logoutAuth=async function(){await auth.signOut()};
-window.openAuth=function(){const t=document.getElementById('profile');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const i=document.getElementById('authPhone');if(i&&document.getElementById('authLoggedOut').style.display!=='none')i.focus()},600)};
-auth.onAuthStateChanged(async user=>{
- if(user){const prof=await syncProfile(user);
+  const fields={userId:{stringValue:sess.uid},username:{stringValue:'user'+(sess.phone||'').replace(/\D/g,'').slice(-10)},displayName:{stringValue:''},mobileNumber:{stringValue:sess.phone||''},email:{stringValue:''},phoneNumber:{stringValue:sess.phone||''},createdAt:{timestampValue:now},updatedAt:{timestampValue:now}};
+  await fetch(base,{method:'PATCH',headers:{Authorization:'Bearer '+sess.idToken,'Content-Type':'application/json'},body:JSON.stringify({fields})});}
+ else if(r.ok){const d=await r.json();const f=d.fields||{};return{displayName:(f.displayName||{}).stringValue||'',mobileNumber:(f.mobileNumber||f.phoneNumber||{}).stringValue||sess.phone||''}}
+ }catch(e){}return{displayName:'',mobileNumber:sess.phone||''}}
+async function showUser(sess){const prof=await syncProfile(sess);
   $('authLoggedOut').style.display='none';$('authLoggedIn').style.display='block';
-  $('authTitle').textContent=prof.displayName?('سلام '+prof.displayName):'وارد شدی 🎉';document.getElementById('userBtn').textContent='👤 '+(prof.displayName||mask(prof.mobileNumber||user.phoneNumber||'کاربر'));
+  $('authTitle').textContent=prof.displayName?('سلام '+prof.displayName):'وارد شدی 🎉';document.getElementById('userBtn').textContent='👤 '+(prof.displayName||mask(prof.mobileNumber||sess.phone||'کاربر'));
   $('authText').textContent='حسابت با اپلیکیشن یکی است و اطلاعاتت در فایربیس ذخیره می‌شود.';
-  $('authUserInfo').textContent='📱 '+mask(prof.mobileNumber||user.phoneNumber||'');}
- else{$('authLoggedOut').style.display='block';$('authLoggedIn').style.display='none';
+  $('authUserInfo').textContent='📱 '+mask(prof.mobileNumber||sess.phone||'');}
+function showGuest(){$('authLoggedOut').style.display='block';$('authLoggedIn').style.display='none';
   $('authTitle').textContent='مهمان مافیایاب';document.getElementById('userBtn').textContent='👤 کاربر / ورود';
-  $('authText').textContent='با شماره تلفن وارد شو؛ همان حساب اپلیکیشن است و اطلاعاتت در فایربیس ذخیره می‌شود. مهمان هم می‌توانی از بانک و کاتالوگ استفاده کنی.'}});
+  $('authText').textContent='با شماره تلفن وارد شو؛ کد پیامکی می‌آید و همان حساب اپلیکیشن است. مهمان هم می‌توانی از بانک و کاتالوگ استفاده کنی.'}
+window.verifyAuthCode=async function(){const code=faNum($('authCode').value).replace(/\D/g,'');if(!pendingPhone){msg('اول کد پیامکی بگیر.');return}
+ $('authVerifyBtn').disabled=true;msg('در حال ورود…');
+ try{const d=await api('/verify-code',{phone:pendingPhone,code});const sess={uid:d.uid,phone:d.phone||pendingPhone,idToken:d.idToken,refreshToken:d.refreshToken,exp:Date.now()+(d.expiresIn||3600)*1000};localStorage.setItem('mafiayabPhoneSession',JSON.stringify(sess));msg('');await showUser(sess)}
+ catch(e){msg(e.message||'کد اشتباه است؛ دوباره چک کن.')}$('authVerifyBtn').disabled=false};
+window.logoutAuth=async function(){localStorage.removeItem('mafiayabPhoneSession');showGuest()};
+window.openAuth=function(){const t=document.getElementById('profile');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const i=document.getElementById('authPhone');if(i&&document.getElementById('authLoggedOut').style.display!=='none')i.focus()},600)};
+(async function(){try{let sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null');if(!sess||!sess.uid){showGuest();return}
+ if(sess.exp<Date.now()+60000){const d=await api('/refresh-token',{refreshToken:sess.refreshToken});sess={...sess,idToken:d.idToken,refreshToken:d.refreshToken,exp:Date.now()+(d.expiresIn||3600)*1000};localStorage.setItem('mafiayabPhoneSession',JSON.stringify(sess))}
+ await showUser(sess)}catch(e){localStorage.removeItem('mafiayabPhoneSession');showGuest()}})();
 })();
 </script>
 </body></html>
