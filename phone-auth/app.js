@@ -137,11 +137,14 @@ async function refreshIdToken(env, refreshToken) {
   return data; // {user_id, id_token, refresh_token, expires_in}
 }
 
-function sendJson(res, status, body) {
+const CORS_ORIGINS = new Set(["https://mafiayab.onrender.com","http://localhost:3000","http://127.0.0.1:3000"]);
+function corsHeaders(req){const o=req&&req.headers&&req.headers.origin;return o&&CORS_ORIGINS.has(o)?{"Access-Control-Allow-Origin":o,"Access-Control-Allow-Methods":"POST, GET, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"}:{}}
+function sendJson(res, status, body, req) {
   const text = JSON.stringify(body);
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Content-Length": Buffer.byteLength(text),
+    ...corsHeaders(res._req),
   });
   res.end(text);
 }
@@ -287,7 +290,7 @@ async function refreshToken(req, res, env) {
 }
 
 function createServer(env = process.env) {
-  return http.createServer(async (req, res) => {
+  return http.createServer(async (req, res) => { res._req=req; if(req.method==="OPTIONS"){res.writeHead(204,corsHeaders(req));return res.end();}
     try {
       const url = new URL(req.url, "http://localhost");
       if (req.method === "GET" && url.pathname === "/health") {
