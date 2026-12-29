@@ -667,6 +667,43 @@ async function toggleFavorite(req,res,env){
 }
 
 
+const validItemKey=k=>/^(page_|role_|scenario_|card_|multiverse_).+/.test(k);
+async function reactionState(env,itemKey,uid){
+  const like=await fsAdminGet(env,"likes/"+encodeURIComponent(itemKey));
+  const f=(like&&like.data&&like.data.fields)||{};
+  let liked=false,disliked=false;
+  if(uid){const u=await fsAdminGet(env,"user_likes/"+encodeURIComponent(uid));liked=arrVals(u&&u.data,"items").includes(itemKey);disliked=arrVals(u&&u.data,"dislikeItems").includes(itemKey);}
+  const likeCount=Number((f.count&&f.count.integerValue)||0),dislikeCount=Number((f.dislikeCount&&f.dislikeCount.integerValue)||0);
+  return {ok:true,likeCount,dislikeCount,score:likeCount-dislikeCount,liked,disliked};
+}
+async function getReaction(req,res,env){
+  const body=await readBody(req);const itemKey=String(body.itemKey||"").trim().slice(0,200);
+  if(!validItemKey(itemKey))return sendJson(res,400,{error:"آیتم درست نیست",code:"item-invalid"});
+  let uid="";if(body.idToken){const auth=await verifyIdToken(env,String(body.idToken));if(auth)uid=auth.uid;}
+  return sendJson(res,200,await reactionState(env,itemKey,uid));
+}
+async function toggleReaction(req,res,env){
+  const body=await readBody(req);const auth=body.idToken&&await verifyIdToken(env,String(body.idToken));
+  if(!auth)return sendJson(res,401,{error:"برای امتیاز اول وارد حساب شو",code:"auth-invalid"});
+  const itemKey=String(body.itemKey||"").trim().slice(0,200),action=String(body.action||"");
+  if(!validItemKey(itemKey)||!["like","dislike"].includes(action))return sendJson(res,400,{error:"درخواست درست نیست",code:"item-invalid"});
+  const tok=String(body.idToken),cur=await fsDoc("user_likes/"+encodeURIComponent(auth.uid),tok,"GET");
+  let items=cur.ok?arrVals(cur.data,"items"):[],dislikes=cur.ok?arrVals(cur.data,"dislikeItems"):[];
+  const wasLike=items.includes(itemKey),wasDis=dislikes.includes(itemKey);
+  items=items.filter(x=>x!==itemKey);dislikes=dislikes.filter(x=>x!==itemKey);
+  if(action==="like"&&!wasLike)items.push(itemKey);
+  if(action==="dislike"&&!wasDis)dislikes.push(itemKey);
+  const fields={items:{arrayValue:{values:items.map(v=>({stringValue:v}))}},dislikeItems:{arrayValue:{values:dislikes.map(v=>({stringValue:v}))}}};
+  const w=await fsDoc("user_likes/"+encodeURIComponent(auth.uid),tok,"PATCH",fields,Object.keys(fields));
+  if(!w.ok)return sendJson(res,502,{error:"ذخیره امتیاز انجام نشد",code:"firestore-"+w.status});
+  const like=await fsDoc("likes/"+encodeURIComponent(itemKey),tok,"GET");
+  const cnt=like.ok?Number((like.data.fields&&like.data.fields.count&&like.data.fields.count.integerValue)||0):0;
+  const dcnt=like.ok?Number((like.data.fields&&like.data.fields.dislikeCount&&like.data.fields.dislikeCount.integerValue)||0):0;
+  const nowLike=items.includes(itemKey),nowDis=dislikes.includes(itemKey);
+  await fsDoc("likes/"+encodeURIComponent(itemKey),tok,"PATCH",{count:{integerValue:String(Math.max(0,cnt+(nowLike?1:0)-(wasLike?1:0)))},dislikeCount:{integerValue:String(Math.max(0,dcnt+(nowDis?1:0)-(wasDis?1:0)))}},["count","dislikeCount"]);
+  return sendJson(res,200,await reactionState(env,itemKey,auth.uid));
+}
+
 async function fsAdminPatch(env, uid, fields) {
   const tok = await adminToken(env);
   const url = FS_BASE + "/users/" + encodeURIComponent(uid) + "?" +
@@ -768,6 +805,8 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/login-password") return await loginPassword(req,res,env);
       if (req.method === "POST" && url.pathname === "/favorites") return await getFavorites(req,res,env);
       if (req.method === "POST" && url.pathname === "/favorites/toggle") return await toggleFavorite(req,res,env);
+      if (req.method === "POST" && url.pathname === "/reactions") return await getReaction(req,res,env);
+      if (req.method === "POST" && url.pathname === "/reactions/toggle") return await toggleReaction(req,res,env);
       return sendJson(res, 404, { error: "not found" });
     } catch {
       return sendJson(res, 500, { error: "خطای سرور" });
