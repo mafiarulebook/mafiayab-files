@@ -253,6 +253,28 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <script>
 let catalogData=null;let openId=null;
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+// --- browser back/forward (History API): every overlay/view is a history entry ---
+let navDepth=0,navApplying=false;
+function pushView(state,hash){if(navApplying)return;navDepth++;try{history.pushState(Object.assign({},state,{depth:navDepth}),'',hash||location.hash)}catch(e){}}
+function hideOverlays(){['detailOverlay','bankOverlay','learnOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
+function backView(){if(navDepth>0)history.back();else hideOverlays()}
+function closeView(views){const st=history.state;if(st&&views.indexOf(st.view)>=0&&navDepth>0)history.back();else hideOverlays()}
+function applyView(st){
+ navApplying=true;
+ try{
+  hideOverlays();
+  if(!st||st.view==='section'||st.view==='home'){openId=null;const t=st&&st.section&&document.getElementById(st.section);if(t)t.scrollIntoView({block:'start'});if(st&&st.section)setActive(st.section)}
+  else if(st.view==='detail'){if(st.handle)openCatalogDetail(st.handle,{push:false});else if(st.id)openDetail(st.id,{push:false})}
+  else if(st.view==='bank')openBank(st.tab,{push:false});
+  else if(st.view==='role')openRoleByName(st.name,st.scenario,{push:false});
+  else if(st.view==='scenario')openScenarioByTitle(st.title,{push:false});
+  else if(st.view==='learn')openLearn(st.tab,{push:false});
+  else if(st.view==='beginner')openBeginner(st.key,{push:false});
+ }finally{navApplying=false}
+ navDepth=(st&&st.depth)||0;
+}
+window.addEventListener('popstate',e=>applyView(e.state));
+try{history.replaceState({view:'section',section:(location.hash||'#home').slice(1),depth:0},'',location.href)}catch(e){}
 
 
 // cafe/page rating — Firebase Firestore (cafe_votes), local fallback
@@ -270,9 +292,9 @@ function pageCardHtml(c){
  ${c.moderator?`<small class="mod">🎙️ گرداننده: ${escH(c.moderator)}</small>`:''}
  <small>📍 ${escH(c.city)}${c.district?'، '+escH(c.district):''}</small>${c.days?`<small>🗓️ ${escH(c.days)}</small>`:''}
  <small><span class="badge ${c.active===false?'inact':'act'}">${c.active===false?'⛔ غیرفعال':'✅ فعال'}</span></small>
- <div class="catrate" onclick="event.stopPropagation()"><div>${rateAvgHtml(id)}</div><div class="stars">${rateStarsHtml(id)}</div><div class="myrate">${myRates[id]?'✅ امتیاز شما: '+fa(myRates[id])+' ستاره':''}</div></div></div>`;
+ <div class="catrate" data-rate-id="${id}" onclick="event.stopPropagation()"><div class="avgwrap">${rateAvgHtml(id)}</div><div class="stars">${rateStarsHtml(id)}</div><div class="myrate">${myRates[id]?'✅ امتیاز شما: '+fa(myRates[id])+' ستاره':''}</div></div></div>`;
 }
-function openCatalogDetail(handle){
+function openCatalogDetail(handle,opts){
  const c=(catalogData||[]).find(x=>normHandle(x.handle)===normHandle(handle));
  if(!c)return;openId='cat:'+c.handle;
  const loc=[c.city,c.district,c.address].filter(Boolean).join('، ');
@@ -292,11 +314,12 @@ function openCatalogDetail(handle){
   <div class="kvrow"><b>شهر</b><span>${escH(loc)}</span></div>
   ${c.followers?`<div class="kvrow"><b>فالوور</b><span>${fa(c.followers)}</span></div>`:''}
   <div class="kvrow"><b>هندل</b><span dir="ltr">@${escH(c.handle)}</span></div>
-  <div class="pollbox"><h3 style="margin:0 0 6px">⭐ نظرسنجی این پیج</h3>
-   <div class="stars">${rateStarsHtml(ratingId(c))}</div><div>${rateAvgHtml(ratingId(c))}</div>
+  <div class="pollbox" data-rate-id="${ratingId(c)}"><h3 style="margin:0 0 6px">⭐ نظرسنجی این پیج</h3>
+   <div class="stars">${rateStarsHtml(ratingId(c))}</div><div class="avgwrap">${rateAvgHtml(ratingId(c))}</div>
    <div class="myrate">${myRates[ratingId(c)]?'✅ امتیاز شما: '+fa(myRates[ratingId(c)])+' ستاره':''}</div></div>
   <button class="backbtn" onclick="closeDetail()">← بازگشت به سایت</button>`;
- const o=document.getElementById('detailOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';
+ hideOverlays();const o=document.getElementById('detailOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';
+ if(!opts||opts.push!==false)pushView({view:'detail',handle:c.handle},'#page-'+ratingId(c));
 }
 const cafes=[
  {id:'midnight',name:'کافه میدنایت',city:'تهران، سهروردی جنوبی',tehran:true,handle:'midnight.gameclub',logo:'midnight.gameclub.webp',loc:'تهران، سهروردی جنوبی، برادران نوبخت',org:'شاهین نوروزی',days:'هر روز، از ساعت ۲۰',desc:'میدنایت، کافه بازی و مافیا؛ شب‌های مافیا و بوردگیم با سناریوهای فست، پیشرفته و همه‌ی سناریوها. گروه مافیا پارول هم به این کافه ملحق شده است. هماهنگی از طریق دایرکت پیج.'},
@@ -318,13 +341,13 @@ const cafes=[
 const VOTES_URL='https://firestore.googleapis.com/v1/projects/gen-lang-client-0958476640/databases/ai-studio-android-9eed87e3-6a2d-49db-9ac3-dc419e5a984e/documents/cafe_votes';
 let myRates={};try{myRates=JSON.parse(localStorage.getItem('mafiayab-ratings')||'{}')}catch(e){}
 let voterId='';try{voterId=localStorage.getItem('mafiayab-voter-id')||''}catch(e){}
-if(!voterId){voterId='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);try{localStorage.setItem('mafiayab-voter-id',voterId)}catch(e){}}
+if(!/^v[a-z0-9]{10,40}$/.test(voterId)){voterId='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);try{localStorage.setItem('mafiayab-voter-id',voterId)}catch(e){}}
 let remoteAgg=null; // {cafeId:{sum,n}} once loaded from Firebase (cached; not refetched per keystroke)
 const normHandle=h=>String(h||'').trim().replace(/^@/,'').toLowerCase();
 const ratingId=c=>normHandle(c.handle)||c.id; // catalog pages rate by normalized handle
 function agg(c){
  const id=typeof c==='string'?c:ratingId(c);
- if(remoteAgg){const a=remoteAgg[id]||{sum:0,n:0};return{avg:a.n?a.sum/a.n:0,n:a.n}}
+ if(remoteAgg){const a=remoteAgg[id];if(a&&a.n)return{avg:a.sum/a.n,n:a.n};return myRates[id]?{avg:myRates[id],n:1}:{avg:0,n:0}}
  return myRates[id]?{avg:myRates[id],n:1}:{avg:0,n:0};
 }
 function rateStarsHtml(id){
@@ -347,10 +370,18 @@ function drawRanking(){
   <div class="rankrow${i===0?' first':''}">
    <div class="ranknum">${fa(i+1)}</div>
    <div><h3>${escH(x.c.title||x.c.handle)}</h3><div class="city">📍 ${escH(x.c.city)}${x.c.district?'، '+escH(x.c.district):''} • <span dir="ltr">@${escH(x.c.handle)}</span></div>
-   <div>${rateAvgHtml(x.id)}</div></div>
-   <div class="ratebox"><div class="stars">${rateStarsHtml(x.id)}</div>
+   <div class="avgwrap" data-rate-avg="${x.id}">${rateAvgHtml(x.id)}</div></div>
+   <div class="ratebox" data-rate-id="${x.id}"><div class="stars">${rateStarsHtml(x.id)}</div>
    <div class="myrate">${myRates[x.id]?'✅ امتیاز شما: '+fa(myRates[x.id])+' ستاره — برای تغییر، ستاره‌ی دیگری بزن':''}</div></div>
   </div>`).join('');
+}
+function refreshRateUI(id,err){
+ document.querySelectorAll('[data-rate-id="'+id+'"]').forEach(box=>{
+  const st=box.querySelector('.stars');if(st)st.innerHTML=rateStarsHtml(id);
+  const av=box.querySelector('.avgwrap');if(av)av.innerHTML=rateAvgHtml(id);
+  const my=box.querySelector('.myrate');if(my)my.textContent=err||(myRates[id]?'✅ امتیاز شما: '+fa(myRates[id])+' ستاره':'');
+ });
+ document.querySelectorAll('[data-rate-avg="'+id+'"]').forEach(av=>{av.innerHTML=rateAvgHtml(id)});
 }
 async function loadVotes(){
  try{
@@ -367,21 +398,25 @@ async function loadVotes(){
    });
    if(got<PAGE)break;offset+=PAGE;
   }
-  remoteAgg=sums;drawRanking();drawTehran();if(typeof catalogData!=='undefined'&&catalogData)drawCatalog(document.getElementById('catalogSearch').value);if(openId)renderDetail(openId);
+  remoteAgg=sums;drawRanking();Object.keys(sums).forEach(id=>refreshRateUI(id));Object.keys(myRates).forEach(id=>refreshRateUI(id));
  }catch(e){/* offline/blocked: keep local-only view */}
 }
 async function rateCafe(id,v){
+ id=normHandle(id);if(!id||!(v>=1&&v<=5))return;
  const prev=myRates[id]||0;myRates[id]=v;
  try{localStorage.setItem('mafiayab-ratings',JSON.stringify(myRates))}catch(e){}
  if(remoteAgg){const a=remoteAgg[id]=remoteAgg[id]||{sum:0,n:0};if(prev){a.sum+=v-prev}else{a.sum+=v;a.n++}}
- drawRanking();drawTehran();if(typeof catalogData!=='undefined'&&catalogData)drawCatalog(document.getElementById('catalogSearch').value);if(openId&&ratingId(cafes.find(x=>x.id===openId)||{})===id)renderDetail(openId);
+ refreshRateUI(id);drawRanking();refreshRateUI(id);
  try{
   const body={fields:{cafeId:{stringValue:id},voterId:{stringValue:voterId},stars:{integerValue:String(v)},updatedAt:{timestampValue:new Date().toISOString()}}};
-  const r=await fetch(VOTES_URL+'/'+id+'_'+voterId+'?updateMask.fieldPaths=cafeId&updateMask.fieldPaths=voterId&updateMask.fieldPaths=stars&updateMask.fieldPaths=updatedAt',
+  const r=await fetch(VOTES_URL+'/'+encodeURIComponent(id+'_'+voterId)+'?updateMask.fieldPaths=cafeId&updateMask.fieldPaths=voterId&updateMask.fieldPaths=stars&updateMask.fieldPaths=updatedAt',
     {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok)throw new Error(r.status);
-  loadVotes();
- }catch(e){/* vote kept locally; will show as your rating */}
+  refreshRateUI(id);loadVotes();
+ }catch(e){
+  // keep the star visible locally but tell the user it did not reach Firebase
+  refreshRateUI(id,'⚠️ امتیازت روی گوشی ثبت شد ولی به سرور نرسید؛ فیلترشکن/اینترنت را چک کن و دوباره ستاره بزن.');
+ }
 }
 drawRanking();loadVotes();
 
@@ -423,17 +458,17 @@ function renderDetail(id){
   <div class="kvrow"><b>روزهای بازی</b><span>${c.days}</span></div>
   <div class="kvrow"><b>آدرس</b><span>${c.loc}</span></div>
   <p class="detaildesc">${c.desc}</p>
-  <div class="pollbox">
+  <div class="pollbox" data-rate-id="${ratingId(c)}">
    <h3 style="margin:0 0 6px">⭐ نظرسنجی این پیج</h3>
    <p class="lead" style="margin:0">به ${c.name} چند ستاره می‌دهی؟ رأیت در رتبه‌بندی پیج‌های مافیا حساب می‌شود.</p>
    <div class="stars">${starsHtml(c,true)}</div>
-   <div>${avgText(c)}</div>
+   <div class="avgwrap">${avgText(c)}</div>
    <div class="myrate">${myRates[ratingId(c)]?'✅ امتیاز شما: '+fa(myRates[ratingId(c)])+' ستاره — برای تغییر، ستاره‌ی دیگری بزن':''}</div>
   </div>
   <button class="backbtn" onclick="closeDetail()">← بازگشت به سایت</button>`;
 }
-function openDetail(id){openId=id;renderDetail(id);const o=document.getElementById('detailOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';history.replaceState(null,'','#page-'+id)}
-function closeDetail(){openId=null;document.getElementById('detailOverlay').classList.remove('open');document.body.style.overflow='';history.replaceState(null,'','#tehran')}
+function openDetail(id,opts){openId=id;renderDetail(id);hideOverlays();const o=document.getElementById('detailOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';if(!opts||opts.push!==false)pushView({view:'detail',id:id},'#page-'+id)}
+function closeDetail(){closeView(['detail'])}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId)closeDetail()});
 drawTehran();
 
@@ -474,9 +509,9 @@ async function loadBank(){
  if(document.getElementById('bankOverlay').classList.contains('open'))drawBank();
 })();return bankPromise;
 }
-function openBank(tab){bankTab=tab||'roles';document.getElementById('bankOverlay').classList.add('open');document.getElementById('bankOverlay').scrollTop=0;document.body.style.overflow='hidden';loadBank();drawBank()}
-function closeBank(){document.getElementById('bankOverlay').classList.remove('open');if(!openId)document.body.style.overflow=''}
-function setBankTab(t){bankTab=t;drawBank()}
+function openBank(tab,opts){bankTab=tab||'roles';hideOverlays();document.getElementById('bankOverlay').classList.add('open');document.getElementById('bankOverlay').scrollTop=0;document.body.style.overflow='hidden';loadBank();drawBank();if(!opts||opts.push!==false)pushView({view:'bank',tab:bankTab},'#bank-'+bankTab)}
+function closeBank(){closeView(['bank','role','scenario'])}
+function setBankTab(t){if(bankTab!==t){bankTab=t;drawBank();pushView({view:'bank',tab:t},'#bank-'+t)}}
 function setBankSide(sd){bankSide=sd;drawBank()}
 function rolePhoto(r){
  const side=(r.sideKey||'CITIZEN').toLowerCase();
@@ -505,11 +540,12 @@ function drawBank(){
    <div class="bankgrid">${hits.map(sc=>`<button class="bankitem" onclick="openScenarioByTitle('${escH(sc.title).replace(/'/g,"\\'")}')"><b>${escH(sc.title)}</b><small>${fa(sc.roles.length)} نقش</small></button>`).join('')||'<p class="lead">سناریویی پیدا نشد.</p>'}</div>`;
  }
 }
-function openRoleCard(r){
- openBank('roles');
+function openRoleCard(r,opts){
+ openBank('roles',{push:false});
+ if(!opts||opts.push!==false)pushView({view:'role',name:r.name,scenario:r.scenario||''},'#role');
  const cls=r.side==='مافیا'?'mafia':(r.side==='شهروند'?'cit':'ind');
  document.getElementById('bankBody').innerHTML=`
-  <button class="backbtn" onclick="drawBank()">← همه‌ی نقش‌ها</button>
+  <button class="backbtn" onclick="backView()">← همه‌ی نقش‌ها</button>
   <div class="rolebig ${cls}">${rolePhoto(r)}
    <h2>${escH(r.name)}</h2>
    <div>${escH(r.side)}${r.scenario?' • سناریو: '+escH(r.scenario):''}</div>
@@ -524,21 +560,22 @@ function openRoleCard(r){
  });
  document.getElementById('bankOverlay').scrollTop=0;
 }
-async function openRoleByName(name,scenario){
+async function openRoleByName(name,scenario,opts){
  await loadBank();
  const r=(bankRoles||[]).find(x=>x.name===name&&(!scenario||x.scenario===scenario))||(bankRoles||[]).find(x=>x.name===name);
- if(r)openRoleCard(r);else openBank('roles');
+ if(r)openRoleCard(r,opts);else openBank('roles',opts);
 }
-function openScenarioCard(sc){
- openBank('scenarios');
+function openScenarioCard(sc,opts){
+ openBank('scenarios',{push:false});
+ if(!opts||opts.push!==false)pushView({view:'scenario',title:sc.title},'#scenario');
  document.getElementById('bankBody').innerHTML=`
-  <button class="backbtn" onclick="drawBank()">← همه‌ی سناریوها</button>
+  <button class="backbtn" onclick="backView()">← همه‌ی سناریوها</button>
   <div class="detaildesc"><h2 style="margin-top:0">🎬 ${escH(sc.title)}</h2>
   <p class="lead">${fa(sc.roles.length)} نقش در این سناریو؛ روی هر نقش بزن تا کارتش باز شود:</p>
   <div class="chips">${sc.roles.map(n=>`<button class="rchip" onclick="openRoleByName('${escH(n).replace(/'/g,"\\'")}','${escH(sc.title).replace(/'/g,"\\'")}')">${escH(n)}</button>`).join('')}</div></div>`;
  document.getElementById('bankOverlay').scrollTop=0;
 }
-async function openScenarioByTitle(t){await loadBank();const sc=(bankScenarios||[]).find(x=>x.title===t);if(sc)openScenarioCard(sc)}
+async function openScenarioByTitle(t,opts){await loadBank();const sc=(bankScenarios||[]).find(x=>x.title===t);if(sc)openScenarioCard(sc,opts)}
 document.getElementById('bankSearch').addEventListener('input',drawBank);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBank()});
 loadBank();
@@ -628,11 +665,11 @@ async function openPopularRole(name,scenario){
  // fallback: guide role (e.g. ناتاشا — in scenario/guide, not in role bank)
  const g=(await loadGuidesData()).find(x=>x.titleFa===scenario);
  const gr=g&&[...(g.mafia||[]),...(g.citizens||[]),...(g.independents||[])].find(x=>x.nameFa===name);
- openBank('roles');
+ openBank('roles',{push:false});pushView({view:'role',name:name,scenario:scenario},'#role');
  if(gr){
   const cls=gr.sideLabel==='مافیا'?'mafia':(gr.sideLabel==='شهروند'?'cit':'ind');
   document.getElementById('bankBody').innerHTML=`
-   <button class="backbtn" onclick="drawBank()">← همه‌ی نقش‌ها</button>
+   <button class="backbtn" onclick="backView()">← همه‌ی نقش‌ها</button>
    <div class="rolebig ${cls}"><h2>${escH(gr.nameFa)}</h2>
    <div>${escH(gr.sideLabel)} • سناریو: ${escH(scenario)}</div>
    <p>${escH(gr.ability||'')}</p>
@@ -647,12 +684,13 @@ drawPopular();
 // beginner path — clickable full info
 const BEGINNER={
  rules:{t:'🎓 یاد بگیر — قوانین شب و روز',b:`<p><b>شب:</b> همه چشم‌ها را می‌بندند. گرداننده به ترتیب، نقش‌های شب را بیدار می‌کند؛ مافیا شلیک شب را انتخاب می‌کند، دکتر یک نفر را نجات می‌دهد و کارآگاه استعلام می‌گیرد. هر نقش فقط نوبت خودش بیدار می‌شود و بقیه نباید چشم باز کنند.</p><p><b>روز:</b> گرداننده نتیجه‌ی شب را اعلام می‌کند. بعد نوبت صحبت است: هر بازیکن در نوبت خودش حرف می‌زند، سؤال می‌پرسد و از خودش دفاع می‌کند. هدف شهر پیدا کردن مافیاهاست و هدف مافیا، لو نرفتن و حذف شهروندها.</p><p><b>رأی‌گیری و دفاعیه:</b> بعد از صحبت‌ها رأی‌گیری می‌شود؛ بازیکنانی که رأی کافی بیاورند وارد دفاعیه می‌شوند و از خودشان دفاع می‌کنند. بعد رأی نهایی گرفته می‌شود و بازیکن انتخاب‌شده از بازی خارج می‌شود. در بعضی سناریوها کارت حرکت آخر هم بعد از خروج کشیده می‌شود.</p><p><b>برد:</b> شهر وقتی برنده می‌شود که همه‌ی مافیاها حذف شوند؛ مافیا وقتی برنده می‌شود که تعدادش با شهروندهای باقی‌مانده برابر شود. نقش‌های مستقل شرط برد خودشان را دارند که روی کارت هر نقش نوشته شده است.</p>`},
- practice:{t:'🎓 تمرین کن',b:`<p>برای شروع، سناریوی ساده با تعداد کم انتخاب کن: شب مافیا برای ۱۰ تا ۱۲ نفر مناسب است. اول نقش‌های اصلی را یاد بگیر: پدرخوانده، کارآگاه، دکتر و شهروند ساده.</p><p>در بانک سناریوها، سناریو را باز کن تا نقش‌هایش را ببینی؛ روی هر نقش بزن تا توضیح کاملش از بانک نقش‌ها بیاید. ترکیب پیشنهادی و ترتیب بیداری هر سناریو در بخش گردانندگی (آموزش) هست.</p><p><button class="bankbtn" onclick="closeLearn();openBank('scenarios')">🎬 رفتن به بانک سناریوها</button></p>`},
- real:{t:'🎓 بازی واقعی',b:`<p>در کاتالوگ، شهرت را از فیلتر انتخاب کن یا اسم پیج و گرداننده را جستجو کن. با فیلتر روز هفته فقط بازی‌های همان روز را ببین و پیج‌های فعال را از غیرفعال جدا کن.</p><p>روی هر پیج بزن تا لوگو، گرداننده، روزهای بازی و لوکیشنش را ببینی؛ برای هماهنگی و رزرو صندلی از دایرکت همان پیج در اینستاگرام پیام بده — رزرو آنلاین در سایت نداریم.</p><p><button class="bankbtn" onclick="closeLearn();document.getElementById('tonight').scrollIntoView({behavior:'smooth'})">📍 رفتن به کاتالوگ پیج‌ها</button></p>`}
+ practice:{t:'🎓 تمرین کن',b:`<p>برای شروع، سناریوی ساده با تعداد کم انتخاب کن: شب مافیا برای ۱۰ تا ۱۲ نفر مناسب است. اول نقش‌های اصلی را یاد بگیر: پدرخوانده، کارآگاه، دکتر و شهروند ساده.</p><p>در بانک سناریوها، سناریو را باز کن تا نقش‌هایش را ببینی؛ روی هر نقش بزن تا توضیح کاملش از بانک نقش‌ها بیاید. ترکیب پیشنهادی و ترتیب بیداری هر سناریو در بخش گردانندگی (آموزش) هست.</p><p><button class="bankbtn" onclick="openBank('scenarios')">🎬 رفتن به بانک سناریوها</button></p>`},
+ real:{t:'🎓 بازی واقعی',b:`<p>در کاتالوگ، شهرت را از فیلتر انتخاب کن یا اسم پیج و گرداننده را جستجو کن. با فیلتر روز هفته فقط بازی‌های همان روز را ببین و پیج‌های فعال را از غیرفعال جدا کن.</p><p>روی هر پیج بزن تا لوگو، گرداننده، روزهای بازی و لوکیشنش را ببینی؛ برای هماهنگی و رزرو صندلی از دایرکت همان پیج در اینستاگرام پیام بده — رزرو آنلاین در سایت نداریم.</p><p><button class="bankbtn" onclick="hideOverlays();pushView({view:'section',section:'tonight'},'#tonight');document.getElementById('tonight').scrollIntoView({behavior:'smooth'})">📍 رفتن به کاتالوگ پیج‌ها</button></p>`}
 };
-function openBeginner(k){
+function openBeginner(k,opts){
  const d=BEGINNER[k];if(!d)return;
- const o=document.getElementById('learnOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';
+ hideOverlays();const o=document.getElementById('learnOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';
+ if(!opts||opts.push!==false)pushView({view:'beginner',key:k},'#beginner-'+k);
  document.getElementById('learnTitle').textContent=d.t;
  document.querySelectorAll('.learntab').forEach(x=>x.classList.remove('on'));
  document.getElementById('learnBody').innerHTML=`<div class="detaildesc">${d.b}</div>`;
@@ -679,9 +717,9 @@ async function loadLearn(){
  }catch(e){learnData={behavior:[],guides:[],glossary:[]};}
  if(document.getElementById('learnOverlay').classList.contains('open'))drawLearn();
 }
-function openLearn(tab){learnTab=tab||'behavior';const o=document.getElementById('learnOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';loadLearn();drawLearn()}
-function closeLearn(){document.getElementById('learnOverlay').classList.remove('open');if(!openId)document.body.style.overflow=''}
-function setLearnTab(t){learnTab=t;document.getElementById('learnSearch').value='';drawLearn();document.getElementById('learnOverlay').scrollTop=0}
+function openLearn(tab,opts){learnTab=tab||'behavior';hideOverlays();const o=document.getElementById('learnOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';loadLearn();drawLearn();if(!opts||opts.push!==false)pushView({view:'learn',tab:learnTab},'#learn-'+learnTab)}
+function closeLearn(){closeView(['learn','beginner'])}
+function setLearnTab(t){if(learnTab!==t){learnTab=t;document.getElementById('learnSearch').value='';drawLearn();document.getElementById('learnOverlay').scrollTop=0;pushView({view:'learn',tab:t},'#learn-'+t)}}
 function drawLearn(){
  document.querySelectorAll('.learntab').forEach(x=>x.classList.toggle('on',x.dataset.learn===learnTab));
  const titles={behavior:'🧠 رفتارشناسی',guides:'🎙️ گردانندگی',glossary:'📖 واژه‌نامه',faq:'❓ سؤالات متداول'};
@@ -719,7 +757,7 @@ const navLinks=[...document.querySelectorAll('nav a[data-nav]')];
 function setActive(id){navLinks.forEach(a=>a.classList.toggle('active',a.dataset.nav===id))}
 navLinks.forEach(a=>a.addEventListener('click',e=>{
   const t=document.getElementById(a.dataset.nav);
-  if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});history.replaceState(null,'','#'+a.dataset.nav);setActive(a.dataset.nav)}
+  if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});pushView({view:'section',section:a.dataset.nav},'#'+a.dataset.nav);setActive(a.dataset.nav)}
 }));
 const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)setActive(en.target.id)})},{rootMargin:'-40% 0px -55% 0px'});
 ['home','tonight','qr','roles','profile'].forEach(id=>{const el=document.getElementById(id);if(el)spy.observe(el)});
