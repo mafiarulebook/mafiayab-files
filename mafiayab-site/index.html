@@ -135,10 +135,10 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 .toggle{display:flex;gap:6px}.toggle button{background:#1a1114;color:#fff;border:1px solid #7f1d1d;border-radius:999px;padding:11px 16px;font-family:inherit;font-weight:900;cursor:pointer}.toggle button.on{background:#e11d48}
 .badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:900}.badge.act{background:#14532d;color:#bbf7d0}.badge.inact{background:#3f1d24;color:#fca5a5}
 .stepcard{cursor:pointer;text-align:right;width:100%;font-family:inherit;color:#fff}.stepcard:hover{border-color:#e11d48}
-.socials{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}.socials a,.socials span{background:#1a1114;border:1px solid #7f1d1d;border-radius:999px;padding:9px 16px;font-weight:900}.socials span{opacity:.55}
+.userbtn{position:absolute;top:14px;inset-inline-start:14px;z-index:3;background:rgba(20,10,12,.9);border:1px solid #e11d48;color:#fff;border-radius:999px;padding:10px 18px;font-weight:900;font-family:inherit;cursor:pointer}.socials{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}.socials a,.socials span{background:#1a1114;border:1px solid #7f1d1d;border-radius:999px;padding:9px 16px;font-weight:900}.socials span{opacity:.55}
 </style></head><body><div class="wrap">
 
-<section class="hero" id="home"><div class="logo">مافیا<span>یاب</span></div>
+<section class="hero" id="home"><button class="userbtn" id="userBtn" onclick="openAuth()">👤 کاربر / ورود</button><div class="logo">مافیا<span>یاب</span></div>
 <div class="slogan">شب که میشه، شهر بیدار میشه…</div>
 <p class="sub">بانک نقش و سناریو و کاتالوگ پیج‌های مافیا در سراسر ایران — همه در یک جا. اتاق QR پخش نقش به‌زودی می‌آید.</p>
 <div class="btns"><a class="btn" href="#qr">🎴 اتاق QR (به‌زودی)</a><a class="btn gold" href="#tonight">📍 امشب کجا بازی هست؟</a><a class="btn alt" href="#beginner">🎓 تازه‌کارم</a><a class="btn" href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود نرم‌افزار از بازار</a></div></section>
@@ -759,14 +759,15 @@ window.verifyAuthCode=async function(){const code=faNum($('authCode').value).rep
  $('authVerifyBtn').disabled=true;msg('در حال ورود…');
  try{await confirmation.confirm(code);msg('')}catch(e){msg(friendly(e))}$('authVerifyBtn').disabled=false};
 window.logoutAuth=async function(){await auth.signOut()};
+window.openAuth=function(){const t=document.getElementById('profile');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const i=document.getElementById('authPhone');if(i&&document.getElementById('authLoggedOut').style.display!=='none')i.focus()},600)};
 auth.onAuthStateChanged(async user=>{
  if(user){const prof=await syncProfile(user);
   $('authLoggedOut').style.display='none';$('authLoggedIn').style.display='block';
-  $('authTitle').textContent=prof.displayName?('سلام '+prof.displayName):'وارد شدی 🎉';
+  $('authTitle').textContent=prof.displayName?('سلام '+prof.displayName):'وارد شدی 🎉';document.getElementById('userBtn').textContent='👤 '+(prof.displayName||mask(prof.mobileNumber||user.phoneNumber||'کاربر'));
   $('authText').textContent='حسابت با اپلیکیشن یکی است و اطلاعاتت در فایربیس ذخیره می‌شود.';
   $('authUserInfo').textContent='📱 '+mask(prof.mobileNumber||user.phoneNumber||'');}
  else{$('authLoggedOut').style.display='block';$('authLoggedIn').style.display='none';
-  $('authTitle').textContent='مهمان مافیایاب';
+  $('authTitle').textContent='مهمان مافیایاب';document.getElementById('userBtn').textContent='👤 کاربر / ورود';
   $('authText').textContent='با شماره تلفن وارد شو؛ همان حساب اپلیکیشن است و اطلاعاتت در فایربیس ذخیره می‌شود. مهمان هم می‌توانی از بانک و کاتالوگ استفاده کنی.'}});
 })();
 </script>
