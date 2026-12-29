@@ -1,5 +1,6 @@
 <!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مافیایاب | خانه‌ی مافیا ایران — نمونه‌ی دوم</title>
+<title>مافیایاب | خانه‌ی مافیا ایران</title>
+<link rel="icon" href="favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:#0d0a0b;color:#fff}
@@ -124,44 +125,30 @@ footer{text-align:center;color:#a88;padding:24px}
 
 <section class="hero" id="home"><div class="logo">مافیا<span>یاب</span></div>
 <div class="slogan">شب که میشه، شهر بیدار میشه…</div>
-<p class="sub">بانک نقش و سناریو، اتاق QR پخش نقش، گرداننده‌ی هوشمند و کاتالوگ زنده‌ی بازی‌های مافیا در سراسر ایران — همه در یک جا.</p>
-<div class="btns"><a class="btn" href="#qr">🎴 ساخت اتاق و پخش نقش</a><a class="btn gold" href="#tonight">📍 امشب کجا بازی هست؟</a><a class="btn alt" href="#beginner">🎓 تازه‌کارم</a></div></section>
+<p class="sub">بانک نقش و سناریو و کاتالوگ پیج‌های مافیا در سراسر ایران — همه در یک جا. اتاق QR پخش نقش به‌زودی می‌آید.</p>
+<div class="btns"><a class="btn" href="#qr">🎴 اتاق QR (به‌زودی)</a><a class="btn gold" href="#tonight">📍 امشب کجا بازی هست؟</a><a class="btn alt" href="#beginner">🎓 تازه‌کارم</a></div></section>
 
 <div class="stats">
-<div class="stat clickable" onclick="openBank('roles')"><b>۷۶۱</b><small>نقش در بانک نقش‌ها ←</small></div>
-<div class="stat clickable" onclick="openBank('scenarios')"><b>۱۶۲</b><small>سناریوی آماده ←</small></div>
-<div class="stat"><b>۶۱۱</b><small>نقش مولتی‌ورس</small></div>
-<div class="stat"><b>۱۷۰</b><small>راهنمای سناریو</small></div></div>
+<div class="stat clickable" onclick="openBank('roles')"><b>۴۲۱</b><small>نقش در بانک نقش‌ها ←</small></div>
+<div class="stat clickable" onclick="openBank('scenarios')"><b>۷۶</b><small>سناریوی آماده ←</small></div>
+<div class="stat"><b>۴۷۳</b><small>نقش مولتی‌ورس</small></div>
+<div class="stat"><b>۸۳</b><small>راهنمای سناریو</small></div></div>
 
 <div class="searchbox"><input id="searchInput" type="search" placeholder="🔍 جستجو کن: نقش، سناریو، شهر یا کافه… مثلاً «بازپرس» یا «مافیا ۳۱۳»" autocomplete="off">
 <div id="searchResults"></div></div>
 
-<h2 id="qr">📱 اتاق <span>QR</span> — نقش روی گوشی هر بازیکن</h2>
-<p class="lead">گرداننده اتاق می‌سازد؛ بازیکن‌ها QR را اسکن می‌کنند یا کد را می‌زنند و هرکس فقط نقش خودش را روی گوشی خودش می‌بیند. بدون کارت، بدون لو رفتن نقش.</p>
-<section class="qrbox">
-<div class="qr" id="qrgrid" aria-label="نمونه کد QR"></div>
-<div>
-<div>کد اتاق</div><div class="code">MAFIA-731</div>
-<p class="lead" style="margin:8px 0">سناریو: شب مافیا • ۱۲ بازیکن • گرداننده: شما</p>
-<div class="seats" id="seats"></div>
-<p class="lead" style="margin-top:10px">۹ نفر وارد شده‌اند؛ وقتی همه آمدند، پخش نقش خودکار شروع می‌شود.</p>
-<div class="btns" style="justify-content:flex-start"><button class="btn" onclick="joinSeat(this)">➕ بازیکن نمونه اضافه کن</button><button class="btn ghost">📺 حالت تلویزیون کافه</button></div>
-</div></section>
-
+<h2 id="qr">📱 اتاق <span>QR</span> — به‌زودی</h2>
+<p class="lead">پخش نقش با QR و گرداننده‌ی هوشمند هنوز آماده نیست و به‌زودی اضافه می‌شود؛ فعلاً از بانک نقش‌ها و کاتالوگ پیج‌ها استفاده کن.</p>
 <div class="grid" style="margin-top:12px">
-<div class="card"><div class="ic">🤖</div><b>گرداننده‌ی هوشمند</b><p>ترتیب بیداری، صدای بیدار کردن نقش‌ها، تایمر صحبت و رأی‌گیری.</p></div>
-<div class="card"><div class="ic">↩️</div><b>برگرداندن اشتباه</b><p>اشتباه گرداننده در شب؟ یک دکمه، برگشت به مرحله‌ی قبل.</p></div>
-<div class="card"><div class="ic">🃏</div><b>کارت حرکت آخر</b><p>۷۷ کارت حرکت آخر، خودکار و بدون قرعه‌ی دستی.</p></div>
-<div class="card"><div class="ic">🎙️</div><b>گرداننده‌بازیکن</b><p>خودت هم بازی کن؛ اپ شب را برایت می‌چرخاند.</p></div></div>
+<div class="card"><div class="ic">📱</div><b>اتاق QR پخش نقش</b><p>به‌زودی — هر بازیکن نقش خودش را روی گوشی خودش می‌بیند.</p></div>
+<div class="card"><div class="ic">🤖</div><b>گرداننده‌ی هوشمند</b><p>به‌زودی — ترتیب بیداری و تایمر صحبت و رأی‌گیری.</p></div>
+<div class="card"><div class="ic">🃏</div><b>کارت حرکت آخر</b><p>۷۷ کارت حرکت آخر در بانک مافیایاب هست.</p></div>
+<div class="card"><div class="ic">🎙️</div><b>گرداننده‌بازیکن</b><p>به‌زودی — خودت هم بازی کن؛ اپ شب را برایت می‌چرخاند.</p></div></div>
 
-<h2 id="tonight">🌙 <span>امشب بازی داریم</span> — صندلی رزرو کن</h2>
-<p class="lead">کاتالوگ زنده: ساعت، شهر، سناریو و صندلی باقی‌مانده. (قیمت و ظرفیت در نمونه نمایشی است.)</p>
-<div class="tonight">
-<div class="event"><span class="tag">امشب ۲۱:۰۰</span><h3>کافه میدنایت</h3><p>تهران، سهروردی جنوبی<br>سناریو: بازپرس • گرداننده: فرشاد سلیمانی</p><div class="meta"><span class="left"><span class="cnt">۴</span> صندلی مانده</span><button class="reserve" onclick="reserve(this)">رزرو کن</button></div></div>
-<div class="event"><span class="tag">امشب ۲۲:۰۰</span><h3>کینگ مافیا</h3><p>شیراز<br>سناریو: شب مافیا</p><div class="meta"><span class="left"><span class="cnt">۷</span> صندلی مانده</span><button class="reserve" onclick="reserve(this)">رزرو کن</button></div></div>
-<div class="event"><span class="tag">امشب ۲۰:۰۰</span><h3>الیت مافیا</h3><p>کرمان<br>سناریو: پدرخوانده</p><div class="meta"><span class="left"><span class="cnt">۲</span> صندلی مانده</span><button class="reserve" onclick="reserve(this)">رزرو کن</button></div></div>
-<div class="event"><span class="tag">هر شب</span><h3>مافیا روم شیراز</h3><p>شیراز<br>سناریوهای متنوع</p><div class="meta"><span class="left"><span class="cnt">۱۰</span> صندلی مانده</span><button class="reserve" onclick="reserve(this)">رزرو کن</button></div></div>
-</div>
+<h2 id="tonight">📍 کاتالوگ <span>پیج‌های مافیا</span></h2>
+<p class="lead">۲٬۵۹۱ پیج فعال در سراسر ایران. شهر، اسم پیج یا هندل را جستجو کن و برای هماهنگی بازی از دایرکت همان پیج پیام بده. رزرو آنلاین نداریم.</p>
+<div class="searchbox"><input id="catalogSearch" type="search" placeholder="🔍 جستجو در کاتالوگ: تهران، شیراز، اسم پیج یا هندل…" autocomplete="off"></div>
+<div id="catalogResults" class="pages" style="margin-top:12px"></div>
 
 <h2 id="tehran">📍 پیج‌های <span>تهران</span></h2>
 <p class="lead">پیج‌هایی که در تهران بازی برگزار می‌کنند؛ روی هر پیج بزن تا صفحه‌ی خودش باز شود: عکس و لوگو، لوکیشن، اطلاعات گرداننده، تماس و نظرسنجی امتیازی.</p>
@@ -172,18 +159,12 @@ footer{text-align:center;color:#a88;padding:24px}
 <div id="rankList"></div>
 <p class="lead" style="margin-top:10px">📌 امتیازها در فایربیس ثبت می‌شود و میانگین، از رأی همه‌ی کاربران ساخته می‌شود. هر مرورگر برای هر کافه یک رأی دارد و می‌تواند رأیش را عوض کند.</p>
 
-<h2 id="scenarios">📊 آمار <span>سناریوها</span></h2>
-<button class="bankbtn" onclick="openBank('scenarios')">🎬 مشاهده همه‌ی ۱۶۲ سناریو</button>
-<p class="lead">هر سناریو چقدر بازی شده و کدام ساید بیشتر برده؟ (اعداد نمونه‌اند تا آمار واقعی بازی‌ها جمع شود.)</p>
-<div class="grid">
-<div class="scen"><b>🌙 شب مافیا</b><div class="bar"><div class="m" style="width:42%">مافیا ۴۲٪</div><div class="c" style="width:48%">شهروند ۴۸٪</div><div class="i" style="width:10%">۱۰٪</div></div><small>محبوب‌ترین سناریو • میانگین ۱۲ بازیکن</small></div>
-<div class="scen"><b>⚖️ بازپرس</b><div class="bar"><div class="m" style="width:38%">مافیا ۳۸٪</div><div class="c" style="width:55%">شهروند ۵۵٪</div><div class="i" style="width:7%">۷٪</div></div><small>بازجویی و دفاعیه‌ی نفس‌گیر</small></div>
-<div class="scen"><b>♌ زودیاک</b><div class="bar"><div class="m" style="width:35%">مافیا ۳۵٪</div><div class="c" style="width:45%">شهروند ۴۵٪</div><div class="i" style="width:20%">مستقل ۲۰٪</div></div><small>قاتل مستقل در میان شهر</small></div>
-<div class="scen"><b>🎩 پدرخوانده</b><div class="bar"><div class="m" style="width:45%">مافیا ۴۵٪</div><div class="c" style="width:47%">شهروند ۴۷٪</div><div class="i" style="width:8%">۸٪</div></div><small>مافیا با چهره‌های شناخته‌شده</small></div>
-</div>
+<h2 id="scenarios">🎬 بانک <span>سناریوها</span></h2>
+<button class="bankbtn" onclick="openBank('scenarios')">🎬 مشاهده همه‌ی ۷۶ سناریو</button>
+<p class="lead">سناریوهای بانک مافیایاب با نقش‌های هر سناریو؛ آمار برد واقعی هنوز جمع نشده و عدد نمونه‌ای نشان داده نمی‌شود.</p>
 
 <h2 id="roles">🎭 <span>نقش‌های</span> محبوب</h2>
-<button class="bankbtn" onclick="openBank('roles')">🎭 مشاهده همه‌ی ۷۶۱ نقش بانک نقش‌ها</button>
+<button class="bankbtn" onclick="openBank('roles')">🎭 مشاهده همه‌ی ۴۲۱ نقش بانک نقش‌ها</button>
 <div class="roles">
 <div class="role mafia" style="cursor:pointer" onclick="openRoleByName('پدرخوانده')"><div class="face">🎩</div><b>پدرخوانده</b><small>تیم مافیا</small></div>
 <div class="role cit" style="cursor:pointer" onclick="openRoleByName('کارآگاه')"><div class="face">🕵️</div><b>کارآگاه</b><small>تیم شهروند</small></div>
@@ -191,14 +172,14 @@ footer{text-align:center;color:#a88;padding:24px}
 <div class="role mafia" style="cursor:pointer" onclick="openRoleByName('ناتاشا')"><div class="face">💋</div><b>ناتاشا</b><small>تیم مافیا</small></div>
 <div class="role ind" style="cursor:pointer" onclick="openRoleByName('جوکر')"><div class="face">🃏</div><b>جوکر</b><small>مستقل</small></div>
 <div class="role cit" style="cursor:pointer" onclick="openRoleByName('بازپرس')"><div class="face">⚖️</div><b>بازپرس</b><small>تیم شهروند</small></div></div>
-<p class="lead" style="margin-top:12px">🧩 پیشرفته: از میان ۵۲ نقش ترکیب دلخواهت را بساز • ✨ بدون سناریو: آزادانه نقش‌ها را خودت بچین • نقش‌های هم‌نام با سناریو در پرانتز و برچسب منبع متن.</p>
+<p class="lead" style="margin-top:12px">🧩 پیشرفته: ترکیب دلخواهت را بساز • ✨ بدون سناریو: آزادانه نقش‌ها را خودت بچین • نقش‌های هم‌نام با سناریو در پرانتز و برچسب منبع متن.</p>
 
 <h2 id="beginner">🎓 مسیر <span>تازه‌کار</span></h2>
 <p class="lead">بدون حساب، شروع سریع مهمان؛ سه قدم تا اولین بازی.</p>
 <div class="path">
 <div class="stepcard"><div class="num">۱</div><b>یاد بگیر</b><p class="lead">قوانین شب و روز، رأی‌گیری و دفاعیه در چند دقیقه.</p></div>
 <div class="stepcard"><div class="num">۲</div><b>تمرین کن</b><p class="lead">بازی تمرینی با سناریوی پیشنهادی بر اساس تعداد نفر.</p></div>
-<div class="stepcard"><div class="num">۳</div><b>بازی واقعی</b><p class="lead">امشب نزدیک تو کجا بازی هست؟ صندلی رزرو کن و برو.</p></div>
+<div class="stepcard"><div class="num">۳</div><b>بازی واقعی</b><p class="lead">در کاتالوگ پیج‌های شهرت را پیدا کن و از دایرکت پیج هماهنگ کن.</p></div>
 </div>
 <div class="rolecard" style="margin-top:12px"><small>کارت نقش تازه‌کارپسند</small><h3>🕵️ کارآگاه — تیم شهروند</h3>
 <p><b>هدف:</b> مافیاها را پیدا کن، بدون اینکه خودت لو بروی.</p>
@@ -207,18 +188,18 @@ footer{text-align:center;color:#a88;padding:24px}
 
 <div class="grid" style="margin-top:12px">
 <div class="card"><b>🧠 رفتارشناسی</b><p>۲۰ موضوع رفتار و استدلال در بازی.</p></div>
-<div class="card"><b>🎙️ گردانندگی</b><p>راهنمای کامل ۱۷۰ سناریو و ترتیب بیداری.</p></div>
+<div class="card"><b>🎙️ گردانندگی</b><p>۸۳ راهنمای سناریو و ترتیب بیداری.</p></div>
 <div class="card"><b>📖 واژه‌نامه</b><p>اصطلاح‌های مافیا، ساده و قابل جست‌وجو.</p></div>
 <div class="card"><b>❓ سؤالات متداول</b><p>پاسخ کوتاه، شروع سریع.</p></div></div>
 
 <h2 id="profile">👤 <span>پروفایل</span></h2>
-<div class="card" style="text-align:center;padding:26px"><div style="font-size:52px">🎩</div><b>مهمان مافیایاب</b><p>برای رزرو صندلی، ساخت اتاق و امتیاز دادن به کافه‌ها وارد شو.</p><div class="btns"><a class="btn" href="#tonight">📱 ورود با شماره تلفن</a><a class="btn alt" href="#home">ورود با گوگل</a></div></div>
+<div class="card" style="text-align:center;padding:26px"><div style="font-size:52px">🎩</div><b>مهمان مافیایاب</b><p>ورود به حساب به‌زودی می‌آید؛ فعلاً مهمان از بانک نقش‌ها، سناریوها و کاتالوگ استفاده کن و به کافه‌ها امتیاز بده.</p></div>
 <footer>مافیایاب — بانک نقش، سناریو و کاتالوگ مافیا ایران<br>design by mafiarulebook</footer>
 <div id="detailOverlay" role="dialog" aria-modal="true"><div class="detailwrap" id="detailContent"></div></div>
 <div id="bankOverlay" role="dialog" aria-modal="true"><div class="detailwrap">
 <button class="backbtn" onclick="closeBank()">← بازگشت</button>
 <h2 style="margin-top:0">🎭 بانک <span>نقش‌ها و سناریوها</span></h2>
-<div class="banktabs"><button class="banktab" id="tabRoles" onclick="setBankTab('roles')">🎭 نقش‌ها (۷۶۱)</button><button class="banktab" id="tabScenarios" onclick="setBankTab('scenarios')">🎬 سناریوها (۱۶۲)</button></div>
+<div class="banktabs"><button class="banktab" id="tabRoles" onclick="setBankTab('roles')">🎭 نقش‌ها (۴۲۱)</button><button class="banktab" id="tabScenarios" onclick="setBankTab('scenarios')">🎬 سناریوها (۷۶)</button></div>
 <input class="banksearch" id="bankSearch" type="search" placeholder="🔍 جستجو در بانک… مثلاً «دکتر» یا «شب مافیا»" autocomplete="off">
 <div class="sidechips" id="sideChips"></div>
 <div id="bankBody"></div>
@@ -226,24 +207,15 @@ footer{text-align:center;color:#a88;padding:24px}
 <nav><a href="#home" data-nav="home">🏠 خانه</a><a href="#tonight" data-nav="tonight">📍 کاتالوگ</a><a href="#qr" data-nav="qr">🎴 بازی</a><a href="#roles" data-nav="roles">🎭 نقش‌ها</a><a href="#profile" data-nav="profile">👤 پروفایل</a></nav>
 </div>
 <script>
-// decorative QR-like pattern
-const q=document.getElementById('qrgrid');let seed=731;
-for(let i=0;i<81;i++){seed=(seed*37+11)%997;const d=document.createElement('i');if(seed%3===0)d.className='off';q.appendChild(d)}
-// seats
-const seats=document.getElementById('seats');let joined=9;
-function drawSeats(){seats.innerHTML='';for(let i=1;i<=12;i++){const s=document.createElement('span');s.className='seat'+(i<=joined?' on':'');s.textContent=i;seats.appendChild(s)}}
-drawSeats();
-function joinSeat(btn){if(joined<12){joined++;drawSeats();if(joined===12){btn.textContent='✅ همه آمدند؛ پخش نقش آماده است';btn.disabled=true}}}
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
-function reserve(btn){const c=btn.parentElement.querySelector('.cnt');let n=parseInt(c.textContent.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));if(n>0){n--;c.textContent=fa(n);btn.textContent='✅ رزرو شد';if(n===0)btn.disabled=true}}
 
 
 // cafe/page rating — Firebase Firestore (cafe_votes), local fallback
 const CDN_LOGO='https://cdn.jsdelivr.net/gh/mafiarulebook/mafiayab-files@main/logos/';
 const cafes=[
- {id:'midnight',name:'کافه میدنایت',city:'تهران، سهروردی جنوبی',tehran:true,handle:'midnight.gameclub',logo:'midnight.gameclub.webp',loc:'تهران، سهروردی جنوبی، برادران نوبخت',org:'فرشاد سلیمانی',days:'هر روز به‌جز شنبه و سه‌شنبه، از ساعت ۲۰',desc:'میدنایت، کافه بازی و مافیا؛ شب‌های مافیا و بوردگیم با سناریوهای فست، پیشرفته و همه‌ی سناریوها. گروه مافیا پارول هم به این کافه ملحق شده است. رزرو از طریق دایرکت پیج.'},
+ {id:'midnight',name:'کافه میدنایت',city:'تهران، سهروردی جنوبی',tehran:true,handle:'midnight.gameclub',logo:'midnight.gameclub.webp',loc:'تهران، سهروردی جنوبی، برادران نوبخت',org:'شاهین نوروزی',days:'هر روز، از ساعت ۲۰',desc:'میدنایت، کافه بازی و مافیا؛ شب‌های مافیا و بوردگیم با سناریوهای فست، پیشرفته و همه‌ی سناریوها. گروه مافیا پارول هم به این کافه ملحق شده است. هماهنگی از طریق دایرکت پیج.'},
  {id:'mafia313',name:'مافیا ۳۱۳',city:'تهران، دریاچه چیتگر',tehran:true,handle:'_mafia313__',logo:'_mafia313__.webp',loc:'تهران، دریاچه چیتگر',org:'مهدی لیدر',days:'هر شب',desc:'خانواده مافیا ۳۱۳ در غرب تهران؛ سناریوهای متنوع از جمله پیشرفته و شب مافیا، با فضای دوستانه و خانوادگی و تأکید بر احترام بین بازیکن‌ها.'},
- {id:'west',name:'وست مافیا',city:'تهران، جنت‌آباد',tehran:true,handle:'westmafia.he',logo:'west.mafia.h.ah.webp',loc:'تهران، جنت‌آباد، بالای میدان چهارباغ، بالای بانک کشاورزی، ساختمان فرج، طبقه ۳',org:'حسام',days:'هر روز، ساعت ۱۷ تا ۴ بامداد',desc:'گروه سرگرمی و بازی شهروند و مافیا در غرب تهران؛ سناریوها: نماینده، بازپرس، تکاور، کاپو، کلاسیک پیشرفته و سررئیس. هماهنگی از طریق دایرکت پیج.'},
+ {id:'west',name:'وست مافیا',city:'تهران، جنت‌آباد',tehran:true,handle:'west.mafia.h.ah',logo:'west.mafia.h.ah.webp',loc:'تهران، جنت‌آباد، بالای میدان چهارباغ، بالای بانک کشاورزی، ساختمان فرج، طبقه ۳',org:'حسام',days:'هر روز، ساعت ۱۷ تا ۴ بامداد',desc:'گروه سرگرمی و بازی شهروند و مافیا در غرب تهران؛ سناریوها: نماینده، بازپرس، تکاور، کاپو، کلاسیک پیشرفته و سررئیس. هماهنگی از طریق دایرکت پیج.'},
  {id:'blanco',name:'بلانکو',city:'تهران، پاسداران',tehran:true,handle:'blanco.gc',logo:'blanco.gc.webp',loc:'تهران، پاسداران، نبش گلستان سوم، پلاک ۳۷۵، طبقه دوم، واحد ۸',org:'برگزارکننده‌ی کافه',days:'هر روز مافیا؛ ساعت کاری کافه ۹ تا ۲۴',desc:'گیم‌نت و کافه بلانکو؛ غذا، قهوه، بوردگیم، فیلم و تورنومنت، با شب‌های مافیا در پاسداران.'},
  {id:'hamed',name:'حامد مطلق',city:'تهران',tehran:true,handle:'mafia_salvatore_riina',logo:'mafia_salvatore_riina.webp',loc:'تهران',org:'حامد مطلق',days:'یکشنبه، چهارشنبه و جمعه',desc:'پیج مافیایی حامد مطلق، مؤسس و گرداننده‌ی بازی‌های مافیا در تهران.'},
  {id:'amir',name:'امیر رسولی',city:'تهران، خیابان جمهوری',tehran:true,handle:'amiirrasooli',logo:'amiirrasooli.webp',loc:'تهران، قهوه‌خانه سنتی علقمه، خیابان جمهوری، نبش خیابان اردیبهشت',org:'امیر رسولی',days:'هر روز',desc:'مؤسس و گرداننده‌ی خانواده یل مافیا؛ بازی‌های هرروزه‌ی مافیا در قهوه‌خانه سنتی علقمه.'},
@@ -461,6 +433,25 @@ async function openScenarioByTitle(t){await loadBank();const sc=(bankScenarios||
 document.getElementById('bankSearch').addEventListener('input',drawBank);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBank()});
 loadBank();
+
+
+// real catalog (data/catalog.json)
+let catalogData=null;
+async function loadCatalog(){
+ try{const r=await fetch('data/catalog.json');if(!r.ok)throw 0;catalogData=await r.json();drawCatalog('');}
+ catch(e){document.getElementById('catalogResults').innerHTML='<p class="lead">کاتالوگ در دسترس نبود؛ صفحه را تازه کن.</p>';}
+}
+function drawCatalog(q){
+ const el=document.getElementById('catalogResults');if(!el||!catalogData)return;
+ const nq=normFa(q);
+ let hits=catalogData.filter(c=>!nq||normFa(c.title+' '+c.handle+' '+c.city+' '+c.district+' '+c.moderator).includes(nq));
+ hits.sort((a,b)=>(b.followers||0)-(a.followers||0));
+ el.innerHTML=(hits.length?`<p class="lead" style="grid-column:1/-1">${fa(hits.length)} پیج پیدا شد${hits.length>30?' — ۳۰ تای اول نشان داده می‌شود؛ جستجو را دقیق‌تر کن':''}</p>`:'<p class="lead">پیجی پیدا نشد.</p>')+
+ hits.slice(0,30).map(c=>`<a class="pagecard" href="https://instagram.com/${escH(c.handle)}" target="_blank" rel="noopener"><b>${escH(c.title||c.handle)}</b><small dir="ltr">@${escH(c.handle)}</small><small>📍 ${escH(c.city)}${c.district?'، '+escH(c.district):''}</small>${c.days?`<small>🗓️ ${escH(c.days)}</small>`:''}${c.moderator?`<small>🎙️ ${escH(c.moderator)}</small>`:''}</a>`).join('');
+}
+const catInput=document.getElementById('catalogSearch');
+if(catInput)catInput.addEventListener('input',()=>drawCatalog(catInput.value));
+loadCatalog();
 
 // bottom nav: scroll to section + active highlight
 const navLinks=[...document.querySelectorAll('nav a[data-nav]')];
