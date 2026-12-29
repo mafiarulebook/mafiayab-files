@@ -68,11 +68,25 @@ window.dealAutoCitizen=function(){
  if(diff>0)deal.counts['شهروند ساده']=(deal.counts['شهروند ساده']||0)+diff;
  drawDealSetup();
 };
+window.dealToggleSide=function(side,open){deal.openSides=deal.openSides||{};deal.openSides[side]=open};
 function dealPoolHtml(names){
  names=names||scenarioPool().filter(n=>!deal.poolQ||normFa(n).includes(normFa(deal.poolQ)));
- return names.map(n=>{const r=roleOf(n,deal.scenario);const c=deal.counts[n]||0;return `
-  <div class="dealrow" style="${c?'border-color:#e11d48':''}"><div><b>${E(n)}</b> <small>${E(r.side)}</small></div>
-  <div class="pm"><button class="pmbtn" onclick="dealCount('${E(n).replace(/'/g,"\\'")}',-1)">−</button><b>${F(c)}</b><button class="pmbtn" onclick="dealCount('${E(n).replace(/'/g,"\\'")}',1)">+</button></div></div>`}).join('')||'<p class="lead">نقشی پیدا نشد.</p>';
+ if(!names.length)return '<p class="lead">نقشی پیدا نشد.</p>';
+ const sides=[['مافیا','s-mafia','🔴'],['شهروند','s-cit','🔵'],['مستقل','s-ind','🟡'],['نیمه مستقل','s-semi','⚪'],['لشگر سیاه','s-army','⚫']];
+ const known=sides.map(x=>x[0]);
+ const groups=sides.map(([side,cls,icon])=>[side,cls,icon,names.filter(n=>(roleOf(n,deal.scenario).side||'')===side)]);
+ const unknown=names.filter(n=>!known.includes(roleOf(n,deal.scenario).side||''));
+ if(unknown.length)groups.push(['نامشخص','s-unknown','⚪',unknown]);
+ deal.openSides=deal.openSides||{};
+ return groups.filter(g=>g[3].length).map(([side,cls,icon,list])=>{
+  const sel=list.reduce((a,n)=>a+(Number(deal.counts[n])||0),0);
+  const open=deal.poolQ||deal.openSides[side]!==false;
+  return `<details class="dealsection ${cls}"${open?' open':''} ontoggle="dealToggleSide('${side}',this.open)">
+  <summary><img src="assets/logo.webp" alt="لوگوی مافیایاب"><span>${icon} ${E(side)}</span><span class="selcount">${F(sel)} انتخاب‌شده از ${F(list.length)} نقش</span></summary>
+  <div class="dealgridin">${list.map(n=>{const r=roleOf(n,deal.scenario);const c=deal.counts[n]||0;return `
+  <div class="dealrow${c?' sel':''}">${typeof rolePhoto==='function'?rolePhoto(r,'dealthumb'):''}<b>${E(n)}</b>
+  <div class="pm"><button class="pmbtn" aria-label="کم کردن ${E(n)}" onclick="dealCount('${E(n).replace(/'/g,"\\'")}',-1)">−</button><b>${F(c)}</b><button class="pmbtn" aria-label="اضافه کردن ${E(n)}" onclick="dealCount('${E(n).replace(/'/g,"\\'")}',1)">+</button></div></div>`}).join('')}</div></details>`;
+ }).join('');
 }
 function drawDealSetup(){
  if(!deal.scenario&&(bankScenarios||[]).length)pickScenario(bankScenarios[0].title);
