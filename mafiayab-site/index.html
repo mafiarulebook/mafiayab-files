@@ -202,9 +202,9 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div class="stat clickable" onclick="openBank('roles')"><b>۴۳۲</b><small>نقش در بانک نقش‌ها ←</small></div>
 <div class="stat clickable" onclick="openBank('scenarios')"><b>۷۶</b><small>سناریوی آماده ←</small></div>
 <div class="stat clickable" onclick="openBank('multiverse')"><b>۴۷۳</b><small>نقش مولتی‌ورس ←</small></div>
-<div class="stat clickable" onclick="openLearn('guides')"><b>۸۳</b><small>راهنمای سناریو ←</small></div></div>
+<div class="stat clickable" onclick="openBank('scenarios')"><b>۸۳</b><small>راهنما داخل سناریو و نقش ←</small></div></div>
 
-<div class="searchbox"><input id="searchInput" type="search" placeholder="🔍 جستجو کن: نقش، سناریو، شهر یا کافه… مثلاً «بازپرس» یا «مافیا ۳۱۳»" autocomplete="off">
+<div class="searchbox"><input id="searchInput" type="search" placeholder="🔍 جستجوی کلی در سایت: نقش، سناریو، شهر یا کافه… مثلاً «بازپرس» یا «مافیا ۳۱۳»" autocomplete="off">
 <div id="searchResults"></div></div>
 
 <h2 id="roles">🎭 <span>نقش‌های</span> محبوب</h2>
@@ -219,7 +219,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <button class="tile" onclick="openLeague()"><span class="tic">🏆</span><b>تورنومنت و لیگ</b><small>جدول و براکت حذفی</small></button>
 <button class="tile" onclick="openPage('catalog')"><span class="tic">📍</span><b>پیج‌های مافیا سراسر کشور</b><small>جستجو، منتخب تهران و رتبه‌بندی</small></button>
 <button class="tile" onclick="openPage('beginner')"><span class="tic">🎓</span><b>مسیر تازه‌کار</b><small>سه قدم تا اولین بازی</small></button>
-<button class="tile" onclick="openLearn('behavior')"><span class="tic">📚</span><b>آموزش</b><small>رفتارشناسی، گردانندگی، واژه‌نامه</small></button>
+<button class="tile" onclick="openLearn('behavior')"><span class="tic">📚</span><b>دانشگاه مافیا</b><small>رفتارشناسی، واژه‌نامه، سؤالات متداول</small></button>
 </div>
 
 <div class="socials">
@@ -291,10 +291,9 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 
 <div id="learnOverlay" role="dialog" aria-modal="true"><div class="detailwrap">
 <button class="backbtn" onclick="closeLearn()">← بازگشت</button>
-<h2 style="margin-top:0" id="learnTitle">🎓 آموزش</h2>
+<h2 style="margin-top:0" id="learnTitle">🎓 دانشگاه مافیا</h2>
 <div class="learntabs">
 <button class="learntab" data-learn="behavior" onclick="setLearnTab('behavior')">🧠 رفتارشناسی</button>
-<button class="learntab" data-learn="guides" onclick="setLearnTab('guides')">🎙️ گردانندگی</button>
 <button class="learntab" data-learn="glossary" onclick="setLearnTab('glossary')">📖 واژه‌نامه</button>
 <button class="learntab" data-learn="faq" onclick="setLearnTab('faq')">❓ سؤالات متداول</button>
 </div>
@@ -684,6 +683,12 @@ function drawBank(){
    <div class="bankgrid">${hits.map(sc=>`<button class="bankitem" onclick="openScenarioByTitle('${escH(sc.title).replace(/'/g,"\\'")}')"><b>${escH(sc.title)}</b><small>${fa(sc.roles.length)} نقش</small></button>`).join('')||'<p class="lead">سناریویی پیدا نشد.</p>'}</div>`;
  }
 }
+
+const GUIDE_SCENARIO_ALIAS={'پدرخوانده (فیلم نت)':'پدرخوانده'};
+function guideForScenario(gs,title){const wanted=GUIDE_SCENARIO_ALIAS[title]||title;return (gs||[]).find(x=>x.titleFa===wanted)}
+function guideNameKey(v){return normFa(v).replace(/رئیس/g,'رییس').replace(/روئین/g,'رویین').replace(/شاهکش/g,'شاه کش').replace(/[()]/g,' ').replace(/\s+/g,' ').trim()}
+function guideRoleEntries(gs,name){const key=guideNameKey(name),out=[];(gs||[]).forEach(g=>{['mafia','citizens','independents'].forEach(k=>(g[k]||[]).forEach(r=>{if(guideNameKey(r.nameFa)===key)out.push({guide:g,role:r})}))});return out}
+function guideRoleHtml(gr,showScenario){return `<div style="text-align:right;border-top:1px solid rgba(255,255,255,.14);padding-top:10px;margin-top:10px">${showScenario?`<h3>🎙️ راهنمای نقش در سناریوی ${escH(gr.guide.titleFa)}</h3>`:''}${gr.role.ability?`<p><b>توانایی:</b> ${escH(gr.role.ability)}</p>`:''}${gr.role.tip?`<p>💡 <b>نکته:</b> ${escH(gr.role.tip)}</p>`:''}${gr.role.mistake?`<p>⚠️ <b>اشتباه رایج:</b> ${escH(gr.role.mistake)}</p>`:''}</div>`}
 function openRoleCard(r,opts){
  if(!opts||opts.push!==false)captureReturn();
  openBank('roles',{push:false});
@@ -700,17 +705,28 @@ function openRoleCard(r,opts){
    <div id="roleGuideExtra"></div>
   </div>`;
  loadGuidesData().then(gs=>{
-  const g=(gs||[]).find(x=>x.titleFa===r.scenario);
-  const gr=g&&[...(g.mafia||[]),...(g.citizens||[]),...(g.independents||[])].find(x=>x.nameFa===r.name);
-  const el=document.getElementById('roleGuideExtra');
-  if(el&&gr)el.innerHTML=`${gr.ability&&!(r.description||'').includes(gr.ability.slice(0,30))?`<p><b>توانایی در راهنمای سناریو:</b> ${escH(gr.ability)}</p>`:''}${gr.tip?`<p>💡 <b>نکته:</b> ${escH(gr.tip)}</p>`:''}${gr.mistake?`<p>⚠️ <b>اشتباه رایج:</b> ${escH(gr.mistake)}</p>`:''}`;
+  const el=document.getElementById('roleGuideExtra');if(!el)return;
+  const entries=guideRoleEntries(gs,r.name);
+  const standalone=(gs||[]).find(x=>guideNameKey(x.titleFa)===guideNameKey(r.name)&&![...(x.mafia||[]),...(x.citizens||[]),...(x.independents||[])].some(y=>guideNameKey(y.nameFa)!==guideNameKey(r.name)));
+  let html='';
+  if(standalone&&(standalone.intro||standalone.generalTips))html+=`<div style="text-align:right"><h3>🎙️ راهنمای کامل نقش</h3>${(standalone.intro||'').split(/\n+/).filter(Boolean).map(p=>`<p>${escH(p)}</p>`).join('')}${standalone.generalTips?`<p>💡 ${escH(Array.isArray(standalone.generalTips)?standalone.generalTips.join(' '):standalone.generalTips)}</p>`:''}</div>`;
+  html+=entries.filter(gr=>!standalone||gr.guide!==standalone).map(gr=>guideRoleHtml(gr,true)).join('');
+  el.innerHTML=html;
  });
  document.getElementById('bankOverlay').scrollTop=(opts&&opts.scroll)||0;
 }
 async function openRoleByName(name,scenario,opts){
  await loadBank();
  const r=(bankRoles||[]).find(x=>x.name===name&&(!scenario||x.scenario===scenario))||(bankRoles||[]).find(x=>x.name===name);
- if(r)openRoleCard(r,opts);else openBank('roles',opts);
+ if(r){openRoleCard(r,opts);return}
+ const gs=await loadGuidesData();
+ const entries=guideRoleEntries(gs,name);
+ const picked=entries.find(x=>x.guide.titleFa===(GUIDE_SCENARIO_ALIAS[scenario]||scenario))||entries[0];
+ const standalone=(gs||[]).find(x=>guideNameKey(x.titleFa)===guideNameKey(name));
+ if(picked||standalone){
+  const gr=picked||{guide:standalone,role:{nameFa:name,sideLabel:'',ability:''}};
+  openRoleCard({name,side:gr.role.sideLabel||'نقش سناریو',sideKey:'INDEPENDENT',scenario:scenario||gr.guide.titleFa,description:gr.role.ability||''},opts);
+ }else openBank('roles',opts);
 }
 function openMvCard(r,opts){
  if(!opts||opts.push!==false)captureReturn();
@@ -741,8 +757,9 @@ function openScenarioCard(sc,opts){
   <p class="lead">${fa(sc.roles.length)} نقش در این سناریو؛ روی هر نقش بزن تا کارتش باز شود:</p>
   <div class="chips">${sc.roles.map(n=>`<button class="rchip" onclick="openRoleByName('${escH(n).replace(/'/g,"\\'")}','${escH(sc.title).replace(/'/g,"\\'")}')">${escH(n)}</button>`).join('')}</div></div>`;
  document.getElementById('bankOverlay').scrollTop=(opts&&opts.scroll)||0;
- loadGuidesData().then(gs=>{const el=document.getElementById('scenarioGuide');if(!el)return;const g=(gs||[]).find(x=>x.titleFa===sc.title);
-  if(g&&(g.intro||g.generalTips)){el.innerHTML=`<h3>📖 توضیحات سناریو</h3>${(g.intro||'').split(/\n+/).filter(Boolean).map(p=>`<p>${escH(p)}</p>`).join('')}${g.generalTips?`<h3>🎙️ نکته‌های گردانندگی</h3>${String(g.generalTips).split(/\n+/).filter(Boolean).map(p=>`<p>${escH(p)}</p>`).join('')}`:''}`}
+ loadGuidesData().then(gs=>{const el=document.getElementById('scenarioGuide');if(!el)return;const g=guideForScenario(gs,sc.title);
+  if(g){const groups=[['🔴 نقش‌های مافیا',g.mafia],['🔵 نقش‌های شهروند',g.citizens],['🟡 نقش‌های مستقل و سایر',g.independents]].filter(x=>(x[1]||[]).length);
+   el.innerHTML=`<h3>📖 توضیحات سناریو</h3>${(g.intro||'').split(/\n+/).filter(Boolean).map(p=>`<p>${escH(p)}</p>`).join('')}${g.generalTips?`<h3>🎙️ نکته‌های گردانندگی</h3>${String(Array.isArray(g.generalTips)?g.generalTips.join('\n'):g.generalTips).split(/\n+/).filter(Boolean).map(p=>`<p>${escH(p)}</p>`).join('')}`:''}${groups.map(([t,roles])=>`<h3>${t}</h3>${roles.map(r=>`<details class="learnitem"><summary>${escH(r.nameFa)} <small>(${escH(r.sideLabel||'')})</small></summary>${r.ability?`<p><b>توانایی:</b> ${escH(r.ability)}</p>`:''}${r.tip?`<p>💡 <b>نکته:</b> ${escH(r.tip)}</p>`:''}${r.mistake?`<p>⚠️ <b>اشتباه رایج:</b> ${escH(r.mistake)}</p>`:''}</details>`).join('')}`).join('')}`}
   else el.innerHTML=`<h3>📖 توضیحات سناریو</h3><p>سناریوی «${escH(sc.title)}» با ${fa(sc.roles.length)} نقش${comp?' ('+escH(comp)+')':''} در بانک مافیایاب ثبت شده است؛ توضیحات کامل هر نقش با زدن روی اسمش باز می‌شود.</p>`});
 }
 async function openScenarioByTitle(t,opts){await loadBank();const sc=(bankScenarios||[]).find(x=>x.title===t);if(sc)openScenarioCard(sc,opts)}
@@ -854,7 +871,7 @@ drawPopular();
 // beginner path — clickable full info
 const BEGINNER={
  rules:{t:'🎓 یاد بگیر — قوانین شب و روز',b:`<p><b>شب:</b> همه چشم‌ها را می‌بندند. گرداننده به ترتیب، نقش‌های شب را بیدار می‌کند؛ مافیا شلیک شب را انتخاب می‌کند، دکتر یک نفر را نجات می‌دهد و کارآگاه استعلام می‌گیرد. هر نقش فقط نوبت خودش بیدار می‌شود و بقیه نباید چشم باز کنند.</p><p><b>روز:</b> گرداننده نتیجه‌ی شب را اعلام می‌کند. بعد نوبت صحبت است: هر بازیکن در نوبت خودش حرف می‌زند، سؤال می‌پرسد و از خودش دفاع می‌کند. هدف شهر پیدا کردن مافیاهاست و هدف مافیا، لو نرفتن و حذف شهروندها.</p><p><b>رأی‌گیری و دفاعیه:</b> بعد از صحبت‌ها رأی‌گیری می‌شود؛ بازیکنانی که رأی کافی بیاورند وارد دفاعیه می‌شوند و از خودشان دفاع می‌کنند. بعد رأی نهایی گرفته می‌شود و بازیکن انتخاب‌شده از بازی خارج می‌شود. در بعضی سناریوها کارت حرکت آخر هم بعد از خروج کشیده می‌شود.</p><p><b>برد:</b> شهر وقتی برنده می‌شود که همه‌ی مافیاها حذف شوند؛ مافیا وقتی برنده می‌شود که تعدادش با شهروندهای باقی‌مانده برابر شود. نقش‌های مستقل شرط برد خودشان را دارند که روی کارت هر نقش نوشته شده است.</p>`},
- practice:{t:'🎓 تمرین کن',b:`<p>برای شروع، سناریوی ساده با تعداد کم انتخاب کن: شب مافیا برای ۱۰ تا ۱۲ نفر مناسب است. اول نقش‌های اصلی را یاد بگیر: پدرخوانده، کارآگاه، دکتر و شهروند ساده.</p><p>در بانک سناریوها، سناریو را باز کن تا نقش‌هایش را ببینی؛ روی هر نقش بزن تا توضیح کاملش از بانک نقش‌ها بیاید. ترکیب پیشنهادی و ترتیب بیداری هر سناریو در بخش گردانندگی (آموزش) هست.</p><p><button class="bankbtn" onclick="openBank('scenarios')">🎬 رفتن به بانک سناریوها</button></p>`},
+ practice:{t:'🎓 تمرین کن',b:`<p>برای شروع، سناریوی ساده با تعداد کم انتخاب کن: شب مافیا برای ۱۰ تا ۱۲ نفر مناسب است. اول نقش‌های اصلی را یاد بگیر: پدرخوانده، کارآگاه، دکتر و شهروند ساده.</p><p>در بانک سناریوها، سناریو را باز کن تا نقش‌هایش را ببینی؛ روی هر نقش بزن تا توضیح کاملش از بانک نقش‌ها بیاید. ترکیب پیشنهادی، ترتیب بیداری و نکته‌های گردانندگی هر سناریو داخل همان سناریو در بانک سناریوهاست و راهنمای هر نقش داخل کارت همان نقش آمده است.</p><p><button class="bankbtn" onclick="openBank('scenarios')">🎬 رفتن به بانک سناریوها</button></p>`},
  real:{t:'🎓 بازی واقعی',b:`<p>در کاتالوگ، شهرت را از فیلتر انتخاب کن یا اسم پیج و گرداننده را جستجو کن. با فیلتر روز هفته فقط بازی‌های همان روز را ببین و پیج‌های فعال را از غیرفعال جدا کن.</p><p>روی هر پیج بزن تا لوگو، گرداننده، روزهای بازی و لوکیشنش را ببینی؛ برای هماهنگی و رزرو صندلی از دایرکت همان پیج در اینستاگرام پیام بده — رزرو آنلاین در سایت نداریم.</p><p><button class="bankbtn" onclick="openPage('catalog')">📍 رفتن به کاتالوگ پیج‌ها</button></p>`}
 };
 function openBeginner(k,opts){
@@ -865,7 +882,7 @@ function openBeginner(k,opts){
  document.querySelectorAll('.learntab').forEach(x=>x.classList.remove('on'));
  document.getElementById('learnBody').innerHTML=`<div class="detaildesc">${d.b}</div>`;
 }
-// learn: behavior / guides / glossary / faq — real data
+// learn: behavior / glossary / faq — scenario and role guides live inside their bank cards
 let learnTab='behavior',learnData={},learnLoaded=false;
 const FAQ=[
  ['مافیایاب چیه؟','بانک نقش‌ها (۴۳۲ نقش)، بانک سناریوها (۷۶ سناریو) و کاتالوگ ۲٬۵۹۱ پیج مافیا در سراسر ایران؛ همه در یک جا.'],
@@ -875,24 +892,24 @@ const FAQ=[
  ['برای استفاده از سایت باید حساب بسازم؟','نه؛ مهمان هم از بانک نقش‌ها، سناریوها، کاتالوگ و امتیازدهی استفاده کن. اگر خواستی با شماره تلفن وارد شو؛ همان حساب اپلیکیشن است.'],
  ['نقش یا سناریوی خاصی را چطور پیدا کنم؟','از جستجوی بالای صفحه یا بانک نقش‌ها و سناریوها؛ در بانک نقش‌ها فیلتر ساید (شهروند، مافیا، مستقل و…) هم هست.'],
  ['تازه‌کارم؛ از کجا شروع کنم؟','مسیر تازه‌کار را ببین، بعد واژه‌نامه و رفتارشناسی را بخوان و در کاتالوگ پیج‌های شهرت را پیدا کن.'],
- ['گرداننده‌ام؛ راهنمای سناریو کجاست؟','در بخش گردانندگی، ۸۳ راهنمای سناریو هست؛ هر راهنما ترکیب پیشنهادی، ترتیب بیداری و نکته‌ی هر نقش را دارد.'],
+ ['گرداننده‌ام؛ راهنمای سناریو کجاست؟','راهنمای هر سناریو داخل همان سناریو در بانک سناریوهاست و راهنمای هر نقش داخل کارت همان نقش؛ ترکیب پیشنهادی، ترتیب بیداری و نکته‌ها همان‌جا آمده‌اند.'],
  ['اتاق QR پخش نقش آماده است؟','هنوز نه؛ اتاق QR و گرداننده‌ی هوشمند به‌زودی می‌آیند و فعلاً در سایت فعال نیستند.']
 ];
 async function loadLearn(){
  if(learnLoaded)return;learnLoaded=true;
  try{
-  const [b,g,gl]=await Promise.all([fetch('data/behavior.json'),fetch('data/guides.json'),fetch('data/glossary.json')]);
-  if(!b.ok||!g.ok||!gl.ok)throw 0;
-  learnData.behavior=await b.json();learnData.guides=await g.json();learnData.glossary=await gl.json();
- }catch(e){learnData={behavior:[],guides:[],glossary:[]};}
+  const [b,gl]=await Promise.all([fetch('data/behavior.json'),fetch('data/glossary.json')]);
+  if(!b.ok||!gl.ok)throw 0;
+  learnData.behavior=await b.json();learnData.glossary=await gl.json();
+ }catch(e){learnData={behavior:[],glossary:[]};}
  if(document.getElementById('learnOverlay').classList.contains('open'))drawLearn();
 }
-function openLearn(tab,opts){learnTab=tab||'behavior';hideOverlays();const o=document.getElementById('learnOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';loadLearn();drawLearn();if(!opts||opts.push!==false)pushView({view:'learn',tab:learnTab},'#learn-'+learnTab)}
+function openLearn(tab,opts){learnTab=(tab==='guides'?'behavior':tab)||'behavior';hideOverlays();const o=document.getElementById('learnOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';loadLearn();drawLearn();if(!opts||opts.push!==false)pushView({view:'learn',tab:learnTab},'#learn-'+learnTab)}
 function closeLearn(){closeView(['learn','beginner'])}
 function setLearnTab(t){if(learnTab!==t){learnTab=t;document.getElementById('learnSearch').value='';drawLearn();document.getElementById('learnOverlay').scrollTop=0;history.replaceState(Object.assign({},history.state||{},{view:'learn',tab:t,depth:navDepth}),'','#learn-'+t)}}
 function drawLearn(){
  document.querySelectorAll('.learntab').forEach(x=>x.classList.toggle('on',x.dataset.learn===learnTab));
- const titles={behavior:'🧠 رفتارشناسی',guides:'🎙️ گردانندگی',glossary:'📖 واژه‌نامه',faq:'❓ سؤالات متداول'};
+ const titles={behavior:'🎓 دانشگاه مافیا — 🧠 رفتارشناسی',glossary:'🎓 دانشگاه مافیا — 📖 واژه‌نامه',faq:'🎓 دانشگاه مافیا — ❓ سؤالات متداول'};
  document.getElementById('learnTitle').textContent=titles[learnTab];
  const q=normFa(document.getElementById('learnSearch').value),body=document.getElementById('learnBody');
  const match=t=>!q||normFa(t).includes(q);
@@ -905,15 +922,6 @@ function drawLearn(){
  if(learnTab==='behavior'){
   const hits=learnData.behavior.filter(x=>match(x.title+' '+(x.items||[]).join(' ')));
   body.innerHTML=`<p class="lead">${fa(hits.length)} موضوع رفتار و استدلال در بازی</p>`+(hits.map(x=>`<details class="learnitem"><summary>${escH(x.title)} <small>(${fa((x.items||[]).length)} نکته)</small></summary><ul>${(x.items||[]).map(i=>`<li>${escH(i)}</li>`).join('')}</ul></details>`).join('')||'<p class="lead">موضوعی پیدا نشد.</p>');
- }else if(learnTab==='guides'){
-  const hits=learnData.guides.filter(x=>match(x.titleFa+' '+(x.intro||'')));
-  body.innerHTML=`<p class="lead">${fa(hits.length)} راهنمای سناریو و ترتیب بیداری</p>`+(hits.map(x=>{
-   const roles=[...(x.mafia||[]),...(x.citizens||[]),...(x.independents||[])];
-   return `<details class="learnitem"><summary>🎬 ${escH(x.titleFa)}</summary>
-   ${x.intro?`<p>${escH(x.intro).replace(/\n/g,'<br>')}</p>`:''}
-   ${roles.map(r=>`<p><b>${escH(r.nameFa)}</b> <small>(${escH(r.sideLabel||'')})</small><br>${escH(r.ability||'')}${r.tip?`<br>💡 ${escH(r.tip)}`:''}${r.mistake?`<br>⚠️ ${escH(r.mistake)}`:''}</p>`).join('')}
-   ${x.generalTips?`<p>💡 ${escH(Array.isArray(x.generalTips)?x.generalTips.join(' '):x.generalTips)}</p>`:''}
-   </details>`}).join('')||'<p class="lead">راهنمایی پیدا نشد.</p>');
  }else{
   const hits=learnData.glossary.filter(x=>match(x.term+' '+x.definition));
   body.innerHTML=`<p class="lead">${fa(hits.length)} اصطلاح مافیا</p>`+(hits.map(x=>`<div class="termrow"><b>${escH(x.term)}</b> — ${escH(x.definition)}</div>`).join('')||'<p class="lead">اصطلاحی پیدا نشد.</p>');
