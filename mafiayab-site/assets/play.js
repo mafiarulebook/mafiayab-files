@@ -156,27 +156,28 @@ function drawNarrator(){
 }
 // ---------- تورنومنت و لیگ ----------
 let leagues=[];try{leagues=JSON.parse(localStorage.getItem('mafiayab-leagues')||'[]')}catch(e){}
-let curLeague=null;
+let curLeague=null;let leagueMode='league';
 function saveLeagues(){try{localStorage.setItem('mafiayab-leagues',JSON.stringify(leagues))}catch(e){}}
-window.openLeague=function(opts){
+window.openLeague=function(mode,opts){
+ if(mode&&typeof mode==='object'){opts=mode;mode='league'}
+ leagueMode=mode==='knockout'?'knockout':'league';
  hideOverlays();$('playOverlay').classList.add('open');$('playOverlay').scrollTop=0;document.body.style.overflow='hidden';
- if(!opts||opts.push!==false)pushView({view:'league'},'#league');
+ if(!opts||opts.push!==false)pushView({view:'league',mode:leagueMode},'#'+leagueMode);
  drawLeagueHome();
 };
 function drawLeagueHome(){
  $('playBody').innerHTML=`
- <h2 style="margin-top:0">🏆 تورنومنت و <span>لیگ</span></h2>
- <p class="lead">مسابقه بساز: لیگ (همه با همه، جدول امتیاز) یا تورنومنت حذفی (براکت). سناریوی بازی را هم انتخاب کن تا هر مسابقه برحسب همان سناریو باشد.</p>
+ <h2 style="margin-top:0">${leagueMode==='knockout'?'🥊 <span>تورنومنت</span> حذفی':'🏆 <span>لیگ</span>'}</h2>
+ <p class="lead">${leagueMode==='knockout'?'تورنومنت حذفی بساز: براکت، برنده هر بازی به مرحله بعد می‌رود تا قهرمان مشخص شود.':'لیگ بساز: همه با همه بازی می‌کنند و جدول امتیاز خودکار حساب می‌شود.'} سناریوی بازی را هم انتخاب کن.</p>
  <label class="playlab">🏷️ اسم مسابقه</label>
- <input class="playin" id="lgName" placeholder="مثلاً لیگ پاییزه کافه میدنایت">
+ <input class="playin" id="lgName" placeholder="${leagueMode==='knockout'?'مثلاً تورنومنت حذفی جمعه':'مثلاً لیگ پاییزه کافه میدنایت'}">
  <label class="playlab">🎬 سناریو</label>
  <select class="playin" id="lgScenario"><option value="">در حال بارگذاری سناریوها…</option></select>
- <label class="playlab">⚙️ قالب</label>
- <select class="playin" id="lgFormat"><option value="league">🏆 لیگ — همه با همه + جدول امتیاز</option><option value="knockout">🥊 تورنومنت حذفی — براکت</option></select>
+ <input type="hidden" id="lgFormat" value="${leagueMode}">
  <label class="playlab">👥 بازیکن‌ها / تیم‌ها (هر خط یک نفر)</label>
  <textarea class="playin" id="lgPlayers" rows="6" placeholder="علی&#10;سارا&#10;رضا&#10;مریم…"></textarea>
- <div style="text-align:center;margin-top:14px"><button class="btn" onclick="createLeague()">🏆 ساخت مسابقه</button></div>
- ${leagues.length?`<h2>مسابقه‌های ذخیره‌شده</h2>${leagues.map((l,i)=>`
+ <div style="text-align:center;margin-top:14px"><button class="btn" onclick="createLeague()">${leagueMode==='knockout'?'🥊 ساخت تورنومنت':'🏆 ساخت لیگ'}</button></div>
+ ${leagues.some(l=>l.format===leagueMode)?`<h2>${leagueMode==='knockout'?'تورنومنت‌های':'لیگ‌های'} ذخیره‌شده</h2>${leagues.map((l,i)=>l.format!==leagueMode?'':`
   <div class="kvrow"><b>${E(l.name)}</b><span>${l.format==='league'?'لیگ':'حذفی'}${l.scenario?' • '+E(l.scenario):''} • ${F(l.players.length)} نفر
   <button class="rchip" onclick="openSavedLeague(${i})">باز کن</button>
   <button class="rchip" onclick="deleteLeague(${i})">حذف</button></span></div>`).join('')}`:''}`;

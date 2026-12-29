@@ -183,7 +183,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 .switchrow{display:flex;justify-content:space-between;align-items:center;gap:14px;background:#12090b;border:1px solid #3f1d24;border-radius:16px;padding:14px 16px;margin:10px 0}
 .switchrow input{width:24px;height:24px;accent-color:#e11d48;flex:none}
 .bankthumb{width:118px;height:118px;max-width:100%;object-fit:cover;border-radius:12px;display:block;margin:0 auto 8px}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.tile{aspect-ratio:1;background:linear-gradient(160deg,#2a0d12,#12090b);border:1px solid #7f1d1d;border-radius:22px;color:#fff;font-family:inherit;cursor:pointer;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}.tile:hover{border-color:#fbbf24;transform:translateY(-2px)}.tile{transition:.2s}.tile.t1{background:linear-gradient(150deg,#065f46,#022c22);border-color:#10b981;box-shadow:0 0 22px rgba(16,185,129,.45)}.tile.t2{background:linear-gradient(150deg,#7f1d1d,#450a0a);border-color:#ef4444;box-shadow:0 0 22px rgba(239,68,68,.5)}.tile.t3{background:linear-gradient(150deg,#92400e,#451a03);border-color:#f59e0b;box-shadow:0 0 22px rgba(245,158,11,.5)}.tile.t4{background:linear-gradient(150deg,#1e3a8a,#172554);border-color:#3b82f6;box-shadow:0 0 22px rgba(59,130,246,.5)}.tile.t5{background:linear-gradient(150deg,#14532d,#052e16);border-color:#22c55e;box-shadow:0 0 22px rgba(34,197,94,.45)}.tile.t6{background:linear-gradient(150deg,#581c87,#2e1065);border-color:#a855f7;box-shadow:0 0 22px rgba(168,85,247,.5)}.tile small{color:#e7e5e4}.tile .bigtitle{font-size:27px}.tile .tic{font-size:44px}.tile b{font-size:19px}.tile small{color:#fca5a5;line-height:1.8}.pageOverlay{display:none;position:fixed;inset:0;background:#0d0a0b;z-index:105;overflow-y:auto}.pageOverlay.open{display:block}@media(max-width:600px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.tile{aspect-ratio:1;background:linear-gradient(160deg,#2a0d12,#12090b);border:1px solid #7f1d1d;border-radius:22px;color:#fff;font-family:inherit;cursor:pointer;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}.tile:hover{border-color:#fbbf24;transform:translateY(-2px)}.tile{transition:.2s}.tile.t1{background:linear-gradient(150deg,#065f46,#022c22);border-color:#10b981;box-shadow:0 0 22px rgba(16,185,129,.45)}.tile.t2{background:linear-gradient(150deg,#7f1d1d,#450a0a);border-color:#ef4444;box-shadow:0 0 22px rgba(239,68,68,.5)}.tile.t3{background:linear-gradient(150deg,#92400e,#451a03);border-color:#f59e0b;box-shadow:0 0 22px rgba(245,158,11,.5)}.tile.t4{background:linear-gradient(150deg,#1e3a8a,#172554);border-color:#3b82f6;box-shadow:0 0 22px rgba(59,130,246,.5)}.tile.t5{background:linear-gradient(150deg,#14532d,#052e16);border-color:#22c55e;box-shadow:0 0 22px rgba(34,197,94,.45)}.tile.t6{background:linear-gradient(150deg,#581c87,#2e1065);border-color:#a855f7;box-shadow:0 0 22px rgba(168,85,247,.5)}.tile small{color:#e7e5e4}.tile .bigtitle{font-size:30px}.tile.t7{background:linear-gradient(150deg,#155e75,#082f49);border-color:#06b6d4;box-shadow:0 0 22px rgba(6,182,212,.5)}.tile .dealogo{width:82px;height:82px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(251,191,36,.8))}.tile .tic{font-size:44px}.tile b{font-size:19px}.tile small{color:#fca5a5;line-height:1.8}.pageOverlay{display:none;position:fixed;inset:0;background:#0d0a0b;z-index:105;overflow-y:auto}.pageOverlay.open{display:block}@media(max-width:600px){.tiles{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><div class="wrap">
 
 <section class="hero" id="home"><div class="userwrap"><button class="userbtn" id="userBtn" onclick="toggleUserMenu(event)" aria-haspopup="menu"><span class="useravatar" id="userAvatar">👤</span><span id="userBtnName">کاربر / ورود</span><span id="userCaret" style="display:none">▾</span></button><button class="notifbtn" id="notifBtn" onclick="openNotifs()" aria-label="اعلان‌ها">🔔<span class="notifbadge" id="notifBadge" style="display:none"></span></button></div>
@@ -212,12 +212,13 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 
 
 <div class="tiles">
-<button class="tile t1" onclick="openPage('qr')"><span class="tic">📱</span><b>اتاق QR</b><small>پخش نقش و گرداننده هوشمند</small></button>
-<button class="tile t2" onclick="openDeal()"><span class="tic">🎴</span><b class="bigtitle">پخش نقش</b><small>برحسب سناریو، مثل اپ</small></button>
-<button class="tile t3" onclick="openLeague()"><span class="tic">🏆</span><b>تورنومنت و لیگ</b><small>جدول و براکت حذفی</small></button>
 <button class="tile t4" onclick="openPage('catalog')"><span class="tic">📍</span><b>پیج‌های مافیا سراسر کشور</b><small>جستجو، منتخب تهران و رتبه‌بندی</small></button>
+<button class="tile t2" onclick="openDeal()"><img class="dealogo" src="assets/logo.webp" alt="لوگوی پخش نقش"><b class="bigtitle">پخش نقش</b><small>برحسب سناریو، مثل اپ</small></button>
+<button class="tile t3" onclick="openLeague('knockout')"><span class="tic">🥊</span><b>تورنومنت</b><small>براکت حذفی</small></button>
+<button class="tile t1" onclick="openLeague('league')"><span class="tic">🏆</span><b>لیگ</b><small>همه با همه + جدول امتیاز</small></button>
 <button class="tile t5" onclick="openPage('beginner')"><span class="tic">🎓</span><b>مسیر تازه‌کار</b><small>سه قدم تا اولین بازی</small></button>
 <button class="tile t6" onclick="openLearn('behavior')"><span class="tic">📚</span><b>دانشگاه مافیا</b><small>رفتارشناسی، واژه‌نامه، سؤالات متداول</small></button>
+<button class="tile t7" onclick="openPage('qr')"><span class="tic">📱</span><b>اتاق QR</b><small>🚧 در دست ساخت — به‌زودی</small></button>
 </div>
 
 <div class="socials">
@@ -391,7 +392,7 @@ function applyView(st){
   else if(st.view==='beginner')openBeginner(st.key,{push:false});
   else if(st.view==='page')openPage(st.page,{push:false});
   else if(st.view==='deal')openDeal({push:false});
-  else if(st.view==='league')openLeague({push:false});
+  else if(st.view==='league')openLeague(st.mode||'league',{push:false});
   else if(st.view==='notifs')openNotifs({push:false});
   else if(st.view==='profile')openAuth({push:false});
   else if(st.view==='settings')openSettings({push:false});
