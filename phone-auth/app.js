@@ -397,7 +397,7 @@ async function adminToken(env){
   if(adminTok&&adminExp>Date.now()+60000)return adminTok;
   const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
   const now=Math.floor(Date.now()/1000);
-  const input=base64Url(JSON.stringify({alg:"RS256",typ:"JWT"}))+"."+base64Url(JSON.stringify({iss:sa.client_email,scope:"https://www.googleapis.com/auth/datastore",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600}));
+  const input=base64Url(JSON.stringify({alg:"RS256",typ:"JWT"}))+"."+base64Url(JSON.stringify({iss:sa.client_email,scope:"https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600}));
   const signer=crypto.createSign("RSA-SHA256");signer.update(input);
   const jwt=input+"."+base64Url(signer.sign(sa.private_key));
   const res=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion:jwt}).toString()});
@@ -431,13 +431,22 @@ async function setPassword(req,res,env){
   const cur=await firestoreDoc(auth.uid,String(body.idToken),"GET");
   const prof=cur.ok?profileFromDoc(cur.data,auth.phone):{};
   const email=(prof.email&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(prof.email))?prof.email:synthEmail(username);
-  const up=await identity(env,"accounts:update",{idToken:String(body.idToken),email,password,returnSecureToken:true});
+  // Admin update (service account): client accounts:update is blocked by
+  // email-change verification for phone/custom-token users.
+  let up;
+  try{
+    const tok=await adminToken(env);
+    const r=await fetch("https://identitytoolkit.googleapis.com/v1/projects/gen-lang-client-0958476640/accounts:update",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({localId:auth.uid,email,password,emailVerified:true})});
+    up={status:r.status,ok:r.ok,data:await r.json().catch(()=>({}))};
+  }catch(e){up={status:0,ok:false,data:{error:{message:String(e.message||e)}}}}
   if(!up.ok){
     const m=(up.data.error&&up.data.error.message)||"";
-    if(m.includes("EMAIL_EXISTS"))return sendJson(res,409,{error:"این ایمیل/نام کاربری روی حساب دیگری ثبت شده است",code:"email-exists"});
+    if(m.includes("EMAIL_EXISTS")||m.includes("already exists"))return sendJson(res,409,{error:"این ایمیل/نام کاربری روی حساب دیگری ثبت شده است",code:"email-exists"});
     console.error("set password failed",up.status,m);
     return sendJson(res,502,{error:"ثبت رمز انجام نشد",code:"identity-"+up.status,detail:m});
   }
+  const relogin=await identity(env,"accounts:signInWithPassword",{email,password,returnSecureToken:true});
+  if(relogin.ok)up.data={idToken:relogin.data.idToken,refreshToken:relogin.data.refreshToken,expiresIn:relogin.data.expiresIn};
   const fields={username:{stringValue:username},email:{stringValue:email},updatedAt:{timestampValue:new Date().toISOString()}};
   await firestoreDoc(auth.uid,up.data.idToken||String(body.idToken),"PATCH",fields,Object.keys(fields));
   return sendJson(res,200,{ok:true,username,email,uid:auth.uid,idToken:up.data.idToken,refreshToken:up.data.refreshToken,expiresIn:Number(up.data.expiresIn||3600)});
