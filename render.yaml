@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: mafiayab
+    env: static
+    buildCommand: ""
+    staticPublishPath: ./mafiayab-site
