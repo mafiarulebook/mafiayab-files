@@ -114,9 +114,9 @@ footer{text-align:center;color:#a88;padding:24px}
 .sidechips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .sidechip{background:#3f1d24;color:#fff;border:1px solid #7f1d1d;border-radius:999px;padding:6px 14px;font-family:inherit;cursor:pointer}
 .sidechip.on{background:#f59e0b;color:#111;font-weight:900}
-.bankgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
-.bankitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:14px;text-align:right;color:#fff;font-family:inherit;cursor:pointer}
-.bankitem:hover{border-color:#e11d48}.bankitem b{display:block;margin-bottom:4px}.bankitem small{color:#fca5a5}
+.bankgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}@media(max-width:700px){.bankgrid{grid-template-columns:repeat(5,1fr);gap:6px}.bankitem{padding:8px 3px!important;border-radius:12px}.bankthumb{width:100%!important;height:auto!important;aspect-ratio:1}.bankitem b{font-size:12px!important;line-height:1.6}.bankitem b small{display:block;font-size:10px}.bankitem>small{font-size:11px!important}}
+.bankitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:10px;text-align:center;color:#fff;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.bankitem:hover{border-color:#e11d48}.bankitem b{display:block;margin-bottom:4px;font-size:17px;text-align:center}.bankitem small{color:#fca5a5;font-size:13px;text-align:center}
 .rolebig{border-radius:24px;padding:22px;text-align:center;border:2px solid}
 .rolebig img{width:170px;height:170px;object-fit:cover;border-radius:20px;border:2px solid #fbbf24;background:#fff}
 .rolebig h2{margin:12px 0 4px;font-size:30px}.rolebig p{line-height:2;text-align:right;color:#f3e2e6}
@@ -162,11 +162,11 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 .notifpanel h3{margin:0 0 4px;font-size:20px}.notifitem{display:flex;gap:12px;background:#12090b;border:1px solid #3f1d24;border-radius:16px;padding:14px;margin:10px 0;text-align:right;width:100%;color:#fff;font-family:inherit;cursor:pointer}
 .notifitem.unread{border-color:#f59e0b}.notifitem .nic{font-size:26px}.notifitem b{display:block;margin-bottom:4px}.notifitem p{margin:0;color:#e7d5d9;line-height:1.9;font-size:14px}.notifitem small{color:#fca5a5}
 /* user menu + settings (SMS.ir style) */
-.userwrap{position:absolute;top:14px;inset-inline-start:14px;z-index:5;display:flex;gap:8px;align-items:center}
+.userwrap{position:absolute;top:14px;right:14px;left:14px;z-index:5;display:flex;justify-content:space-between;align-items:center;pointer-events:none}.userwrap>*{pointer-events:auto}
 .userwrap .userbtn{position:static;display:flex;align-items:center;gap:8px}
 .userwrap .notifbtn{position:relative;top:auto;inset-inline-end:auto}
 .useravatar{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff1f2;border:2px solid #fbbf24;display:grid;place-items:center;font-size:16px;flex:none}
-.usermenu{display:none;position:absolute;top:58px;inset-inline-start:14px;z-index:6;background:#1a1114;border:1px solid #7f1d1d;border-radius:18px;padding:10px;min-width:240px;box-shadow:0 18px 50px rgba(0,0,0,.6);text-align:right}
+.usermenu{display:none;position:absolute;top:58px;right:14px;z-index:6;background:#1a1114;border:1px solid #7f1d1d;border-radius:18px;padding:10px;min-width:240px;box-shadow:0 18px 50px rgba(0,0,0,.6);text-align:right}
 .usermenu.open{display:block}
 .usermenu .umhead{padding:10px 12px;border-bottom:1px solid #3f1d24;margin-bottom:6px}
 .usermenu .umhead small{color:#fca5a5;display:block}
@@ -182,7 +182,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 .bigavatar{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #e11d48;background:#3f1d24;display:grid;place-items:center;font-size:52px;margin:0 auto}
 .switchrow{display:flex;justify-content:space-between;align-items:center;gap:14px;background:#12090b;border:1px solid #3f1d24;border-radius:16px;padding:14px 16px;margin:10px 0}
 .switchrow input{width:24px;height:24px;accent-color:#e11d48;flex:none}
-.bankthumb{width:64px;height:64px;object-fit:cover;border-radius:12px;display:block;margin:0 auto 6px}
+.bankthumb{width:118px;height:118px;max-width:100%;object-fit:cover;border-radius:12px;display:block;margin:0 auto 8px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.tile{aspect-ratio:1;background:linear-gradient(160deg,#2a0d12,#12090b);border:1px solid #7f1d1d;border-radius:22px;color:#fff;font-family:inherit;cursor:pointer;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}.tile:hover{border-color:#fbbf24}.tile .tic{font-size:44px}.tile b{font-size:19px}.tile small{color:#fca5a5;line-height:1.8}.pageOverlay{display:none;position:fixed;inset:0;background:#0d0a0b;z-index:105;overflow-y:auto}.pageOverlay.open{display:block}@media(max-width:600px){.tiles{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><div class="wrap">
 
@@ -377,6 +377,7 @@ const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 // --- browser back/forward (History API): every overlay/view is a history entry ---
 let navDepth=0,navApplying=false;
 function pushView(state,hash){if(navApplying)return;navDepth++;try{history.pushState(Object.assign({},state,{depth:navDepth}),'',hash||location.hash)}catch(e){}}
+function captureReturn(){try{const st=history.state||{};const ov=document.getElementById('bankOverlay');const upd=Object.assign({},st,{scroll:ov?ov.scrollTop:0,winScroll:window.scrollY});if(st.view==='bank'){upd.side=(typeof bankSide!=='undefined'?bankSide:'همه');const bs=document.getElementById('bankSearch');upd.search=bs?bs.value:''}history.replaceState(upd,'',location.href)}catch(e){}}
 function hideOverlays(){['qrOverlay','catalogOverlay','beginnerOverlay','detailOverlay','bankOverlay','learnOverlay','playOverlay','notifOverlay','settingsOverlay','profileOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
 function backView(){if(navDepth>0)history.back();else hideOverlays()}
 function closeView(views){const st=history.state;if(st&&views.indexOf(st.view)>=0&&navDepth>0)history.back();else hideOverlays()}
@@ -384,11 +385,11 @@ function applyView(st){
  navApplying=true;
  try{
   hideOverlays();
-  if(!st||st.view==='section'||st.view==='home'){openId=null;const t=st&&st.section&&document.getElementById(st.section);if(t)t.scrollIntoView({block:'start'});if(st&&st.section)setActive(st.section)}
+  if(!st||st.view==='section'||st.view==='home'){openId=null;if(st&&st.winScroll!=null)window.scrollTo(0,st.winScroll);else{const t=st&&st.section&&document.getElementById(st.section);if(t)t.scrollIntoView({block:'start'})}if(st&&st.section)setActive(st.section)}
   else if(st.view==='detail'){if(st.handle)openCatalogDetail(st.handle,{push:false});else if(st.id)openDetail(st.id,{push:false})}
-  else if(st.view==='bank')openBank(st.tab,{push:false});
+  else if(st.view==='bank'){if(st.side)bankSide=st.side;const bs=document.getElementById('bankSearch');if(bs&&st.search!=null)bs.value=st.search;openBank(st.tab,{push:false,scroll:st.scroll||0})}
   else if(st.view==='role')openRoleByName(st.name,st.scenario,{push:false});
-  else if(st.view==='scenario')openScenarioByTitle(st.title,{push:false});
+  else if(st.view==='scenario')openScenarioByTitle(st.title,{push:false,scroll:st.scroll||0});
   else if(st.view==='mvrole')openMvByName(st.name,{push:false});
   else if(st.view==='learn')openLearn(st.tab,{push:false});
   else if(st.view==='beginner')openBeginner(st.key,{push:false});
@@ -641,7 +642,7 @@ async function loadBank(){
  if(document.getElementById('bankOverlay').classList.contains('open'))drawBank();
 })();return bankPromise;
 }
-function openBank(tab,opts){bankTab=tab||'roles';hideOverlays();document.getElementById('bankOverlay').classList.add('open');document.getElementById('bankOverlay').scrollTop=0;document.body.style.overflow='hidden';loadBank();drawBank();if(!opts||opts.push!==false)pushView({view:'bank',tab:bankTab},'#bank-'+bankTab)}
+function openBank(tab,opts){bankTab=tab||'roles';hideOverlays();const ov=document.getElementById('bankOverlay');ov.classList.add('open');document.body.style.overflow='hidden';loadBank();drawBank();ov.scrollTop=(opts&&opts.scroll)||0;requestAnimationFrame(()=>{ov.scrollTop=(opts&&opts.scroll)||0});if(!opts||opts.push!==false)pushView({view:'bank',tab:bankTab},'#bank-'+bankTab)}
 function closeBank(){closeView(['bank','role','scenario','mvrole'])}
 function setBankTab(t){if(bankTab!==t){bankTab=t;drawBank();pushView({view:'bank',tab:t},'#bank-'+t)}}
 function setBankSide(sd){bankSide=sd;drawBank()}
@@ -664,14 +665,14 @@ function drawBank(){
   chips.innerHTML=sides.map(sd=>`<button class="sidechip${bankSide===sd?' on':''}" onclick="setBankSide('${sd}')">${sd}</button>`).join('');
   if(!bankRoles){body.innerHTML='<p class="lead">در حال بارگذاری بانک نقش‌ها…</p>';return}
   const hits=bankRoles.filter(r=>(bankSide==='همه'||r.side===bankSide)&&(!q||normFa(r.name+' '+r.scenario+' '+r.side).includes(q)));
-  body.innerHTML=`<p class="lead">${fa(hits.length)} نقش پیدا شد${hits.length>120?' — ۱۲۰ تای اول نشان داده می‌شود؛ جستجو را دقیق‌تر کن':''}</p>
-   <div class="bankgrid">${hits.slice(0,120).map(r=>`<button class="bankitem" onclick="openRoleByName('${escH(r.name).replace(/'/g,"\\'")}','${escH(r.scenario).replace(/'/g,"\\'")}')">${rolePhoto(r,'bankthumb')}<b>${escH(r.name)}${r.scenario?' <small>('+escH(r.scenario)+')</small>':''}</b><small>${escH(r.side)}</small></button>`).join('')||'<p class="lead">نقشی پیدا نشد.</p>'}</div>`;
+  body.innerHTML=`<p class="lead">${fa(hits.length)} نقش پیدا شد — همه نشان داده می‌شود</p>
+   <div class="bankgrid">${hits.map(r=>`<button class="bankitem" onclick="openRoleByName('${escH(r.name).replace(/'/g,"\\'")}','${escH(r.scenario).replace(/'/g,"\\'")}')">${rolePhoto(r,'bankthumb')}<b>${escH(r.name)}${r.scenario?' <small>('+escH(r.scenario)+')</small>':''}</b><small>${escH(r.side)}</small></button>`).join('')||'<p class="lead">نقشی پیدا نشد.</p>'}</div>`;
  }else if(bankTab==='multiverse'){
   chips.innerHTML='';
   if(!bankMultiverse){body.innerHTML='<p class="lead">در حال بارگذاری بانک مولتی‌ورس…</p>';return}
   const hits=bankMultiverse.filter(r=>!q||normFa((r.nameFa||'')+' '+(r.nameEn||'')+' '+(r.info||'')).includes(q)||(r.nameEn||'').toLowerCase().includes(document.getElementById('bankSearch').value.trim().toLowerCase()));
-  body.innerHTML=`<p class="lead">${fa(hits.length)} نقش مولتی‌ورس پیدا شد${hits.length>120?' — ۱۲۰ تای اول نشان داده می‌شود؛ جستجو را دقیق‌تر کن':''}</p>
-   <div class="bankgrid">${hits.slice(0,120).map(r=>`<button class="bankitem" onclick="openMvByName('${escH(r.nameEn).replace(/'/g,"\\'")}')"><b>${escH(r.nameFa||r.nameEn)}</b><small dir="ltr">${escH(r.nameEn)}</small></button>`).join('')||'<p class="lead">نقشی پیدا نشد.</p>'}</div>`;
+  body.innerHTML=`<p class="lead">${fa(hits.length)} نقش مولتی‌ورس پیدا شد — همه نشان داده می‌شود</p>
+   <div class="bankgrid">${hits.map(r=>`<button class="bankitem" onclick="openMvByName('${escH(r.nameEn).replace(/'/g,"\\'")}')"><b>${escH(r.nameFa||r.nameEn)}</b><small dir="ltr">${escH(r.nameEn)}</small></button>`).join('')||'<p class="lead">نقشی پیدا نشد.</p>'}</div>`;
  }else{
   chips.innerHTML='';
   if(!bankScenarios){body.innerHTML='<p class="lead">در حال بارگذاری سناریوها…</p>';return}
@@ -681,6 +682,7 @@ function drawBank(){
  }
 }
 function openRoleCard(r,opts){
+ if(!opts||opts.push!==false)captureReturn();
  openBank('roles',{push:false});
  if(!opts||opts.push!==false)pushView({view:'role',name:r.name,scenario:r.scenario||''},'#role');
  const cls=r.side==='مافیا'?'mafia':(r.side==='شهروند'?'cit':'ind');
@@ -700,7 +702,7 @@ function openRoleCard(r,opts){
   const el=document.getElementById('roleGuideExtra');
   if(el&&gr)el.innerHTML=`${gr.ability&&!(r.description||'').includes(gr.ability.slice(0,30))?`<p><b>توانایی در راهنمای سناریو:</b> ${escH(gr.ability)}</p>`:''}${gr.tip?`<p>💡 <b>نکته:</b> ${escH(gr.tip)}</p>`:''}${gr.mistake?`<p>⚠️ <b>اشتباه رایج:</b> ${escH(gr.mistake)}</p>`:''}`;
  });
- document.getElementById('bankOverlay').scrollTop=0;
+ document.getElementById('bankOverlay').scrollTop=(opts&&opts.scroll)||0;
 }
 async function openRoleByName(name,scenario,opts){
  await loadBank();
@@ -708,6 +710,7 @@ async function openRoleByName(name,scenario,opts){
  if(r)openRoleCard(r,opts);else openBank('roles',opts);
 }
 function openMvCard(r,opts){
+ if(!opts||opts.push!==false)captureReturn();
  openBank('multiverse',{push:false});
  if(!opts||opts.push!==false)pushView({view:'mvrole',name:r.nameEn},'#mvrole');
  document.getElementById('bankBody').innerHTML=`
@@ -718,18 +721,26 @@ function openMvCard(r,opts){
    ${r.textFa?`<p>${escH(r.textFa)}</p>`:''}
    ${r.textEn?`<p dir="ltr" style="text-align:left">${escH(r.textEn)}</p>`:''}
   </div>`;
- document.getElementById('bankOverlay').scrollTop=0;
+ document.getElementById('bankOverlay').scrollTop=(opts&&opts.scroll)||0;
 }
 async function openMvByName(name,opts){await loadBank();const r=(bankMultiverse||[]).find(x=>x.nameEn===name);if(r)openMvCard(r,opts);else openBank('multiverse',opts)}
 function openScenarioCard(sc,opts){
+ if(!opts||opts.push!==false)captureReturn();
  openBank('scenarios',{push:false});
  if(!opts||opts.push!==false)pushView({view:'scenario',title:sc.title},'#scenario');
+ const sideCount={};sc.roles.forEach(n=>{const r=(bankRoles||[]).find(x=>x.name===n&&x.scenario===sc.title)||(bankRoles||[]).find(x=>x.name===n);if(r)sideCount[r.side]=(sideCount[r.side]||0)+1});
+ const comp=Object.keys(sideCount).map(k=>fa(sideCount[k])+' '+k).join('، ');
  document.getElementById('bankBody').innerHTML=`
   <button class="backbtn" onclick="backView()">← همه‌ی سناریوها</button>
   <div class="detaildesc"><h2 style="margin-top:0">🎬 ${escH(sc.title)}</h2>
+  <div id="scenarioGuide"><p class="lead">در حال بارگذاری توضیحات سناریو…</p></div>
+  ${comp?`<p><b>ترکیب نقش‌ها:</b> ${escH(comp)}</p>`:''}
   <p class="lead">${fa(sc.roles.length)} نقش در این سناریو؛ روی هر نقش بزن تا کارتش باز شود:</p>
   <div class="chips">${sc.roles.map(n=>`<button class="rchip" onclick="openRoleByName('${escH(n).replace(/'/g,"\\'")}','${escH(sc.title).replace(/'/g,"\\'")}')">${escH(n)}</button>`).join('')}</div></div>`;
- document.getElementById('bankOverlay').scrollTop=0;
+ document.getElementById('bankOverlay').scrollTop=(opts&&opts.scroll)||0;
+ loadGuidesData().then(gs=>{const el=document.getElementById('scenarioGuide');if(!el)return;const g=(gs||[]).find(x=>x.titleFa===sc.title);
+  if(g&&(g.intro||g.generalTips)){el.innerHTML=`<h3>📖 توضیحات سناریو</h3>${(g.intro||'').split(/\n+/).filter(Boolean).map(p=>`<p>${escH(p)}</p>`).join('')}${g.generalTips?`<h3>🎙️ نکته‌های گردانندگی</h3>${String(g.generalTips).split(/\n+/).filter(Boolean).map(p=>`<p>${escH(p)}</p>`).join('')}`:''}`}
+  else el.innerHTML=`<h3>📖 توضیحات سناریو</h3><p>سناریوی «${escH(sc.title)}» با ${fa(sc.roles.length)} نقش${comp?' ('+escH(comp)+')':''} در بانک مافیایاب ثبت شده است؛ توضیحات کامل هر نقش با زدن روی اسمش باز می‌شود.</p>`});
 }
 async function openScenarioByTitle(t,opts){await loadBank();const sc=(bankScenarios||[]).find(x=>x.title===t);if(sc)openScenarioCard(sc,opts)}
 document.getElementById('bankSearch').addEventListener('input',drawBank);
