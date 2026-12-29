@@ -202,6 +202,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <button class="umitem" onclick="closeUserMenu();openMyProfile()">👤 مشخصات من</button>
 <button class="umitem" onclick="closeUserMenu();openMyProfile();setTimeout(editProfile,80)">✏️ ویرایش مشخصات</button>
 <button class="umitem" onclick="closeUserMenu();openSettings()">⚙️ تنظیمات حساب کاربری</button>
+<button class="umitem" id="adminMenuBtn" style="display:none" onclick="closeUserMenu();openAdmin()">🛠️ پنل ادمین</button>
 <button class="umitem danger" onclick="closeUserMenu();logoutAuth()">↩️ خروج</button>
 </div><img class="herologo" src="assets/logo.webp" alt="لوگوی مافیایاب"><div class="logo">مافیا<span>یاب</span></div>
 <div class="slogan">شب که میشه، شهر بیدار میشه…</div>
@@ -235,7 +236,12 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <a href="https://instagram.com/mafiarulebook" target="_blank" rel="noopener">📷 اینستاگرام</a>
 <span>💬 واتس‌اپ (به‌زودی)</span><a href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">🛍️ دانلود از بازار</a><a href="https://myket.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">📱 دانلود از مایکت</a><a href="https://www.youtube.com/@Mafia.rulebook" target="_blank" rel="noopener">▶️ یوتیوب</a>
 </div>
-<footer>مافیایاب — بانک نقش، سناریو و کاتالوگ مافیا ایران<br>design by mafiarulebook</footer>
+<footer>مافیایاب — بانک نقش، سناریو و کاتالوگ مافیا ایران<br>design by mafiarulebook<div id="visitCounter" style="margin-top:10px;color:#fca5a5">👁️ شمارنده بازدید…</div></footer>
+<div id="adminOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closeAdmin()">← بازگشت</button>
+<h2>🛠️ پنل <span>ادمین</span></h2>
+<p class="lead">آمار سایت مافیایاب — فقط برای مدیر سایت.</p>
+<div id="adminStats"><p class="lead">در حال خواندن آمار…</p></div>
+<button class="backbtn" onclick="closeAdmin()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
 <div id="qrOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
 <h2 id="qr">📱 اتاق <span>QR</span> — 🚧 در دست ساخت، به‌زودی</h2>
 <p class="lead">همه بخش‌های اتاق QR در دست ساخت‌اند و به‌زودی اضافه می‌شوند.</p>
@@ -403,7 +409,7 @@ const fa=n=>String(Number.isFinite(Number(n))?Number(n):0).replace(/\d/g,d=>'۰�
 let navDepth=0,navApplying=false;
 function pushView(state,hash){if(navApplying)return;const cur=history.state||{};if(cur.view===state.view&&((state.view==='bank'&&cur.tab===state.tab)||(state.view==='learn'&&cur.tab===state.tab)||(state.view==='section'&&cur.section===state.section)))return;if((state.view==='bank'&&cur.view==='bank')||(state.view==='learn'&&cur.view==='learn')){try{history.replaceState(Object.assign({},cur,state,{depth:navDepth}),'',hash||location.hash)}catch(e){}return}navDepth++;try{history.pushState(Object.assign({},state,{depth:navDepth}),'',hash||location.hash)}catch(e){}}
 function captureReturn(){try{const st=history.state||{};const ov=document.getElementById('bankOverlay');const upd=Object.assign({},st,{scroll:ov?ov.scrollTop:0,winScroll:window.scrollY});if(st.view==='bank'){upd.side=(typeof bankSide!=='undefined'?bankSide:'همه');const bs=document.getElementById('bankSearch');upd.search=bs?bs.value:''}history.replaceState(upd,'',location.href)}catch(e){}}
-function hideOverlays(){['qrOverlay','scenesOverlay','todayOverlay','rankingOverlay','pollsOverlay','catalogOverlay','beginnerOverlay','detailOverlay','bankOverlay','learnOverlay','playOverlay','notifOverlay','settingsOverlay','profileOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
+function hideOverlays(){['qrOverlay','scenesOverlay','todayOverlay','rankingOverlay','pollsOverlay','catalogOverlay','beginnerOverlay','detailOverlay','bankOverlay','learnOverlay','playOverlay','notifOverlay','settingsOverlay','profileOverlay','adminOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
 function backView(){if(navDepth>0)history.back();else hideOverlays()}
 function closeView(views){const st=history.state;if(st&&views.indexOf(st.view)>=0&&navDepth>0)history.back();else hideOverlays()}
 function applyView(st){
@@ -425,6 +431,7 @@ function applyView(st){
   else if(st.view==='notifs')openNotifs({push:false});
   else if(st.view==='profile')openAuth({push:false});
   else if(st.view==='settings')openSettings({push:false});
+  else if(st.view==='admin'&&typeof openAdmin==='function')openAdmin({push:false});
  }finally{navApplying=false}
  navDepth=(st&&st.depth)||0;
 }
@@ -1227,12 +1234,12 @@ function renderProfileSummary(p){const rows=[['👤 اسم',p.displayName],['�
 window.collapseProfile=function(p){window._prof={...(window._prof||{}),...p};renderProfileSummary(window._prof);$('profFormWrap').style.display='none';$('profSummaryWrap').style.display='block'};
 window.editProfile=function(){$('profSummaryWrap').style.display='none';$('profFormWrap').style.display='block';$('profMsg').textContent='';setTimeout(()=>$('profName').focus(),50)};
 function updateProfileView(p){if(profileHasData(p))collapseProfile(p);else{$('profFormWrap').style.display='block';$('profSummaryWrap').style.display='none'}}
-async function showUser(sess){const prof=await syncProfile(sess);
+async function showUser(sess){const ab=$('adminMenuBtn');if(ab)ab.style.display=(sess&&sess.uid==='PZUPpQ23Kyf1dzHkUBV69gfmxh03')?'block':'none';const prof=await syncProfile(sess);
   $('authLoggedOut').style.display='none';$('authLoggedIn').style.display='block';
   $('authTitle').textContent=prof.displayName?('سلام '+prof.displayName):'وارد شدی 🎉';window._prof=prof;setUserHeader(prof);$('profName').value=prof.displayName||'';$('profCity').value=prof.city||'';$('profAge').value=prof.age||'';$('profEmail').value=prof.email||'';$('profMafiaPage').value=prof.mafiaPage||'';$('profInstagram').value=prof.instagram||'';if($('profUsername'))$('profUsername').value=prof.username||'';updateProfileView(prof);loadFavorites(sess);
   $('authText').textContent='حسابت با اپلیکیشن یکی است و اطلاعاتت در فایربیس ذخیره می‌شود.';
   $('authUserInfo').textContent='📱 '+mask(prof.mobileNumber||sess.phone||'');}
-function showGuest(){$('authLoggedOut').style.display='block';$('authLoggedIn').style.display='none';
+function showGuest(){const ab=$('adminMenuBtn');if(ab)ab.style.display='none';$('authLoggedOut').style.display='block';$('authLoggedIn').style.display='none';
   $('authTitle').textContent='مهمان مافیایاب';{const n=$('userBtnName');if(n)n.textContent='کاربر / ورود';const c=$('userCaret');if(c)c.style.display='none';const av=$('userAvatar');if(av)av.textContent='👤';closeUserMenu()}
   $('authText').textContent='با شماره تلفن وارد شو؛ کد پیامکی می‌آید و همان حساب اپلیکیشن است. مهمان هم می‌توانی از بانک و کاتالوگ استفاده کنی.'}
 window.verifyAuthCode=async function(){const code=faNum($('authCode').value).replace(/\D/g,'');if(!pendingPhone){msg('اول کد پیامکی بگیر.');return}
@@ -1293,6 +1300,32 @@ window.disableAccount=async function(){if(!confirm('حسابت غیرفعال ش
 window.logoutAuth=async function(){localStorage.removeItem('mafiayabPhoneSession');window._prof=null;closeUserMenu();if(typeof hideOverlays==='function')hideOverlays();document.body.style.overflow='';showGuest()};
 window.openAuth=function(opts){if(typeof hideOverlays==='function')hideOverlays();const o=$('profileOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';if((!opts||opts.push!==false)&&typeof pushView==='function')pushView({view:'profile'},'#profile');setTimeout(()=>{const i=document.getElementById('authPhone');if(document.getElementById('authLoggedIn').style.display!=='none'&&$('profFormWrap').style.display!=='none')$('profName').focus({preventScroll:true});else if(i&&document.getElementById('authLoggedOut').style.display!=='none')i.focus({preventScroll:true})},120)};
 window.closeProfile=function(){if(typeof closeView==='function')closeView(['profile']);else{$('profileOverlay').classList.remove('open');document.body.style.overflow=''}};
+const faD=n=>String(Number(n)||0).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+window.openAdmin=async function(opts){let sess=sessNow();if(!sess){openAuth();return}
+ if(typeof hideOverlays==='function')hideOverlays();const o=$('adminOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';
+ if((!opts||opts.push!==false)&&typeof pushView==='function')pushView({view:'admin'},'#admin');
+ const box=$('adminStats');box.innerHTML='<p class="lead">در حال خواندن آمار…</p>';
+ try{sess=await ensureFresh(sess);const d=await api('/admin/stats',{idToken:sess.idToken});const v=d.visits||{};
+  const card=(ic,t,val,sub)=>'<div class="card"><div class="ic">'+ic+'</div><b>'+t+'</b><p style="font-size:26px;font-weight:900;color:#fbbf24">'+val+'</p><p>'+sub+'</p></div>';
+  box.innerHTML='<div class="grid">'
+   +card('👁️','بازدید کل',faD(v.total),'بازدیدکننده یکتا: '+faD(v.unique))
+   +card('🗓️','بازدید امروز',faD(v.today),'یکتای امروز: '+faD(v.todayUnique))
+   +card('👥','کاربرهای ثبت‌شده',faD(d.users),'حساب‌های سایت و اپ')
+   +card('⭐','امتیاز ستاره‌ای',faD(d.stars&&d.stars.votes),'میانگین: '+faD(d.stars&&d.stars.average))
+   +card('🗳️','رأی‌های رأی‌گیری',faD(d.polls),'در پنج دسته بهترین‌ها')
+   +card('👍','لایک / دیسلایک',faD(d.reactions&&d.reactions.likes)+' / '+faD(d.reactions&&d.reactions.dislikes),'روی '+faD(d.reactions&&d.reactions.items)+' آیتم')
+   +'</div><div class="chartbox"><h3>📈 بازدید ۷ روز اخیر</h3>'
+   +((v.days||[]).map(x=>'<div class="chartrow"><div class="chartnum">👁️</div><div><div class="chartlabel"><span dir="ltr">'+escHtml(x.date)+'</span><small>'+faD(x.total)+' بازدید — '+faD(x.unique)+' یکتا</small></div><div class="barwrap"><div class="barfill" style="width:'+Math.max(3,Math.round(100*(x.total||0)/Math.max(1,...(v.days||[]).map(y=>y.total||0))))+'%"></div></div></div></div>').join(''))
+   +'</div>';
+ }catch(e){box.innerHTML='<p class="lead">'+escHtml(e.message||'آمار خوانده نشد')+'</p>'}};
+window.closeAdmin=function(){if(typeof closeView==='function')closeView(['admin']);else{$('adminOverlay').classList.remove('open');document.body.style.overflow=''}};
+(function(){try{let vid=localStorage.getItem('mafiayab-voter-id')||'';
+ if(!/^v[a-z0-9]{10,40}$/.test(vid)){vid='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);localStorage.setItem('mafiayab-voter-id',vid)}
+ const counted=sessionStorage.getItem('mafiayab-visit-counted');
+ api('/visits',{visitorId:vid,count:!counted}).then(d=>{try{sessionStorage.setItem('mafiayab-visit-counted','1')}catch(e){}
+  const el=$('visitCounter');if(el)el.textContent='👁️ بازدید کل: '+faD(d.total)+' — امروز: '+faD(d.today)+' — بازدیدکننده یکتا: '+faD(d.unique);
+ }).catch(()=>{const el=$('visitCounter');if(el)el.style.display='none'});
+}catch(e){}})();
 (async function(){try{let sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null');if(!sess||!sess.uid){showGuest();return}
  sess=await ensureFresh(sess)
  await showUser(sess)}catch(e){localStorage.removeItem('mafiayabPhoneSession');showGuest()}})();

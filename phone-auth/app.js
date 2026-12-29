@@ -893,6 +893,90 @@ async function profileDisabled(env, uid, idToken) {
   } catch { return false; }
 }
 
+// --- visitor counter + admin panel (Azade only) ---
+const ADMIN_UID="PZUPpQ23Kyf1dzHkUBV69gfmxh03";
+const FS_DOC_PREFIX=FS_BASE.replace("https://firestore.googleapis.com/v1/","");
+const tehranDay=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const intField=(doc,k)=>Number(((doc&&doc.fields&&doc.fields[k]&&doc.fields[k].integerValue)||0));
+async function fsCommit(env,writes){
+  const tok=await adminToken(env);
+  const r=await fetch(FS_BASE+":commit",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({writes})});
+  if(!r.ok)throw new Error("firestore-"+r.status);
+  return r.json().catch(()=>({}));
+}
+const incWrite=(path,fields,incs)=>({update:{name:FS_DOC_PREFIX+"/"+path,fields},updateMask:{fieldPaths:Object.keys(fields)},updateTransforms:Object.entries(incs).map(([fieldPath,v])=>({fieldPath,increment:{integerValue:String(v)}}))});
+async function recordVisit(req,res,env){
+  const body=await readBody(req).catch(()=>({}));
+  const visitorId=String(body.visitorId||"").trim();
+  if(!/^v[a-z0-9]{10,40}$/.test(visitorId))return sendJson(res,400,{error:"شناسه بازدیدکننده درست نیست",code:"visitor-invalid"});
+  const day=tehranDay(),hash=crypto.createHash("sha256").update(visitorId).digest("hex").slice(0,40);
+  const now=new Date().toISOString();
+  try{
+    if(body.count===false){
+      const [counter,today]=await Promise.all([fsAdminGet(env,"site_stats/counter"),fsAdminGet(env,"site_stats/day-"+day)]);
+      return sendJson(res,200,{ok:true,total:intField(counter.data,"total"),unique:intField(counter.data,"unique"),
+        today:intField(today.data,"total"),todayUnique:intField(today.data,"unique"),date:day});
+    }
+    const [vSeen,dSeen]=await Promise.all([
+      fsAdminGet(env,"site_visitors/"+hash),
+      fsAdminGet(env,"site_visitor_days/"+day+"_"+hash)]);
+    const isNew=!vSeen.ok,isNewToday=!dSeen.ok;
+    const writes=[
+      incWrite("site_stats/counter",{updatedAt:{timestampValue:now}},{total:1,unique:isNew?1:0}),
+      incWrite("site_stats/day-"+day,{date:{stringValue:day},updatedAt:{timestampValue:now}},{total:1,unique:isNewToday?1:0}),
+      incWrite("site_visitors/"+hash,{lastSeen:{timestampValue:now},...(isNew?{firstSeen:{timestampValue:now}}:{})},{visits:1}),
+    ];
+    if(isNewToday)writes.push(incWrite("site_visitor_days/"+day+"_"+hash,{date:{stringValue:day},firstSeen:{timestampValue:now}},{visits:1}));
+    await fsCommit(env,writes);
+    const [counter,today]=await Promise.all([fsAdminGet(env,"site_stats/counter"),fsAdminGet(env,"site_stats/day-"+day)]);
+    return sendJson(res,200,{ok:true,total:intField(counter.data,"total"),unique:intField(counter.data,"unique"),
+      today:intField(today.data,"total"),todayUnique:intField(today.data,"unique"),date:day});
+  }catch(e){return sendJson(res,502,{error:"شمارنده بازدید انجام نشد",code:String(e.message||"visits")});}
+}
+async function countCollection(env,coll,sumFields){
+  const tok=await adminToken(env);let count=0;const sums={};(sumFields||[]).forEach(f=>sums[f]=0);
+  let pageToken="";
+  for(let i=0;i<20;i++){
+    const url=FS_BASE+"/"+coll+"?pageSize=300"+(pageToken?"&pageToken="+encodeURIComponent(pageToken):"");
+    const r=await fetch(url,{headers:{Authorization:"Bearer "+tok}});
+    if(r.status===404)break;
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error("firestore-"+r.status);
+    for(const doc of (d.documents||[])){count++;for(const f of (sumFields||[]))sums[f]+=intField(doc,f);}
+    pageToken=d.nextPageToken||"";if(!pageToken)break;
+  }
+  return {count,sums};
+}
+async function adminStats(req,res,env){
+  const body=await readBody(req);
+  const auth=body.idToken&&await verifyIdToken(env,String(body.idToken));
+  if(!auth)return sendJson(res,401,{error:"نشست ورود معتبر نیست؛ دوباره وارد شوید",code:"auth-invalid"});
+  if(auth.uid!==ADMIN_UID)return sendJson(res,403,{error:"این بخش فقط برای مدیر سایت است",code:"admin-only"});
+  try{
+    const day=tehranDay();
+    const [counter,today,users,stars,polls,likes,statsDocs]=await Promise.all([
+      fsAdminGet(env,"site_stats/counter"),fsAdminGet(env,"site_stats/day-"+day),
+      countCollection(env,"users"),countCollection(env,"cafe_votes",["stars"]),
+      countCollection(env,"poll_votes"),countCollection(env,"likes",["count","dislikeCount"]),
+      countCollection(env,"site_stats",["total","unique"])]);
+    // last 7 day docs
+    const days=[];
+    for(let i=0;i<7;i++){
+      const d=new Date(Date.now()-i*86400000);
+      const key=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+      const doc=await fsAdminGet(env,"site_stats/day-"+key);
+      days.push({date:key,total:doc.ok?intField(doc.data,"total"):0,unique:doc.ok?intField(doc.data,"unique"):0});
+    }
+    return sendJson(res,200,{ok:true,date:day,
+      visits:{total:intField(counter.data,"total"),unique:intField(counter.data,"unique"),
+        today:intField(today.data,"total"),todayUnique:intField(today.data,"unique"),days},
+      users:users.count,
+      stars:{votes:stars.count,average:stars.count?Math.round(stars.sums.stars/stars.count*100)/100:0},
+      polls:polls.count,
+      reactions:{items:likes.count,likes:likes.sums.count,dislikes:likes.sums.dislikeCount}});
+  }catch(e){return sendJson(res,502,{error:"خواندن آمار ادمین انجام نشد",code:String(e.message||"admin")});}
+}
+
 function createServer(env = process.env) {
   return http.createServer(async (req, res) => { res._req=req; if(req.method==="OPTIONS"){res.writeHead(204,corsHeaders(req));return res.end();}
     try {
@@ -928,6 +1012,8 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/reactions/toggle") return await toggleReaction(req,res,env);
       if (req.method === "POST" && url.pathname === "/polls") return await getPolls(req,res,env);
       if (req.method === "POST" && url.pathname === "/polls/vote") return await votePoll(req,res,env);
+      if (req.method === "POST" && url.pathname === "/visits") return await recordVisit(req,res,env);
+      if (req.method === "POST" && url.pathname === "/admin/stats") return await adminStats(req,res,env);
       return sendJson(res, 404, { error: "not found" });
     } catch {
       return sendJson(res, 500, { error: "خطای سرور" });
