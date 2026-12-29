@@ -231,6 +231,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <button class="tile t7" onclick="openPage('qr')"><span class="tic">📱</span><b>اتاق QR</b><small>🚧 در دست ساخت — به‌زودی</small></button>
 <button class="tile t5" onclick="openPage('scenes')"><span class="tic">🎬</span><b>صحنه‌های جذاب در بازی مافیا</b><small>🚧 در دست ساخت — به‌زودی</small></button>
 <button class="tile t9" onclick="openPage('ranking')"><span class="tic">📊</span><b>رتبه‌بندی</b><small>سکو، جدول و نمودار محبوبیت کارت‌ها، پیج‌ها، کافه‌ها، نقش‌ها و سناریوها</small></button>
+<button class="tile t8" onclick="openPage('polls')"><span class="tic">🗳️</span><b>رأی‌گیری</b><small>بهترین سناریو، بازیکن، نقش، کافه و گرداننده — هرکس می‌تواند رأی بدهد</small></button>
 </div>
 
 <div class="socials">
@@ -272,6 +273,13 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div class="chartbox"><h3>☕ محبوبیت کافه‌ها</h3><div id="chartCafes"><p class="lead">در حال بارگذاری…</p></div></div>
 <div class="chartbox"><h3>🎭 محبوبیت نقش‌ها</h3><div id="chartRoles"><p class="lead">در حال بارگذاری…</p></div></div>
 <div class="chartbox"><h3>🎬 محبوبیت سناریوها</h3><div id="chartScenarios"><p class="lead">در حال بارگذاری…</p></div></div>
+<div class="chartbox"><h3>🏅 بهترین بازیکن‌ها (رأی‌گیری)</h3><div id="chartPlayers"><p class="lead">در حال بارگذاری…</p></div></div>
+<div class="chartbox"><h3>🎙️ بهترین گرداننده‌ها (رأی‌گیری)</h3><div id="chartModerators"><p class="lead">در حال بارگذاری…</p></div></div>
+<button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
+<div id="pollsOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
+<h2>🗳️ رأی‌گیری <span>بهترین‌ها</span></h2>
+<p class="lead">در هر دسته یک رأی داری؛ هر وقت خواستی رأیت را عوض کن. نتیجه‌ها همان لحظه در رتبه‌بندی و نمودارها حساب می‌شوند. مهمان هم می‌تواند رأی بدهد.</p>
+<div id="pollCats"><p class="lead">در حال بارگذاری رأی‌گیری…</p></div>
 <button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
 <div id="catalogOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
 <h2 id="tonight">📍 پیج‌های مافیا <span>در سراسر ایران</span></h2>
@@ -397,7 +405,7 @@ const fa=n=>String(Number.isFinite(Number(n))?Number(n):0).replace(/\d/g,d=>'۰�
 let navDepth=0,navApplying=false;
 function pushView(state,hash){if(navApplying)return;const cur=history.state||{};if(cur.view===state.view&&((state.view==='bank'&&cur.tab===state.tab)||(state.view==='learn'&&cur.tab===state.tab)||(state.view==='section'&&cur.section===state.section)))return;if((state.view==='bank'&&cur.view==='bank')||(state.view==='learn'&&cur.view==='learn')){try{history.replaceState(Object.assign({},cur,state,{depth:navDepth}),'',hash||location.hash)}catch(e){}return}navDepth++;try{history.pushState(Object.assign({},state,{depth:navDepth}),'',hash||location.hash)}catch(e){}}
 function captureReturn(){try{const st=history.state||{};const ov=document.getElementById('bankOverlay');const upd=Object.assign({},st,{scroll:ov?ov.scrollTop:0,winScroll:window.scrollY});if(st.view==='bank'){upd.side=(typeof bankSide!=='undefined'?bankSide:'همه');const bs=document.getElementById('bankSearch');upd.search=bs?bs.value:''}history.replaceState(upd,'',location.href)}catch(e){}}
-function hideOverlays(){['qrOverlay','todayOverlay','rankingOverlay','catalogOverlay','beginnerOverlay','detailOverlay','bankOverlay','learnOverlay','playOverlay','notifOverlay','settingsOverlay','profileOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
+function hideOverlays(){['qrOverlay','todayOverlay','rankingOverlay','pollsOverlay','catalogOverlay','beginnerOverlay','detailOverlay','bankOverlay','learnOverlay','playOverlay','notifOverlay','settingsOverlay','profileOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
 function backView(){if(navDepth>0)history.back();else hideOverlays()}
 function closeView(views){const st=history.state;if(st&&views.indexOf(st.view)>=0&&navDepth>0)history.back();else hideOverlays()}
 function applyView(st){
@@ -422,7 +430,7 @@ function applyView(st){
  }finally{navApplying=false}
  navDepth=(st&&st.depth)||0;
 }
-function openPage(page,opts){if(page==='beginner'){openLearn('beginner',opts);return}hideOverlays();const o=document.getElementById(page+'Overlay');if(!o)return;o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';if(page==='today')drawToday();if(page==='ranking')drawCharts();if(!opts||opts.push!==false)pushView({view:'page',page:page},'#'+page)}
+function openPage(page,opts){if(page==='beginner'){openLearn('beginner',opts);return}hideOverlays();const o=document.getElementById(page+'Overlay');if(!o)return;o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';if(page==='today')drawToday();if(page==='ranking')drawCharts();if(page==='polls')drawPolls();if(!opts||opts.push!==false)pushView({view:'page',page:page},'#'+page)}
 function closePage(){closeView(['page'])}
 window.addEventListener('popstate',e=>applyView(e.state));
 try{history.replaceState({view:'section',section:(location.hash||'#home').slice(1),depth:0},'',location.href)}catch(e){}
@@ -538,6 +546,61 @@ function drawToday(){
  box.innerHTML=hits.length?hits.slice(0,todayShow).map(pageCardHtml).join(''):'<p class="lead">بازی‌ای با این جستجو پیدا نشد.</p>';
  const more=document.getElementById('todayMore');if(more)more.style.display=todayShow>=hits.length?'none':'';
 }
+
+// --- رأی‌گیری بهترین‌ها ---
+const POLL_DEFS=[
+ {cat:'scenario',icon:'🎬',title:'بهترین سناریو'},
+ {cat:'player',icon:'🏅',title:'بهترین بازیکن'},
+ {cat:'role',icon:'🎭',title:'بهترین نقش'},
+ {cat:'cafe',icon:'☕',title:'بهترین کافه'},
+ {cat:'moderator',icon:'🎙️',title:'بهترین گرداننده'}];
+let pollData={results:{},mine:{}};
+function pollCandidates(cat){
+ if(cat==='scenario')return (bankScenarios||[]).map(x=>({key:x.title,label:x.title}));
+ if(cat==='role'){const seen=new Set(),out=[];(bankRoles||[]).forEach(r=>{if(!seen.has(r.name)){seen.add(r.name);out.push({key:r.name,label:r.name,sub:r.scenario})}});return out}
+ if(cat==='cafe')return (catalogData||[]).filter(c=>String(c.type||'').includes('کافه')&&c.active!==false).map(c=>({key:normHandle(c.handle),label:c.title||c.handle,sub:(c.city||'')+' @'+c.handle}));
+ if(cat==='moderator'||cat==='player'){const seen=new Set(),out=[];(catalogData||[]).forEach(c=>{const m=String(c.moderator||'').trim();if(m&&!seen.has(m)){seen.add(m);out.push({key:m,label:m,sub:c.title||''})}});return out}
+ return [];
+}
+async function fetchPolls(){
+ let sess=null;try{sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null')}catch(e){}
+ const d=await api('/polls',{voterId,idToken:sess?sess.idToken:''});
+ if(d&&d.results)pollData=d;
+ return pollData;
+}
+async function drawPolls(){
+ const box=document.getElementById('pollCats');if(!box)return;
+ box.innerHTML='<p class="lead">در حال بارگذاری رأی‌گیری…</p>';
+ try{await Promise.all([loadBank(),catalogData?Promise.resolve():loadCatalog(),fetchPolls()])}catch(e){}
+ box.innerHTML=POLL_DEFS.map(def=>{
+  const res=(pollData.results&&pollData.results[def.cat])||[];
+  const mine=pollData.mine&&pollData.mine[def.cat];
+  const total=res.reduce((a,x)=>a+x.votes,0),max=Math.max(1,...res.map(x=>x.votes));
+  const bars=res.slice(0,10).map((x,i)=>`<div class="chartrow"><div class="chartnum">${fa(i+1)}</div><div><div class="chartlabel"><b>${escH(x.label)}</b><small>${fa(x.votes)} رأی • ${fa(total?Math.round(x.votes*100/total):0)}٪${mine&&mine.key===x.key?' • ✅ رأی تو':''}</small></div><div class="barwrap"><div class="barfill green" style="width:${Math.max(3,Math.round(x.votes*100/max))}%"></div></div></div></div>`).join('');
+  return `<div class="chartbox"><h3>${def.icon} رأی‌گیری ${def.title}</h3>
+  <p class="lead" style="margin:4px 0">${mine?'✅ رأی تو: <b>'+escH(mine.label)+'</b> — برای عوض کردنش، گزینه تازه را انتخاب کن.':'هنوز رأی نداده‌ای؛ جستجو کن و انتخاب کن.'} (${fa(total)} رأی تا حالا)</p>
+  <div class="searchbox"><input type="search" id="pollSearch-${def.cat}" placeholder="🔍 جستجو و انتخاب ${def.title}…" autocomplete="off" oninput="drawPollOptions('${def.cat}')"></div>
+  <div id="pollOptions-${def.cat}" style="margin:8px 0"></div>
+  ${bars||'<p class="lead">هنوز رأیی ثبت نشده — اولین نفر باش 🗳️</p>'}</div>`;
+ }).join('');
+}
+function drawPollOptions(cat){
+ const input=document.getElementById('pollSearch-'+cat),box=document.getElementById('pollOptions-'+cat);if(!input||!box)return;
+ const q=normFa(input.value);if(!q){box.innerHTML='';return}
+ const hits=pollCandidates(cat).filter(x=>normFa(x.label+' '+(x.sub||'')).includes(q)).slice(0,12);
+ let html=hits.map(x=>`<button class="bankbtn" style="margin:3px" onclick="votePoll('${cat}',decodeURIComponent('${encodeURIComponent(x.key)}'),decodeURIComponent('${encodeURIComponent(x.label)}'))">🗳️ ${escH(x.label)}${x.sub?' <small>('+escH(x.sub)+')</small>':''}</button>`).join('');
+ if(cat==='player'&&input.value.trim().length>=2&&!hits.some(x=>normFa(x.label)===q))
+  html+=`<button class="bankbtn" style="margin:3px" onclick="votePoll('player',decodeURIComponent('${encodeURIComponent(input.value.trim())}'),decodeURIComponent('${encodeURIComponent(input.value.trim())}'))">➕ ثبت «${escH(input.value.trim())}» به‌عنوان بازیکن</button>`;
+ box.innerHTML=html||'<p class="lead">گزینه‌ای پیدا نشد.</p>';
+}
+async function votePoll(cat,key,label){
+ let sess=null;try{sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null')}catch(e){}
+ try{const d=await api('/polls/vote',{category:cat,candidateKey:key,candidateLabel:label,voterId,idToken:sess?sess.idToken:''});
+  if(d&&d.results)pollData=d;drawPolls();
+ }catch(e){alert('ثبت رأی انجام نشد: '+(e.message||e))}
+}
+function pollVotes(cat,label){const r=((pollData.results||{})[cat]||[]).find(x=>x.key===label||x.label===label);return r?r.votes:0}
+
 function chartHtml(items,cls){
  if(!items.length)return '<p class="lead">هنوز امتیازی ثبت نشده است؛ با لایک، دیسلایک یا ستاره دادن، این نمودار ساخته می‌شود.</p>';
  const max=Math.max(...items.map(x=>Math.max(0,x.score)),1);
@@ -547,20 +610,29 @@ function chartHtml(items,cls){
  return podium+table+items.map((x,i)=>`<div class="chartrow"><div class="chartnum">${fa(i+1)}</div><div><div class="chartlabel"><b>${escH(x.label)}</b><small>${escH(x.meta||'')}</small></div><div class="barwrap"><div class="barfill ${cls||''}" style="width:${Math.max(3,Math.round(Math.max(0,x.score)*100/max))}%"></div></div></div></div>`).join('');
 }
 let chartData={roles:[],pages:[],scenarios:[],cards:[]};
-function reactItems(list){return list.filter(x=>(x.likeCount||0)+(x.dislikeCount||0)>0).slice(0,10).map(x=>({label:x.name,score:x.score,likes:x.likeCount||0,dislikes:x.dislikeCount||0,voters:(x.likeCount||0)+(x.dislikeCount||0),meta:'👍 '+fa(x.likeCount||0)+' • 👎 '+fa(x.dislikeCount||0)+' • 👥 '+fa((x.likeCount||0)+(x.dislikeCount||0))+' رأی‌دهنده'}))}
+function reactItems(list,cat){
+ const map={};
+ list.forEach(x=>{map[x.name]={label:x.name,score:x.score,likes:x.likeCount||0,dislikes:x.dislikeCount||0,voters:(x.likeCount||0)+(x.dislikeCount||0),poll:0}});
+ if(cat)((pollData.results||{})[cat]||[]).forEach(r=>{const m=map[r.label]||(map[r.label]={label:r.label,score:0,likes:0,dislikes:0,voters:0,poll:0});m.poll=r.votes;m.score+=r.votes;m.voters+=r.votes});
+ return Object.values(map).filter(x=>x.likes+x.dislikes+x.poll>0).sort((a,b)=>b.score-a.score||b.poll-a.poll).slice(0,10)
+  .map(x=>({...x,meta:'👍 '+fa(x.likes)+' • 👎 '+fa(x.dislikes)+(x.poll?' • 🗳️ '+fa(x.poll)+' رأی بهترین':'')+' • 👥 '+fa(x.voters)+' رأی‌دهنده'}));
+}
+function pollChartItems(cat){return ((pollData.results||{})[cat]||[]).slice(0,10).map(r=>({label:r.label,score:r.votes,likes:r.votes,dislikes:0,voters:r.votes,meta:'🗳️ '+fa(r.votes)+' رأی بهترین'}))}
 async function drawCharts(){
  const er=document.getElementById('chartRoles'),ep=document.getElementById('chartPages'),es=document.getElementById('chartScenarios'),ec=document.getElementById('chartCards'),ek=document.getElementById('chartCafes');if(!er)return;
+ try{await fetchPolls()}catch(e){}
  try{const d=await api('/reactions/top',{});if(d){chartData={roles:d.roles||[],pages:d.pages||[],scenarios:d.scenarios||[],cards:d.cards||[]};
   pageLikes={};window.pageReacts={};chartData.pages.forEach(x=>{pageLikes[normHandle(x.handle)]=x.score||0;pageReacts[normHandle(x.handle)]=x});}}catch(e){}
- er.innerHTML=chartHtml(reactItems(chartData.roles),'');
+ er.innerHTML=chartHtml(reactItems(chartData.roles,'role'),'');
  ec.innerHTML=chartHtml(reactItems(chartData.cards),'green');
- const mkPage=x=>({label:x.c.title||x.c.handle,score:x.score,likes:x.likeCount,dislikes:x.dislikeCount,voters:x.a.n+x.likeCount+x.dislikeCount,meta:(x.a.n?'⭐ '+fa(x.a.avg.toFixed(1))+' از '+fa(x.a.n)+' رأی ستاره':'بدون ستاره')+' • 👍 '+fa(x.likeCount)+' • 👎 '+fa(x.dislikeCount)+' • '+escH(x.c.city||'')});
- const allPages=(catalogData||[]).map(c=>{const a=agg(c);const r=(window.pageReacts||{})[ratingId(c)]||{};return{c,a,likeCount:r.likeCount||0,dislikeCount:r.dislikeCount||0,score:pageScore(c)}})
-  .filter(x=>x.a.n>0||x.likeCount+x.dislikeCount>0).sort((a,b)=>b.score-a.score||(b.c.followers||0)-(a.c.followers||0));
+ const mkPage=x=>({label:x.c.title||x.c.handle,score:x.score,likes:x.likeCount,dislikes:x.dislikeCount,voters:x.a.n+x.likeCount+x.dislikeCount+x.poll,meta:(x.a.n?'⭐ '+fa(x.a.avg.toFixed(1))+' از '+fa(x.a.n)+' رأی ستاره':'بدون ستاره')+' • 👍 '+fa(x.likeCount)+' • 👎 '+fa(x.dislikeCount)+' • '+escH(x.c.city||'')});
+ const allPages=(catalogData||[]).map(c=>{const a=agg(c);const r=(window.pageReacts||{})[ratingId(c)]||{};const pv=pollVotes('cafe',ratingId(c));return{c,a,likeCount:r.likeCount||0,dislikeCount:r.dislikeCount||0,poll:pv,score:pageScore(c)+pv}})
+  .filter(x=>x.a.n>0||x.likeCount+x.dislikeCount+x.poll>0).sort((a,b)=>b.score-a.score||(b.c.followers||0)-(a.c.followers||0));
  const isCafe=c=>String(c.type||'').includes('کافه');
  ep.innerHTML=chartHtml(allPages.filter(x=>!isCafe(x.c)).slice(0,10).map(mkPage),'blue');
  ek.innerHTML=chartHtml(allPages.filter(x=>isCafe(x.c)).slice(0,10).map(mkPage),'blue');
- es.innerHTML=chartHtml(reactItems(chartData.scenarios),'green');
+ es.innerHTML=chartHtml(reactItems(chartData.scenarios,'scenario'),'green');
+ const epl=document.getElementById('chartPlayers'),emo=document.getElementById('chartModerators');if(epl)epl.innerHTML=chartHtml(pollChartItems('player'),'green');if(emo)emo.innerHTML=chartHtml(pollChartItems('moderator'),'blue');
 }
 function drawRanking(){
  const list=document.getElementById('rankList');if(!list)return;

@@ -730,6 +730,60 @@ async function topRoleReactions(req,res,env){
   return sendJson(res,200,{ok:true,roles:roles.slice(0,50),pages:pages.slice(0,500),scenarios:scenarios.slice(0,100),cards:cards.slice(0,100)});
 }
 
+
+const POLL_CATS=["scenario","player","role","cafe","moderator"];
+async function pollIdentity(env,body){
+  if(body.idToken){const auth=await verifyIdToken(env,String(body.idToken));if(auth)return "u:"+auth.uid;}
+  const v=String(body.voterId||"").trim();
+  return /^v[a-z0-9]{10,40}$/.test(v)?"g:"+v:"";
+}
+async function pollResults(env,mineKey){
+  const tok=await adminToken(env);
+  const results={};POLL_CATS.forEach(c=>results[c]=[]);
+  const agg={};let mine={},pageToken="";
+  for(let i=0;i<10;i++){
+    const url=FS_BASE+"/poll_votes?pageSize=300"+(pageToken?"&pageToken="+encodeURIComponent(pageToken):"");
+    const r=await fetch(url,{headers:{Authorization:"Bearer "+tok}});
+    if(r.status===404)break;
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error("firestore-"+r.status);
+    for(const doc of (d.documents||[])){
+      const f=doc.fields||{};
+      const cat=f.category&&f.category.stringValue,key=f.candidateKey&&f.candidateKey.stringValue,label=f.candidateLabel&&f.candidateLabel.stringValue,voter=f.voterKey&&f.voterKey.stringValue;
+      if(!POLL_CATS.includes(cat)||!key||!label)continue;
+      const id=cat+"|"+key;
+      agg[id]=agg[id]||{key,label,votes:0};agg[id].votes++;agg[id].label=label;
+      if(mineKey&&voter===mineKey)mine[cat]={key,label};
+    }
+    pageToken=d.nextPageToken||"";if(!pageToken)break;
+  }
+  for(const id of Object.keys(agg)){const cat=id.split("|")[0];results[cat].push(agg[id]);}
+  POLL_CATS.forEach(c=>results[c].sort((a,b)=>b.votes-a.votes||a.label.localeCompare(b.label,"fa")));
+  return {results,mine};
+}
+async function getPolls(req,res,env){
+  const body=await readBody(req).catch(()=>({}));
+  const id=await pollIdentity(env,body);
+  try{const d=await pollResults(env,id);return sendJson(res,200,{ok:true,...d});}
+  catch(e){return sendJson(res,502,{error:"خواندن رأی‌گیری انجام نشد",code:String(e.message||"polls")});}
+}
+async function votePoll(req,res,env){
+  const body=await readBody(req);
+  const cat=String(body.category||""),key=String(body.candidateKey||"").trim().slice(0,120),label=String(body.candidateLabel||"").trim().slice(0,120);
+  if(!POLL_CATS.includes(cat)||!key||!label||/[<>]/.test(key+label))
+    return sendJson(res,400,{error:"رأی درست نیست",code:"poll-invalid"});
+  const voterKey=await pollIdentity(env,body);
+  if(!voterKey)return sendJson(res,400,{error:"شناسه رأی‌دهنده درست نیست",code:"poll-voter"});
+  const docId=cat+"_"+crypto.createHash("sha256").update(voterKey).digest("hex").slice(0,40);
+  const tok=await adminToken(env);
+  const fields={category:{stringValue:cat},candidateKey:{stringValue:key},candidateLabel:{stringValue:label},voterKey:{stringValue:voterKey},updatedAt:{timestampValue:new Date().toISOString()}};
+  const mask=Object.keys(fields).map(k=>"updateMask.fieldPaths="+k).join("&");
+  const r=await fetch(FS_BASE+"/poll_votes/"+docId+"?"+mask,{method:"PATCH",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({fields})});
+  if(!r.ok)return sendJson(res,502,{error:"ثبت رأی انجام نشد",code:"firestore-"+r.status});
+  const d=await pollResults(env,voterKey);
+  return sendJson(res,200,{ok:true,...d});
+}
+
 async function toggleReaction(req,res,env){
   const body=await readBody(req);const auth=body.idToken&&await verifyIdToken(env,String(body.idToken));
   if(!auth)return sendJson(res,401,{error:"برای امتیاز اول وارد حساب شو",code:"auth-invalid"});
@@ -857,6 +911,8 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/votes/delete") return await deleteVote(req,res,env);
       if (req.method === "POST" && url.pathname === "/reactions/top") return await topRoleReactions(req,res,env);
       if (req.method === "POST" && url.pathname === "/reactions/toggle") return await toggleReaction(req,res,env);
+      if (req.method === "POST" && url.pathname === "/polls") return await getPolls(req,res,env);
+      if (req.method === "POST" && url.pathname === "/polls/vote") return await votePoll(req,res,env);
       return sendJson(res, 404, { error: "not found" });
     } catch {
       return sendJson(res, 500, { error: "خطای سرور" });
