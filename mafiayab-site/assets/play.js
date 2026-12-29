@@ -98,7 +98,7 @@ function drawDealSetup(){
  <input class="playin" type="search" placeholder="🔍 جستجو در نقش‌های سناریو «${E(deal.scenario)}»…" value="${E(deal.poolQ||'')}" oninput="dealPoolSearch(this.value)">
  <div class="dealgrid" id="dealPool">${dealPoolHtml(names)}</div>
  <label class="playlab">➕ نقش اضافه از بانک (اختیاری)</label>
- <input class="playin" id="dealExtraSearch" type="search" placeholder="جستجوی نقش در بانک ۴۲۱ نقش…" oninput="dealExtraResults(this.value)">
+ <input class="playin" id="dealExtraSearch" type="search" placeholder="جستجوی نقش در بانک ۴۳۲ نقش…" oninput="dealExtraResults(this.value)">
  <div id="dealExtraResults" class="chips"></div>
  <label class="playlab">📝 اسم بازیکن‌ها (اختیاری، هر خط یک نفر)</label>
  <textarea class="playin" id="dealNames" rows="4" placeholder="علی&#10;سارا&#10;رضا…">${E(deal.names.join('\n'))}</textarea>
