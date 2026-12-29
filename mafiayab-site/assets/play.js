@@ -3,12 +3,25 @@
 const $=id=>document.getElementById(id);
 const E=t=>escH(t), F=n=>fa(n);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const READY_NAMES=["برد پیت", "آنجلینا جولی", "لئوناردو دی‌کاپریو", "جانی دپ", "تام کروز", "جولیا رابرتز", "مریل استریپ", "اما واتسون", "اسکارلت جوهانسون", "جنیفر لوپز", "جنیفر آنیستون", "زندیا", "تام هنکس", "رابرت دنیرو", "آل پاچینو", "مورگان فریمن", "دنزل واشنگتن", "ویل اسمیت", "جیم کری", "آدام سندلر", "رایان گاسلینگ", "رایان رینولدز", "کریس همسورث", "کریس ایوانز", "رابرت داونی جونیور", "اما استون", "ناتالی پورتمن", "کیرا نایتلی", "آن هاتاوی", "جودی فاستر", "میشل فایفر", "نیکول کیدمن", "شارلیز ترون", "کیت وینسلت", "ساندرا بولاک", "متیو مک‌کانهی", "هیو جکمن", "بن افلک", "مت دیمون", "جورج کلونی", "کلینت ایستوود", "هریسون فورد", "آرنولد شوارتزنگر", "سیلوستر استالونه", "بروس ویلیس", "کیانو ریوز", "جک نیکلسون", "آنتونی هاپکینز", "شان کانری", "کلارک گیبل", "مارلون براندو", "جیمز دین", "مریلین مونرو", "آدری هپبورن", "الیزابت تیلور", "گریس کلی", "سوفیا لورن", "شکیرا", "ریحانا", "بیانسه", "تیلور سوئیفت", "ادل", "لیدی گاگا", "آریانا گرانده", "سلنا گومز", "جاستین بیبر", "اد شیرن", "برونو مارس", "مایکل جکسون", "مدونا", "التون جان", "فردی مرکوری", "باب مارلی", "انریکه ایگلسیاس", "لیونل مسی", "کریستیانو رونالدو", "نیمار", "محمد صلاح", "کیلیان امباپه", "ارلینگ هالند", "کوین دی‌بروینه", "لوکا مودریچ", "زلاتان ابراهیموویچ", "رونالدینیو", "دیوید بکام", "زین‌الدین زیدان", "علی دایی", "مهدی طارمی", "سردار آزمون", "باراک اوباما", "دونالد ترامپ", "ولادیمیر پوتین", "آنگلا مرکل", "نلسون ماندلا", "مهاتما گاندی", "وینستون چرچیل", "جان اف کندی", "ملکه الیزابت دوم", "آلبرت انیشتین", "مایکل جردن"];
 function roleOf(name,scenario){
  const rs=bankRoles||[];
- return rs.find(r=>r.name===name&&scenario&&r.scenario===scenario)||rs.find(r=>r.name===name)||{name:name,side:'',description:''};
+ const hit=rs.find(r=>r.name===name&&scenario&&r.scenario===scenario)||rs.find(r=>r.name===name);
+ if(hit)return hit;
+ const g=(typeof bankGuideSides!=='undefined'&&bankGuideSides)&&((scenario&&bankGuideSides[scenario+'|'+name])||bankGuideSides[name]);
+ if(g)return{name:name,side:g.side,description:g.description||'',scenario:scenario||''};
+ // heuristic fallback so composition never shows نامشخص/NaN
+ const mafiaLike=/مافیا|شاهکش|ناتاشا|خرابکار|تروریست|ناتو|کیلر|گنگستر|دن مافیا/.test(name);
+ return{name:name,side:mafiaLike?'مافیا':'شهروند',description:'',scenario:scenario||''};
+}
+function lastMoveCardsFor(scenario){
+ const all=(typeof bankLastMove!=='undefined'&&bankLastMove)||[];
+ const alias={'پدرخوانده (فیلم نت)':'پدرخوانده','پدرخوانده فیلم‌نت':'پدرخوانده'};
+ const want=alias[scenario]||scenario;
+ return all.filter(c=>c.scenario===want);
 }
 // ---------- پخش نقش ----------
-let deal={scenario:'',counts:{},players:10,names:[],deck:[],idx:0,revealed:false,extra:[]};
+let deal={scenario:'',counts:{},players:10,names:READY_NAMES.slice(0,10),deck:[],idx:0,revealed:false,extra:[],lastMoves:[]};
 window.openDeal=async function(opts){
  hideOverlays();$('playOverlay').classList.add('open');$('playOverlay').scrollTop=0;document.body.style.overflow='hidden';
  if(!opts||opts.push!==false)pushView({view:'deal'},'#deal');
@@ -19,9 +32,9 @@ window.closePlay=function(){closeView(['deal','league'])};
 function scenarioOptions(sel){
  return (bankScenarios||[]).map(sc=>`<option value="${E(sc.title)}"${sc.title===sel?' selected':''}>${E(sc.title)} (${F(sc.roles.length)} نقش)</option>`).join('');
 }
-function dealTotal(){return Object.values(deal.counts).reduce((a,b)=>a+b,0)}
+function dealTotal(){return Object.values(deal.counts).reduce((a,b)=>a+(Number(b)||0),0)}
 function pickScenario(title){
- deal.scenario=title;deal.counts={};deal.extra=[];deal.poolQ='';
+ deal.scenario=title;deal.counts={};deal.extra=[];deal.poolQ='';deal.lastMoves=lastMoveCardsFor(title).map(c=>c.scenario+'|'+c.name);
  suggestComposition();
 }
 function scenarioPool(){
@@ -33,6 +46,8 @@ function scenarioPool(){
 // ترکیب پیشنهادی مثل اپ: برحسب تعداد بازیکن، از نقش‌های همان سناریو
 function suggestComposition(){
  const pool=scenarioPool();if(!pool.length){deal.counts={'شهروند ساده':deal.players};return}
+ const sc=(bankScenarios||[]).find(x=>x.title===deal.scenario);
+ if(sc&&sc.roles.length===deal.players&&!deal.extra.length){const c={};sc.roles.forEach(n=>c[n]=(c[n]||0)+1);deal.counts=c;return}
  const bySide=side=>pool.filter(n=>roleOf(n,deal.scenario).side===side);
  const mafia=bySide('مافیا'),cit=bySide('شهروند'),ind=bySide('مستقل'),semi=bySide('نیمه مستقل'),army=bySide('لشگر سیاه');
  const P=deal.players,counts={};
@@ -52,7 +67,9 @@ function suggestComposition(){
 window.dealSuggest=function(){suggestComposition();drawDealSetup()};
 window.dealPoolSearch=function(q){deal.poolQ=q;const box=document.getElementById('dealPool');if(box)box.innerHTML=dealPoolHtml()};
 window.dealScenario=function(v){pickScenario(v);drawDealSetup()};
-window.dealPlayers=function(v){deal.players=Math.max(3,Math.min(60,parseInt(v)||10));drawDealSetup()};
+window.dealPlayers=function(v){syncDealNames();deal.players=Math.max(3,Math.min(60,parseInt(v)||10));
+ while(deal.names.length<deal.players)deal.names.push(READY_NAMES[deal.names.length%READY_NAMES.length]);
+ drawDealSetup()};
 window.dealCount=function(name,d){
  deal.counts[name]=Math.max(0,(deal.counts[name]||0)+d);
  if(!deal.counts[name])delete deal.counts[name];
@@ -88,6 +105,20 @@ function dealPoolHtml(names){
   <div class="pm"><button class="pmbtn" aria-label="کم کردن ${E(n)}" onclick="dealCount('${E(n).replace(/'/g,"\\'")}',-1)">−</button><b>${F(c)}</b><button class="pmbtn" aria-label="اضافه کردن ${E(n)}" onclick="dealCount('${E(n).replace(/'/g,"\\'")}',1)">+</button></div></div>`}).join('')}</div></details>`;
  }).join('');
 }
+function syncDealNames(){const t=document.getElementById('dealNames');if(t)deal.names=t.value.split('\n').map(x=>x.trim());}
+window.dealNamesInput=function(v){deal.names=v.split('\n').map(x=>x.trim())};
+window.dealReadyNames=function(){deal.names=shuffle(READY_NAMES.slice()).slice(0,deal.players);drawDealSetup()};
+window.dealClearNames=function(){deal.names=Array(deal.players).fill('');drawDealSetup();const t=document.getElementById('dealNames');if(t)t.focus()};
+window.dealToggleLastMove=function(key,on){deal.lastMoves=deal.lastMoves||[];if(on&&!deal.lastMoves.includes(key))deal.lastMoves.push(key);if(!on)deal.lastMoves=deal.lastMoves.filter(x=>x!==key);const el=document.getElementById('lmCount');if(el)el.textContent=F(deal.lastMoves.length)};
+window.dealAllLastMoves=function(on){deal.lastMoves=on?lastMoveCardsFor(deal.scenario).map(c=>c.scenario+'|'+c.name):[];drawDealSetup()};
+function lastMoveHtml(){
+ const cards=lastMoveCardsFor(deal.scenario);
+ if(!cards.length)return `<label class="playlab">🃏 کارت حرکت آخر</label><p class="lead">سناریوی «${E(deal.scenario)}» کارت حرکت آخر ندارد.</p>`;
+ deal.lastMoves=deal.lastMoves||[];
+ return `<label class="playlab">🃏 کارت‌های حرکت آخر سناریوی «${E(deal.scenario)}» — <span id="lmCount">${F(deal.lastMoves.length)}</span> از ${F(cards.length)} انتخاب شده</label>
+ <div style="text-align:center"><button class="rchip" onclick="dealAllLastMoves(true)">انتخاب همه</button> <button class="rchip" onclick="dealAllLastMoves(false)">حذف همه</button></div>
+ <div class="chips">${cards.map(c=>{const key=c.scenario+'|'+c.name;const on=deal.lastMoves.includes(key);return `<label class="rchip" style="cursor:pointer"><input type="checkbox" ${on?'checked':''} onchange="dealToggleLastMove('${E(key).replace(/'/g,"\\'")}',this.checked)"> 🃏 ${E(c.name)} <small>(${E(c.color)})</small></label>`}).join('')}</div>`;
+}
 function drawDealSetup(){
  if(!deal.scenario&&(bankScenarios||[]).length)pickScenario(bankScenarios[0].title);
  const total=dealTotal(),diff=deal.players-total;
@@ -114,8 +145,10 @@ function drawDealSetup(){
  <label class="playlab">➕ نقش اضافه از بانک (اختیاری)</label>
  <input class="playin" id="dealExtraSearch" type="search" placeholder="جستجوی نقش در بانک ۴۳۲ نقش…" oninput="dealExtraResults(this.value)">
  <div id="dealExtraResults" class="chips"></div>
- <label class="playlab">📝 اسم بازیکن‌ها (اختیاری، هر خط یک نفر)</label>
- <textarea class="playin" id="dealNames" rows="4" placeholder="علی&#10;سارا&#10;رضا…">${E(deal.names.join('\n'))}</textarea>
+ ${lastMoveHtml()}
+ <label class="playlab">📝 اسم بازیکن‌ها — دستی بنویس یا از لیست ۱۰۰ اسم آماده اپ انتخاب کن (بعدش قابل ویرایش است)</label>
+ <div style="text-align:center"><button class="rchip" onclick="dealReadyNames()">🎲 انتخاب از لیست ۱۰۰ اسم آماده</button> <button class="rchip" onclick="dealClearNames()">✏️ اسم دستی (خالی کن)</button></div>
+ <textarea class="playin" id="dealNames" rows="6" placeholder="هر خط اسم یک بازیکن…" oninput="dealNamesInput(this.value)">${E(deal.names.slice(0,deal.players).join('\n'))}</textarea>
  <div style="text-align:center;margin-top:16px">
  <button class="btn" ${diff!==0?'disabled style="opacity:.45"':''} onclick="startDeal()">🎴 تقسیم نقش‌ها و شروع پخش</button></div>`;
 }
@@ -126,13 +159,13 @@ window.dealExtraResults=function(q){
  box.innerHTML=hits.map(r=>`<button class="rchip" onclick="dealAddExtra('${E(r.name).replace(/'/g,"\\'")}')">+ ${E(r.name)} <small>(${E(r.side)})</small></button>`).join('')||'<span class="lead">پیدا نشد.</span>';
 };
 window.startDeal=function(){
- deal.names=($('dealNames').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+ syncDealNames();deal.names=deal.names.slice(0,deal.players).map((n,i)=>n||READY_NAMES[i%READY_NAMES.length]);
  const deck=[];
  Object.entries(deal.counts).forEach(([n,c])=>{for(let i=0;i<c;i++)deck.push(n)});
  deal.deck=shuffle(deck);deal.idx=0;deal.revealed=false;
  drawDealCard();
 };
-function playerName(i){return deal.names[i]||('بازیکن '+F(i+1))}
+function playerName(i){return deal.names[i]||READY_NAMES[i%READY_NAMES.length]}
 function drawDealCard(){
  const i=deal.idx,total=deal.deck.length;
  if(i>=total){drawNarrator();return}
@@ -162,6 +195,7 @@ function drawNarrator(){
  <h2 style="margin-top:0">🎙️ صفحه راوی</h2>
  <p class="lead">پخش نقش سناریوی «${E(deal.scenario)}» تمام شد. این لیست فقط برای گرداننده است.</p>
  ${deal.deck.map((n,i)=>{const r=roleOf(n,deal.scenario);return `<div class="kvrow"><b>${E(playerName(i))}</b><span>${E(n)} <small>(${E(r.side)})</small></span></div>`}).join('')}
+ ${(deal.lastMoves&&deal.lastMoves.length)?`<h2>🃏 کارت‌های حرکت آخر این بازی (${F(deal.lastMoves.length)})</h2>`+deal.lastMoves.map(k=>{const c=lastMoveCardsFor(deal.scenario).find(x=>x.scenario+'|'+x.name===k);return c?`<div class="kvrow"><b>🃏 ${E(c.name)}</b><span>${E(c.description)} <small>(${E(c.color)})</small></span></div>`:''}).join(''):''}
  <div style="text-align:center;margin-top:16px">
  <button class="btn" onclick="startDeal()">🔀 بازی جدید با همین ترکیب</button>
  <button class="btn ghost" onclick="drawDealSetup()">✏️ ویرایش ترکیب</button>
@@ -321,5 +355,5 @@ window.shareLeague=async function(){
  catch(e){if(ta){ta.select();document.execCommand('copy');alert('متن مسابقه کپی شد ✅')}}
 };
 // expose for tests
-window.__play={shuffle:shuffle,roundRobin:roundRobin,knockoutRounds:knockoutRounds,standings:standings,advanceKnockout:advanceKnockout,deal:deal};
+window.__play={shuffle:shuffle,roundRobin:roundRobin,knockoutRounds:knockoutRounds,standings:standings,advanceKnockout:advanceKnockout,deal:deal,roleOf:roleOf,suggestComposition:suggestComposition,pickScenario:pickScenario,READY_NAMES:READY_NAMES,lastMoveCardsFor:lastMoveCardsFor};
 })();
