@@ -136,6 +136,25 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 .badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:900}.badge.act{background:#14532d;color:#bbf7d0}.badge.inact{background:#3f1d24;color:#fca5a5}
 .stepcard{cursor:pointer;text-align:right;width:100%;font-family:inherit;color:#fff}.stepcard:hover{border-color:#e11d48}
 .userbtn{position:absolute;top:14px;inset-inline-start:14px;z-index:3;background:rgba(20,10,12,.9);border:1px solid #e11d48;color:#fff;border-radius:999px;padding:10px 18px;font-weight:900;font-family:inherit;cursor:pointer}.socials{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}.socials a,.socials span{background:#1a1114;border:1px solid #7f1d1d;border-radius:999px;padding:9px 16px;font-weight:900}.socials span{opacity:.55}
+#playOverlay{display:none;position:fixed;inset:0;background:#0d0a0b;z-index:130;overflow-y:auto}#playOverlay.open{display:block}
+.playlab{display:block;margin:16px 4px 6px;font-weight:900;color:#fbbf24}
+.playin{width:100%;background:#1a1114;color:#fff;border:1px solid #7f1d1d;border-radius:16px;padding:13px 16px;font-family:inherit;font-size:15px;outline:none}
+.playin:focus{border-color:#e11d48}.playrow{display:flex;gap:8px;align-items:center}
+.pmb{}.pmbtn{width:44px;height:44px;border-radius:50%;background:#3f1d24;border:1px solid #e11d48;color:#fff;font-size:22px;font-weight:900;cursor:pointer;flex:none}
+.dealgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:10px}
+.dealrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:10px 14px}
+.dealrow small{color:#fca5a5}.pm{display:flex;align-items:center;gap:10px}.pm .pmbtn{width:36px;height:36px;font-size:18px}
+.dealcard{border-radius:26px;border:2px solid #e11d48;background:linear-gradient(160deg,#450a0a,#1a0505);padding:34px 20px;text-align:center;cursor:pointer;min-height:340px;display:grid;place-items:center}
+.dealcard.cit{background:linear-gradient(160deg,#082f49,#08131a);border-color:#38bdf8}.dealcard.ind{background:linear-gradient(160deg,#451a03,#1a0f05);border-color:#f59e0b}
+.dealface img{width:170px;height:170px;object-fit:cover;border-radius:20px;border:2px solid #fbbf24}
+.dealface p{line-height:2;color:#f3e2e6;text-align:right}.dealback p{color:#fecaca}
+.matchrow{display:flex;justify-content:center;align-items:center;gap:12px;background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:14px;margin:8px 0;flex-wrap:wrap}
+.matchrow input{width:64px;background:#12090b;color:#fff;border:1px solid #7f1d1d;border-radius:12px;padding:10px;text-align:center;font-family:inherit;font-size:16px}
+.rchip.win{background:#14532d;border-color:#22c55e;font-weight:900}
+.tablewrap{overflow-x:auto}.ltable{width:100%;border-collapse:collapse;background:#1a1114;border-radius:16px;overflow:hidden}
+.ltable th,.ltable td{padding:10px 8px;text-align:center;border-bottom:1px solid #3f1d24;white-space:nowrap}
+.ltable th{color:#fbbf24}.ltable tr.top td{background:#451a03;font-weight:900}
+
 </style></head><body><div class="wrap">
 
 <section class="hero" id="home"><button class="userbtn" id="userBtn" onclick="openAuth()">👤 کاربر / ورود</button><div class="logo">مافیا<span>یاب</span></div>
@@ -159,6 +178,15 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div class="card"><div class="ic">🤖</div><b>گرداننده‌ی هوشمند</b><p>به‌زودی — ترتیب بیداری و تایمر صحبت و رأی‌گیری.</p></div>
 <div class="card"><div class="ic">🃏</div><b>کارت حرکت آخر</b><p>۷۷ کارت حرکت آخر در بانک مافیایاب هست.</p></div>
 <div class="card"><div class="ic">🎙️</div><b>گرداننده‌بازیکن</b><p>به‌زودی — خودت هم بازی کن؛ اپ شب را برایت می‌چرخاند.</p></div></div>
+
+
+<h2 id="deal">🎴 پخش <span>نقش</span></h2>
+<p class="lead">مثل اپ، برحسب سناریو: سناریو را انتخاب کن، ترکیب نقش‌هایش را با تعداد بازیکن تنظیم کن و گوشی را دست‌به‌دست بچرخان تا هر نفر نقش خودش را ببیند.</p>
+<button class="bankbtn" onclick="openDeal()">🎴 شروع پخش نقش</button>
+
+<h2 id="league">🏆 تورنومنت و <span>لیگ</span></h2>
+<p class="lead">لیگ همه‌با‌همه با جدول امتیاز یا تورنومنت حذفی با براکت بساز؛ سناریو، بازیکن‌ها و نتیجه‌ها را ثبت کن و جدول را به اشتراک بگذار.</p>
+<button class="bankbtn" onclick="openLeague()">🏆 ساخت تورنومنت / لیگ</button>
 
 <h2 id="tonight">📍 پیج‌های مافیا <span>در سراسر ایران</span></h2>
 <p class="lead">۲٬۵۹۱ پیج فعال و پیج‌های غیرفعال در سراسر ایران. اول جستجو کن یا فیلتر بزن — شهر، روز، فعال/غیرفعال یا اسم گرداننده — تا نتیجه‌ها بیایند. رزرو آنلاین نداریم؛ برای هماهنگی از دایرکت همان پیج پیام بده.</p>
@@ -255,7 +283,13 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div id="learnBody" style="margin-top:12px"></div>
 <button class="backbtn" onclick="closeLearn()" style="margin-top:16px">← بازگشت به سایت</button>
 </div></div>
-<nav><a href="#home" data-nav="home">🏠 خانه</a><a href="#tonight" data-nav="tonight">📍 کاتالوگ</a><a href="#qr" data-nav="qr">🎴 بازی</a><a href="#roles" data-nav="roles">🎭 نقش‌ها</a><a href="#profile" data-nav="profile">👤 پروفایل</a></nav>
+
+<div id="playOverlay" role="dialog" aria-modal="true"><div class="detailwrap">
+<button class="backbtn" onclick="closePlay()">← بازگشت</button>
+<div id="playBody"></div>
+<button class="backbtn" onclick="closePlay()" style="margin-top:16px">← بازگشت به سایت</button>
+</div></div>
+<nav><a href="#home" data-nav="home">🏠 خانه</a><a href="#tonight" data-nav="tonight">📍 کاتالوگ</a><a href="#deal" data-nav="deal">🎴 بازی</a><a href="#roles" data-nav="roles">🎭 نقش‌ها</a><a href="#profile" data-nav="profile">👤 پروفایل</a></nav>
 </div>
 <script>
 let catalogData=null;let openId=null;
@@ -263,7 +297,7 @@ const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 // --- browser back/forward (History API): every overlay/view is a history entry ---
 let navDepth=0,navApplying=false;
 function pushView(state,hash){if(navApplying)return;navDepth++;try{history.pushState(Object.assign({},state,{depth:navDepth}),'',hash||location.hash)}catch(e){}}
-function hideOverlays(){['detailOverlay','bankOverlay','learnOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
+function hideOverlays(){['detailOverlay','bankOverlay','learnOverlay','playOverlay'].forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('open')});document.body.style.overflow=''}
 function backView(){if(navDepth>0)history.back();else hideOverlays()}
 function closeView(views){const st=history.state;if(st&&views.indexOf(st.view)>=0&&navDepth>0)history.back();else hideOverlays()}
 function applyView(st){
@@ -278,6 +312,8 @@ function applyView(st){
   else if(st.view==='mvrole')openMvByName(st.name,{push:false});
   else if(st.view==='learn')openLearn(st.tab,{push:false});
   else if(st.view==='beginner')openBeginner(st.key,{push:false});
+  else if(st.view==='deal')openDeal({push:false});
+  else if(st.view==='league')openLeague({push:false});
  }finally{navApplying=false}
  navDepth=(st&&st.depth)||0;
 }
@@ -837,6 +873,7 @@ window.openAuth=function(){const t=document.getElementById('profile');if(t)t.scr
  await showUser(sess)}catch(e){localStorage.removeItem('mafiayabPhoneSession');showGuest()}})();
 })();
 </script>
+<script src="assets/play.js"></script>
 </body></html>
 
 <!-- redeploy 2026-12-29T09:40:37Z -->
