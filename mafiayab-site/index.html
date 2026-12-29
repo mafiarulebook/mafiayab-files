@@ -122,6 +122,13 @@ footer{text-align:center;color:#a88;padding:24px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .rchip{background:#3f1d24;border:1px solid #7f1d1d;color:#fff;border-radius:999px;padding:6px 13px;font-family:inherit;cursor:pointer}
 .rchip:hover{background:#e11d48}
+
+.learncard{cursor:pointer;text-align:right;width:100%;font-family:inherit;color:#fff}.learncard:hover{border-color:#e11d48}
+#learnOverlay{display:none;position:fixed;inset:0;background:#0d0a0b;z-index:120;overflow-y:auto}#learnOverlay.open{display:block}
+.learntabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}.learntab{background:#1a1114;border:1px solid #3f1d24;color:#fff;border-radius:999px;padding:10px 4px;font-family:inherit;font-weight:900;cursor:pointer;font-size:13px}.learntab.on{background:#e11d48}
+details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:14px 16px;margin:8px 0}details.learnitem summary{cursor:pointer;font-weight:900;line-height:1.9}details.learnitem p,details.learnitem li{color:#e7d5d9;line-height:2}details.learnitem ul{margin:8px 0;padding-right:20px}
+.termrow{background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:14px 16px;margin:8px 0;line-height:2}.termrow b{color:#fbbf24}
+@media(max-width:600px){.learntabs{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.logo{font-size:42px}.qrbox{grid-template-columns:1fr}.code{text-align:center}}
 </style></head><body><div class="wrap">
 
@@ -134,7 +141,7 @@ footer{text-align:center;color:#a88;padding:24px}
 <div class="stat clickable" onclick="openBank('roles')"><b>۴۲۱</b><small>نقش در بانک نقش‌ها ←</small></div>
 <div class="stat clickable" onclick="openBank('scenarios')"><b>۷۶</b><small>سناریوی آماده ←</small></div>
 <div class="stat"><b>۴۷۳</b><small>نقش مولتی‌ورس</small></div>
-<div class="stat"><b>۸۳</b><small>راهنمای سناریو</small></div></div>
+<div class="stat clickable" onclick="openLearn('guides')"><b>۸۳</b><small>راهنمای سناریو ←</small></div></div>
 
 <div class="searchbox"><input id="searchInput" type="search" placeholder="🔍 جستجو کن: نقش، سناریو، شهر یا کافه… مثلاً «بازپرس» یا «مافیا ۳۱۳»" autocomplete="off">
 <div id="searchResults"></div></div>
@@ -194,10 +201,10 @@ footer{text-align:center;color:#a88;padding:24px}
 <p><b>نکته:</b> اطلاعاتت را یک‌باره خالی نکن؛ اول بگذار شهر خودش حرف بزند.</p></div>
 
 <div class="grid" style="margin-top:12px">
-<div class="card"><b>🧠 رفتارشناسی</b><p>۲۰ موضوع رفتار و استدلال در بازی.</p></div>
-<div class="card"><b>🎙️ گردانندگی</b><p>۸۳ راهنمای سناریو و ترتیب بیداری.</p></div>
-<div class="card"><b>📖 واژه‌نامه</b><p>اصطلاح‌های مافیا، ساده و قابل جست‌وجو.</p></div>
-<div class="card"><b>❓ سؤالات متداول</b><p>پاسخ کوتاه، شروع سریع.</p></div></div>
+<button class="card learncard" onclick="openLearn('behavior')"><b>🧠 رفتارشناسی</b><p>۲۰ موضوع رفتار و استدلال در بازی. ←</p></button>
+<button class="card learncard" onclick="openLearn('guides')"><b>🎙️ گردانندگی</b><p>۸۳ راهنمای سناریو و ترتیب بیداری. ←</p></button>
+<button class="card learncard" onclick="openLearn('glossary')"><b>📖 واژه‌نامه</b><p>اصطلاح‌های مافیا، ساده و قابل جست‌وجو. ←</p></button>
+<button class="card learncard" onclick="openLearn('faq')"><b>❓ سؤالات متداول</b><p>پاسخ کوتاه، شروع سریع. ←</p></button></div>
 
 <h2 id="profile">👤 <span>پروفایل</span></h2>
 <div class="card" style="text-align:center;padding:26px"><div style="font-size:52px">🎩</div><b>مهمان مافیایاب</b><p>ورود به حساب به‌زودی می‌آید؛ فعلاً مهمان از بانک نقش‌ها، سناریوها و کاتالوگ استفاده کن و به پیج‌های مافیا امتیاز بده.</p></div>
@@ -210,6 +217,20 @@ footer{text-align:center;color:#a88;padding:24px}
 <input class="banksearch" id="bankSearch" type="search" placeholder="🔍 جستجو در بانک… مثلاً «دکتر» یا «شب مافیا»" autocomplete="off">
 <div class="sidechips" id="sideChips"></div>
 <div id="bankBody"></div>
+</div></div>
+
+<div id="learnOverlay" role="dialog" aria-modal="true"><div class="detailwrap">
+<button class="backbtn" onclick="closeLearn()">← بازگشت</button>
+<h2 style="margin-top:0" id="learnTitle">🎓 آموزش</h2>
+<div class="learntabs">
+<button class="learntab" data-learn="behavior" onclick="setLearnTab('behavior')">🧠 رفتارشناسی</button>
+<button class="learntab" data-learn="guides" onclick="setLearnTab('guides')">🎙️ گردانندگی</button>
+<button class="learntab" data-learn="glossary" onclick="setLearnTab('glossary')">📖 واژه‌نامه</button>
+<button class="learntab" data-learn="faq" onclick="setLearnTab('faq')">❓ سؤالات متداول</button>
+</div>
+<input class="banksearch" id="learnSearch" type="search" placeholder="🔍 جستجو در این بخش…" autocomplete="off">
+<div id="learnBody" style="margin-top:12px"></div>
+<button class="backbtn" onclick="closeLearn()" style="margin-top:16px">← بازگشت به سایت</button>
 </div></div>
 <nav><a href="#home" data-nav="home">🏠 خانه</a><a href="#tonight" data-nav="tonight">📍 کاتالوگ</a><a href="#qr" data-nav="qr">🎴 بازی</a><a href="#roles" data-nav="roles">🎭 نقش‌ها</a><a href="#profile" data-nav="profile">👤 پروفایل</a></nav>
 </div>
@@ -487,6 +508,64 @@ let catTimer=null;if(catInput)catInput.addEventListener('input',()=>{clearTimeou
 const catClear=document.getElementById('catalogClear');
 if(catClear)catClear.addEventListener('click',()=>{if(catInput)catInput.value='';document.getElementById('catalogCity').value='';document.getElementById('catalogDay').value='';drawCatalog('')});
 loadCatalog();
+
+
+// learn: behavior / guides / glossary / faq — real data
+let learnTab='behavior',learnData={},learnLoaded=false;
+const FAQ=[
+ ['مافیایاب چیه؟','بانک نقش‌ها (۴۲۱ نقش)، بانک سناریوها (۷۶ سناریو) و کاتالوگ ۲٬۵۹۱ پیج مافیا در سراسر ایران؛ همه در یک جا.'],
+ ['چطور پیج بازی شهرم را پیدا کنم؟','در بخش کاتالوگ، شهر را از فیلتر انتخاب کن یا اسم پیج و هندل را جستجو کن؛ با فیلتر روز هفته هم می‌توانی فقط بازی‌های همان روز را ببینی.'],
+ ['رزرو آنلاین دارید؟','نه، رزرو آنلاین نداریم. برای هماهنگی بازی از دایرکت همان پیج در اینستاگرام پیام بده.'],
+ ['امتیازدهی پیج‌ها چطور کار می‌کند؟','به هر پیج کاتالوگ می‌توانی ۱ تا ۵ ستاره بدهی. میانگین از رأی واقعی کاربران ساخته می‌شود؛ هر مرورگر برای هر پیج یک رأی دارد و می‌تواند رأیش را عوض کند.'],
+ ['برای استفاده از سایت باید حساب بسازم؟','نه؛ فعلاً مهمان از بانک نقش‌ها، سناریوها، کاتالوگ و امتیازدهی استفاده کن. ورود به حساب به‌زودی می‌آید.'],
+ ['نقش یا سناریوی خاصی را چطور پیدا کنم؟','از جستجوی بالای صفحه یا بانک نقش‌ها و سناریوها؛ در بانک نقش‌ها فیلتر ساید (شهروند، مافیا، مستقل و…) هم هست.'],
+ ['تازه‌کارم؛ از کجا شروع کنم؟','مسیر تازه‌کار را ببین، بعد واژه‌نامه و رفتارشناسی را بخوان و در کاتالوگ پیج‌های شهرت را پیدا کن.'],
+ ['گرداننده‌ام؛ راهنمای سناریو کجاست؟','در بخش گردانندگی، ۸۳ راهنمای سناریو هست؛ هر راهنما ترکیب پیشنهادی، ترتیب بیداری و نکته‌ی هر نقش را دارد.'],
+ ['اتاق QR پخش نقش آماده است؟','هنوز نه؛ اتاق QR و گرداننده‌ی هوشمند به‌زودی می‌آیند و فعلاً در سایت فعال نیستند.']
+];
+async function loadLearn(){
+ if(learnLoaded)return;learnLoaded=true;
+ try{
+  const [b,g,gl]=await Promise.all([fetch('data/behavior.json'),fetch('data/guides.json'),fetch('data/glossary.json')]);
+  if(!b.ok||!g.ok||!gl.ok)throw 0;
+  learnData.behavior=await b.json();learnData.guides=await g.json();learnData.glossary=await gl.json();
+ }catch(e){learnData={behavior:[],guides:[],glossary:[]};}
+ if(document.getElementById('learnOverlay').classList.contains('open'))drawLearn();
+}
+function openLearn(tab){learnTab=tab||'behavior';const o=document.getElementById('learnOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';loadLearn();drawLearn()}
+function closeLearn(){document.getElementById('learnOverlay').classList.remove('open');if(!openId)document.body.style.overflow=''}
+function setLearnTab(t){learnTab=t;document.getElementById('learnSearch').value='';drawLearn();document.getElementById('learnOverlay').scrollTop=0}
+function drawLearn(){
+ document.querySelectorAll('.learntab').forEach(x=>x.classList.toggle('on',x.dataset.learn===learnTab));
+ const titles={behavior:'🧠 رفتارشناسی',guides:'🎙️ گردانندگی',glossary:'📖 واژه‌نامه',faq:'❓ سؤالات متداول'};
+ document.getElementById('learnTitle').textContent=titles[learnTab];
+ const q=normFa(document.getElementById('learnSearch').value),body=document.getElementById('learnBody');
+ const match=t=>!q||normFa(t).includes(q);
+ if(learnTab==='faq'){
+  const hits=FAQ.filter(x=>match(x[0]+' '+x[1]));
+  body.innerHTML=`<p class="lead">${fa(hits.length)} سؤال</p>`+(hits.map(x=>`<details class="learnitem"><summary>${escH(x[0])}</summary><p>${escH(x[1])}</p></details>`).join('')||'<p class="lead">سؤالی پیدا نشد.</p>');
+  return;
+ }
+ if(!learnData[learnTab]){body.innerHTML='<p class="lead">در حال بارگذاری…</p>';return}
+ if(learnTab==='behavior'){
+  const hits=learnData.behavior.filter(x=>match(x.title+' '+(x.items||[]).join(' ')));
+  body.innerHTML=`<p class="lead">${fa(hits.length)} موضوع رفتار و استدلال در بازی</p>`+(hits.map(x=>`<details class="learnitem"><summary>${escH(x.title)} <small>(${fa((x.items||[]).length)} نکته)</small></summary><ul>${(x.items||[]).map(i=>`<li>${escH(i)}</li>`).join('')}</ul></details>`).join('')||'<p class="lead">موضوعی پیدا نشد.</p>');
+ }else if(learnTab==='guides'){
+  const hits=learnData.guides.filter(x=>match(x.titleFa+' '+(x.intro||'')));
+  body.innerHTML=`<p class="lead">${fa(hits.length)} راهنمای سناریو و ترتیب بیداری</p>`+(hits.map(x=>{
+   const roles=[...(x.mafia||[]),...(x.citizens||[]),...(x.independents||[])];
+   return `<details class="learnitem"><summary>🎬 ${escH(x.titleFa)}</summary>
+   ${x.intro?`<p>${escH(x.intro).replace(/\n/g,'<br>')}</p>`:''}
+   ${roles.map(r=>`<p><b>${escH(r.nameFa)}</b> <small>(${escH(r.sideLabel||'')})</small><br>${escH(r.ability||'')}${r.tip?`<br>💡 ${escH(r.tip)}`:''}${r.mistake?`<br>⚠️ ${escH(r.mistake)}`:''}</p>`).join('')}
+   ${(x.generalTips||[]).length?`<ul>${x.generalTips.map(t=>`<li>${escH(t)}</li>`).join('')}</ul>`:''}
+   </details>`}).join('')||'<p class="lead">راهنمایی پیدا نشد.</p>');
+ }else{
+  const hits=learnData.glossary.filter(x=>match(x.term+' '+x.definition));
+  body.innerHTML=`<p class="lead">${fa(hits.length)} اصطلاح مافیا</p>`+(hits.map(x=>`<div class="termrow"><b>${escH(x.term)}</b> — ${escH(x.definition)}</div>`).join('')||'<p class="lead">اصطلاحی پیدا نشد.</p>');
+ }
+}
+document.getElementById('learnSearch').addEventListener('input',drawLearn);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLearn()});
 
 // bottom nav: scroll to section + active highlight
 const navLinks=[...document.querySelectorAll('nav a[data-nav]')];
