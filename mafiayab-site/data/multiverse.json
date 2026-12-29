@@ -3635,6 +3635,153 @@
    "info": "Town Support | Day | Source: Werewolf Online.",
    "textEn": "Once per game can secretly trigger a second lynching vote during the day.",
    "textFa": "یک بار در بازی می‌تواند مخفیانه رأی اعدام دومی در روز فعال کند."
+  },
+  {
+   "nameEn": "Beholder",
+   "nameFa": "ناظر خواب",
+   "info": "Informative | Night | Source: MafiaScum.",
+   "textEn": "Each night chooses a player and in the morning also receives any information that player received that night.",
+   "textFa": "هر شب یک بازیکن را انتخاب می‌کند و صبح هر اطلاعاتی را که آن بازیکن در شب گرفته، خودش هم دریافت می‌کند."
+  },
+  {
+   "nameEn": "Condemner",
+   "nameFa": "محکوم‌کننده",
+   "info": "Third Party | Day | Source: MafiaScum.",
+   "textEn": "Has one specific target and wins only if that player is eliminated by the day vote.",
+   "textFa": "یک هدف مشخص دارد و فقط وقتی می‌برد که همان بازیکن با رأی روزانه حذف شود."
+  },
+  {
+   "nameEn": "Antisocial",
+   "nameFa": "ضداجتماعی",
+   "info": "Third Party Modifier | Passive | Source: MafiaScum.",
+   "textEn": "A modifier on an independent role: if that player wins, everyone else loses and the game ends at once.",
+   "textFa": "ویژگی روی نقش مستقل است؛ اگر آن بازیکن ببرد، همه بقیه می‌بازند و بازی همان‌جا تمام می‌شود."
+  },
+  {
+   "nameEn": "Detective",
+   "nameFa": "کارآگاه قتل",
+   "info": "Informative | Night | Source: MafiaScum.",
+   "textEn": "Each night checks a player and learns whether that player has ever killed anyone.",
+   "textFa": "هر شب یک بازیکن را بررسی می‌کند و می‌فهمد تا حالا کسی را کشته است یا نه."
+  },
+  {
+   "nameEn": "Direwolf",
+   "nameFa": "گرگ مخوف",
+   "info": "Mafia Killing | Night | Source: MafiaScum.",
+   "textEn": "Combines the mafia leader and the roleblocker in one player: leads the night kill and can block one player's action.",
+   "textFa": "رئیس مافیا و مسدودکننده در یک نفر است؛ قتل شبانه را هدایت می‌کند و می‌تواند عمل یک بازیکن را مسدود کند."
+  },
+  {
+   "nameEn": "Dreaming God",
+   "nameFa": "خدای خواب",
+   "info": "Manipulative | Night | Source: MafiaScum.",
+   "textEn": "Each night must pick one strangely named one-shot ability from a list, without knowing exactly what each one does.",
+   "textFa": "هر شب مجبور است از فهرستی از توانایی‌های یک‌بارمصرف با نام‌های عجیب یکی را انتخاب کند، بدون اینکه دقیق بداند هرکدام چه می‌کند."
+  },
+  {
+   "nameEn": "Huntsman",
+   "nameFa": "شکاربان",
+   "info": "Protective | Night | Source: MafiaScum.",
+   "textEn": "Guards one player; if anyone tries to kill that player, both the attacker and the Huntsman die.",
+   "textFa": "از یک بازیکن محافظت می‌کند؛ اگر کسی بخواهد آن بازیکن را بکشد، هم مهاجم می‌میرد هم خودش."
+  },
+  {
+   "nameEn": "Informed",
+   "nameFa": "آگاه",
+   "info": "Informative | Passive | Source: MafiaScum.",
+   "textEn": "Starts the game with extra information about the setup, such as knowing one player's alignment.",
+   "textFa": "از ابتدای بازی یک اطلاعات اضافه درباره ترکیب بازی دارد، مثلاً جناح یک بازیکن را می‌داند."
+  },
+  {
+   "nameEn": "Mailman",
+   "nameFa": "نامه‌رسان",
+   "info": "Communicative | Night | Source: MafiaScum.",
+   "textEn": "Each night sends an anonymous message to one player through the moderator.",
+   "textFa": "هر شب از طریق گرداننده یک پیام ناشناس برای یک بازیکن می‌فرستد."
+  },
+  {
+   "nameEn": "Multiple User Personality",
+   "nameFa": "چندشخصیتی",
+   "info": "Manipulative | Night | Source: MafiaScum.",
+   "textEn": "Each night a random one-shot ability is used on the chosen target.",
+   "textFa": "هر شب روی هدف انتخابی‌اش یک توانایی تصادفی یک‌بارمصرف اجرا می‌شود."
+  },
+  {
+   "nameEn": "Oracle",
+   "nameFa": "پیشگوی معبد",
+   "info": "Informative | Night | Source: MafiaScum.",
+   "textEn": "Asks the moderator questions about general information concerning the setup.",
+   "textFa": "از گرداننده درباره اطلاعات کلی ترکیب بازی سؤال می‌پرسد."
+  },
+  {
+   "nameEn": "Phantom Queen",
+   "nameFa": "ملکه شبح",
+   "info": "Manipulative | Passive | Source: MafiaScum.",
+   "textEn": "While she is alive, other players' power roles turn into ghostly versions of themselves.",
+   "textFa": "تا وقتی زنده است، نقش‌های قدرتی بقیه بازیکنان به نسخه شبح‌وار خودشان تبدیل می‌شوند."
+  },
+  {
+   "nameEn": "Poison Doctor",
+   "nameFa": "دکتر سم",
+   "info": "Protective | Night | Source: MafiaScum.",
+   "textEn": "Protects a player from the effect of poison.",
+   "textFa": "جلوی اثر سم روی یک بازیکن را می‌گیرد."
+  },
+  {
+   "nameEn": "Prince",
+   "nameFa": "شاهزاده",
+   "info": "Voting | Day | Source: MafiaScum.",
+   "textEn": "Cannot be eliminated by the day vote.",
+   "textFa": "با رأی روزانه حذف نمی‌شود."
+  },
+  {
+   "nameEn": "Reviver",
+   "nameFa": "زنده‌کننده",
+   "info": "Support | Night | Source: MafiaScum.",
+   "textEn": "Brings one dead player back into the game.",
+   "textFa": "یک بازیکن مرده را به بازی برمی‌گرداند."
+  },
+  {
+   "nameEn": "Sidekick",
+   "nameFa": "دستیار شرور",
+   "info": "Role-Changing | Night | Source: MafiaScum.",
+   "textEn": "Attaches to an evil player and becomes their teammate.",
+   "textFa": "به یک بازیکن شرور وصل می‌شود و هم‌تیمی او می‌شود."
+  },
+  {
+   "nameEn": "Succubus",
+   "nameFa": "سوکوبوس",
+   "info": "Manipulative | Night | Source: MafiaScum.",
+   "textEn": "Each night charms a player and controls that player's vote.",
+   "textFa": "هر شب یک بازیکن را افسون می‌کند و رأی او را کنترل می‌کند."
+  },
+  {
+   "nameEn": "Vampire",
+   "nameFa": "خون‌آشام",
+   "info": "Conversion | Night | Source: MafiaScum.",
+   "textEn": "Each night converts one player into a vampire, growing the vampire team.",
+   "textFa": "هر شب یک بازیکن را به خون‌آشام تبدیل می‌کند و تیم خون‌آشام‌ها بزرگ‌تر می‌شود."
+  },
+  {
+   "nameEn": "Vote Thief",
+   "nameFa": "دزد رأی",
+   "info": "Voting | Night | Source: MafiaScum.",
+   "textEn": "Steals one player's vote for the next day.",
+   "textFa": "رأی یک بازیکن را برای روز بعد می‌دزدد."
+  },
+  {
+   "nameEn": "Voteless",
+   "nameFa": "بی‌رأی",
+   "info": "Voting | Passive | Source: MafiaScum.",
+   "textEn": "Has no vote in the day elimination.",
+   "textFa": "در حذف روزانه اصلاً رأی ندارد."
+  },
+  {
+   "nameEn": "Zombie Lord",
+   "nameFa": "ارباب زامبی",
+   "info": "Conversion | Night | Source: MafiaScum.",
+   "textEn": "Raises dead players as zombies under his own control.",
+   "textFa": "مرده‌ها را به‌صورت زامبی تحت کنترل خودش به بازی برمی‌گرداند."
   }
  ]
 }
