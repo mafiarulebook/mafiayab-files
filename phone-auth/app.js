@@ -683,6 +683,25 @@ async function getReaction(req,res,env){
   return sendJson(res,200,await reactionState(env,itemKey,uid));
 }
 
+
+async function deleteVote(req,res,env){
+  const body=await readBody(req);
+  const cafeId=String(body.cafeId||"").trim().toLowerCase().slice(0,60);
+  const voterId=String(body.voterId||"").trim().slice(0,60);
+  if(!/^[a-z0-9._]{1,30}$/.test(cafeId)||!/^v[a-z0-9]{10,40}$/.test(voterId))
+    return sendJson(res,400,{error:"درخواست درست نیست",code:"vote-invalid"});
+  const path="cafe_votes/"+encodeURIComponent(cafeId+"_"+voterId);
+  const cur=await fsAdminGet(env,path);
+  if(cur&&cur.ok){
+    const owner=cur.data&&cur.data.fields&&cur.data.fields.voterId&&cur.data.fields.voterId.stringValue;
+    if(owner!==voterId)return sendJson(res,403,{error:"این رأی مال تو نیست",code:"vote-not-owner"});
+    const tok=await adminToken(env);
+    const r=await fetch(FS_BASE+"/"+path,{method:"DELETE",headers:{Authorization:"Bearer "+tok}});
+    if(!r.ok)return sendJson(res,502,{error:"حذف رأی انجام نشد",code:"firestore-"+r.status});
+  }
+  return sendJson(res,200,{ok:true,deleted:true});
+}
+
 async function topRoleReactions(req,res,env){
   await readBody(req).catch(()=>({}));
   const tok=await adminToken(env);
@@ -830,6 +849,7 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/favorites") return await getFavorites(req,res,env);
       if (req.method === "POST" && url.pathname === "/favorites/toggle") return await toggleFavorite(req,res,env);
       if (req.method === "POST" && url.pathname === "/reactions") return await getReaction(req,res,env);
+      if (req.method === "POST" && url.pathname === "/votes/delete") return await deleteVote(req,res,env);
       if (req.method === "POST" && url.pathname === "/reactions/top") return await topRoleReactions(req,res,env);
       if (req.method === "POST" && url.pathname === "/reactions/toggle") return await toggleReaction(req,res,env);
       return sendJson(res, 404, { error: "not found" });

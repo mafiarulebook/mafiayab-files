@@ -421,7 +421,7 @@ function pageCardHtml(c){
  ${c.moderator?`<small class="mod">🎙️ گرداننده: ${escH(c.moderator)}</small>`:''}
  <small>📍 ${escH(c.city)}${c.district?'، '+escH(c.district):''}</small>${c.days?`<small>🗓️ ${escH(c.days)}</small>`:''}
  <small><span class="badge ${c.active===false?'inact':'act'}">${c.active===false?'⛔ غیرفعال':'✅ فعال'}</span></small>
- <div class="catrate" data-rate-id="${id}" onclick="event.stopPropagation()"><div class="avgwrap">${rateAvgHtml(id)}</div><div class="stars">${rateStarsHtml(id)}</div><div class="myrate">${myRates[id]?'✅ امتیاز شما: '+fa(myRates[id])+' ستاره':''}</div></div></div>`;
+ <div class="catrate" data-rate-id="${id}" onclick="event.stopPropagation()"><div class="avgwrap">${rateAvgHtml(id)}</div><div class="stars">${rateStarsHtml(id)}</div><div class="myrate">${myRates[id]?'✅ امتیاز شما: '+fa(myRates[id])+' ستاره — برای حذف، همان ستاره را دوباره بزن':''}</div></div></div>`;
 }
 function openCatalogDetail(handle,opts){
  const c=(catalogData||[]).find(x=>normHandle(x.handle)===normHandle(handle));
@@ -434,7 +434,7 @@ function openCatalogDetail(handle,opts){
    <h2>${escH(c.title||c.handle)}</h2><div class="loc">📍 ${escH(loc)}</div>
    <div style="margin-top:8px"><span class="badge ${c.active===false?'inact':'act'}">${c.active===false?'⛔ غیرفعال':'✅ فعال'}</span> ${rateAvgHtml(ratingId(c))}</div>
    <div class="btns">
-    <a class="btn" href="https://ig.me/m/${escH(c.handle)}" target="_blank" rel="noopener">💬 تماس با گرداننده</a>
+    <button class="btn" type="button" disabled style="opacity:.65;cursor:not-allowed">💬 تماس با گرداننده — 🚧 در دست ساخت</button>
     <a class="btn alt" href="https://instagram.com/${escH(c.handle)}" target="_blank" rel="noopener">📷 پیج اینستاگرام</a>
     <a class="btn gold" href="${maps}" target="_blank" rel="noopener">🗺️ لوکیشن</a><button class="btn ghost" onclick="toggleFav('page_${escH(c.handle)}').then(l=>{if(l!==null)this.textContent=l?'❤️ در علاقه‌مندی‌ها':'🤍 علاقه‌مندی'})">🤍 علاقه‌مندی</button>
    </div></div>
@@ -501,14 +501,14 @@ function drawRanking(){
    <div><h3>${escH(x.c.title||x.c.handle)}</h3><div class="city">📍 ${escH(x.c.city)}${x.c.district?'، '+escH(x.c.district):''} • <span dir="ltr">@${escH(x.c.handle)}</span></div>
    <div class="avgwrap" data-rate-avg="${x.id}">${rateAvgHtml(x.id)}</div></div>
    <div class="ratebox" data-rate-id="${x.id}"><div class="stars">${rateStarsHtml(x.id)}</div>
-   <div class="myrate">${myRates[x.id]?'✅ امتیاز شما: '+fa(myRates[x.id])+' ستاره — برای تغییر، ستاره‌ی دیگری بزن':''}</div></div>
+   <div class="myrate">${myRates[x.id]?'✅ امتیاز شما: '+fa(myRates[x.id])+' ستاره — برای حذف، همان ستاره را دوباره بزن':''}</div></div>
   </div>`).join('');
 }
 function refreshRateUI(id,err){
  document.querySelectorAll('[data-rate-id="'+id+'"]').forEach(box=>{
   const st=box.querySelector('.stars');if(st)st.innerHTML=rateStarsHtml(id);
   const av=box.querySelector('.avgwrap');if(av)av.innerHTML=rateAvgHtml(id);
-  const my=box.querySelector('.myrate');if(my)my.textContent=err||(myRates[id]?'✅ امتیاز شما: '+fa(myRates[id])+' ستاره':'');
+  const my=box.querySelector('.myrate');if(my)my.textContent=err||(myRates[id]?'✅ امتیاز شما: '+fa(myRates[id])+' ستاره — برای حذف، همان ستاره را دوباره بزن':'');
  });
  document.querySelectorAll('[data-rate-avg="'+id+'"]').forEach(av=>{av.innerHTML=rateAvgHtml(id)});
 }
@@ -532,7 +532,17 @@ async function loadVotes(){
 }
 async function rateCafe(id,v){
  id=normHandle(id);if(!id||!(v>=1&&v<=5))return;
- const prev=myRates[id]||0;myRates[id]=v;
+ const prev=myRates[id]||0;
+ if(prev===v){ // tap same star again: clear vote
+  delete myRates[id];
+  try{localStorage.setItem('mafiayab-ratings',JSON.stringify(myRates))}catch(e){}
+  if(remoteAgg&&remoteAgg[id]){remoteAgg[id].sum-=prev;remoteAgg[id].n=Math.max(0,remoteAgg[id].n-1)}
+  refreshRateUI(id);drawRanking();refreshRateUI(id);
+  try{await api('/votes/delete',{cafeId:id,voterId});loadVotes()}
+  catch(e){refreshRateUI(id,'⚠️ امتیازت روی گوشی پاک شد ولی حذف از سرور انجام نشد؛ اینترنت را چک کن و دوباره بزن.')}
+  return;
+ }
+ myRates[id]=v;
  try{localStorage.setItem('mafiayab-ratings',JSON.stringify(myRates))}catch(e){}
  if(remoteAgg){const a=remoteAgg[id]=remoteAgg[id]||{sum:0,n:0};if(prev){a.sum+=v-prev}else{a.sum+=v;a.n++}}
  refreshRateUI(id);drawRanking();refreshRateUI(id);
@@ -573,7 +583,7 @@ function renderDetail(id){
    <h2>${c.name}</h2><div class="loc">📍 ${c.loc}</div>
    <div style="margin-top:8px">${avgText(c)}</div>
    <div class="btns">
-    <a class="btn" href="https://ig.me/m/${c.handle}" target="_blank" rel="noopener">💬 تماس با گرداننده</a>
+    <button class="btn" type="button" disabled style="opacity:.65;cursor:not-allowed">💬 تماس با گرداننده — 🚧 در دست ساخت</button>
     <a class="btn alt" href="https://instagram.com/${c.handle}" target="_blank" rel="noopener">📷 پیج اینستاگرام</a>
     <a class="btn gold" href="${maps}" target="_blank" rel="noopener">🗺️ لوکیشن</a>
    </div>
@@ -704,7 +714,7 @@ function guestReactions(){try{return JSON.parse(localStorage.getItem('mafiayabRe
 function paintReaction(w,st){if(!w)return;const like=st.likeCount||0,dis=st.dislikeCount||0;w.querySelector('.lc').textContent=fa(like);w.querySelector('.dc').textContent=fa(dis);w.querySelector('.sc').textContent=fa(like-dis)+(like+dis?' ('+fa(Math.round(like*100/(like+dis)))+'٪ مثبت)':'');w.querySelector('.like').classList.toggle('active',!!st.liked);w.querySelector('.dis').classList.toggle('active',!!st.disliked);const f=w.querySelector('.favbtn');if(f)f.textContent=st.liked?'❤️ در علاقه‌مندی‌ها':'🤍 علاقه‌مندی';w._state=st}
 async function refreshReaction(w){const key=decodeURIComponent(w.dataset.reactKey);let sess;try{sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null')}catch(e){}try{const d=await api('/reactions',{itemKey:key,idToken:sess?sess.idToken:''});let st={likeCount:d.likeCount||0,dislikeCount:d.dislikeCount||0,liked:!!d.liked,disliked:!!d.disliked};if(!sess){const g=guestReactions()[key];st.liked=g==='like';st.disliked=g==='dislike';if(st.liked)st.likeCount++;if(st.disliked)st.dislikeCount++}paintReaction(w,st)}catch(e){const g=guestReactions()[key];paintReaction(w,{likeCount:g==='like'?1:0,dislikeCount:g==='dislike'?1:0,liked:g==='like',disliked:g==='dislike'})}}
 function initReactions(){document.querySelectorAll('.reactwrap').forEach(refreshReaction)}
-window.toggleReaction=async function(btn,action){const w=btn.closest('.reactwrap'),key=decodeURIComponent(w.dataset.reactKey);let sess;try{sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null')}catch(e){}if(!sess){const g=guestReactions();g[key]=g[key]===action?'':action;if(!g[key])delete g[key];localStorage.setItem('mafiayabReactions',JSON.stringify(g));refreshReaction(w);if(key.startsWith('role_')&&window.drawPopular)window.drawPopular=drawPopular;drawPopular();return}try{sess=await ensureFresh(sess);const d=await api('/reactions/toggle',{idToken:sess.idToken,itemKey:key,action});paintReaction(w,d);if(key.startsWith('role_')&&window.drawPopular)drawPopular();if(window.loadFavorites)loadFavorites(sess)}catch(e){alert('ثبت امتیاز انجام نشد: '+(e.message||e))}};
+window.toggleReaction=async function(btn,action){const w=btn.closest('.reactwrap'),key=decodeURIComponent(w.dataset.reactKey);let sess;try{sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null')}catch(e){}if(!sess){const g=guestReactions();g[key]=g[key]===action?'':action;if(!g[key])delete g[key];localStorage.setItem('mafiayabReactions',JSON.stringify(g));refreshReaction(w);if(key.startsWith('role_')&&window.drawPopular)drawPopular();return}try{sess=await ensureFresh(sess);const d=await api('/reactions/toggle',{idToken:sess.idToken,itemKey:key,action});paintReaction(w,d);if(key.startsWith('role_')&&window.drawPopular)drawPopular();if(window.loadFavorites)loadFavorites(sess)}catch(e){alert('ثبت امتیاز انجام نشد: '+(e.message||e))}};
 window.favFromReaction=async function(btn){const w=btn.closest('.reactwrap'),key=decodeURIComponent(w.dataset.reactKey);const l=await toggleFav(key);if(l!==null)refreshReaction(w)};
 function openRoleCard(r,opts){
  if(!opts||opts.push!==false)captureReturn();
