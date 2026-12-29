@@ -138,7 +138,7 @@ async function refreshIdToken(env, refreshToken) {
 }
 
 const CORS_ORIGINS = new Set(["https://mafiayab.onrender.com","http://localhost:3000","http://127.0.0.1:3000"]);
-function corsHeaders(req){const o=req&&req.headers&&req.headers.origin;return o&&CORS_ORIGINS.has(o)?{"Access-Control-Allow-Origin":o,"Access-Control-Allow-Methods":"POST, GET, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"}:{}}
+function corsHeaders(req){const o=req&&req.headers&&req.headers.origin;return o&&CORS_ORIGINS.has(o)?{"Access-Control-Allow-Origin":o,"Access-Control-Allow-Methods":"POST, GET, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Vary":"Origin"}:{}}
 function sendJson(res, status, body, req) {
   const text = JSON.stringify(body);
   res.writeHead(status, {
@@ -294,6 +294,100 @@ async function refreshToken(req, res, env) {
   });
 }
 
+const FIRESTORE_DOC = "https://firestore.googleapis.com/v1/projects/gen-lang-client-0958476640/databases/ai-studio-android-9eed87e3-6a2d-49db-9ac3-dc419e5a984e/documents/users/";
+
+async function verifyIdToken(env, idToken) {
+  const key = env.FIREBASE_API_KEY || DEFAULT_FIREBASE_API_KEY;
+  const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${key}`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idToken }),
+  });
+  const data = await res.json().catch(() => ({}));
+  const user = data.users && data.users[0];
+  if (!res.ok || !user || !user.localId) return null;
+  let phone = "";
+  try {
+    const payload = JSON.parse(Buffer.from(String(idToken).split(".")[1], "base64url").toString("utf8"));
+    if (payload.user_id === user.localId || payload.sub === user.localId) phone = String(payload.phone || "");
+  } catch {}
+  return { uid: user.localId, phone };
+}
+
+function profileFromDoc(doc, fallbackPhone) {
+  const f = (doc && doc.fields) || {};
+  const sv = (k) => (f[k] && f[k].stringValue) || "";
+  return {
+    displayName: sv("displayName"), city: sv("city"),
+    age: (f.age && f.age.integerValue) || sv("age"),
+    email: sv("email"), mafiaPage: sv("mafiaPage"), instagram: sv("instagram"),
+    mobileNumber: sv("mobileNumber") || sv("phoneNumber") || fallbackPhone || "",
+  };
+}
+
+async function firestoreDoc(uid, idToken, method, fields, maskKeys) {
+  let url = FIRESTORE_DOC + encodeURIComponent(uid);
+  if (maskKeys) url += "?" + maskKeys.map((k) => "updateMask.fieldPaths=" + k).join("&");
+  const res = await fetch(url, {
+    method,
+    headers: { Authorization: "Bearer " + idToken, "Content-Type": "application/json" },
+    body: fields ? JSON.stringify({ fields }) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, ok: res.ok, data };
+}
+
+async function getProfile(req, res, env) {
+  const body = await readBody(req);
+  const auth = body.idToken && await verifyIdToken(env, String(body.idToken));
+  if (!auth) return sendJson(res, 401, { error: "نشست ورود معتبر نیست؛ دوباره وارد شوید", code: "auth-invalid" });
+  let r = await firestoreDoc(auth.uid, String(body.idToken), "GET");
+  if (r.status === 404) {
+    const now = new Date().toISOString();
+    const fields = {
+      userId: { stringValue: auth.uid },
+      username: { stringValue: "user" + auth.phone.replace(/\D/g, "").slice(-10) },
+      displayName: { stringValue: "" }, mobileNumber: { stringValue: auth.phone },
+      email: { stringValue: "" }, phoneNumber: { stringValue: auth.phone },
+      createdAt: { timestampValue: now }, updatedAt: { timestampValue: now },
+    };
+    r = await firestoreDoc(auth.uid, String(body.idToken), "PATCH", fields);
+  }
+  if (!r.ok) return sendJson(res, 502, { error: "خواندن پروفایل انجام نشد", code: "firestore-" + r.status });
+  return sendJson(res, 200, { ok: true, profile: profileFromDoc(r.data, auth.phone) });
+}
+
+async function saveProfile(req, res, env) {
+  const body = await readBody(req);
+  const auth = body.idToken && await verifyIdToken(env, String(body.idToken));
+  if (!auth) return sendJson(res, 401, { error: "نشست ورود معتبر نیست؛ دوباره وارد شوید", code: "auth-invalid" });
+  const p = body.profile || {};
+  const str = (v, max) => String(v == null ? "" : v).trim().slice(0, max);
+  const age = p.age === null || p.age === "" || p.age === undefined ? null : Number(p.age);
+  if (age !== null && (!Number.isInteger(age) || age < 5 || age > 120)) {
+    return sendJson(res, 400, { error: "سن درست نیست", code: "age-invalid" });
+  }
+  const email = str(p.email, 140);
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return sendJson(res, 400, { error: "ایمیل درست نیست", code: "email-invalid" });
+  }
+  const fields = {
+    displayName: { stringValue: str(p.displayName, 140) },
+    city: { stringValue: str(p.city, 140) },
+    age: age === null ? { nullValue: null } : { integerValue: String(age) },
+    email: { stringValue: email },
+    mafiaPage: { stringValue: str(p.mafiaPage, 140) },
+    instagram: { stringValue: str(p.instagram, 140) },
+    updatedAt: { timestampValue: new Date().toISOString() },
+  };
+  let r = await firestoreDoc(auth.uid, String(body.idToken), "PATCH", fields, Object.keys(fields));
+  if (!r.ok) {
+    const err = (r.data && r.data.error) || {};
+    console.error("profile save failed:", r.status, err.status || "");
+    return sendJson(res, 502, { error: "ذخیره پروفایل انجام نشد", code: "firestore-" + (err.status || r.status) });
+  }
+  return sendJson(res, 200, { ok: true, profile: profileFromDoc(r.data, auth.phone) });
+}
+
 function createServer(env = process.env) {
   return http.createServer(async (req, res) => { res._req=req; if(req.method==="OPTIONS"){res.writeHead(204,corsHeaders(req));return res.end();}
     try {
@@ -309,6 +403,12 @@ function createServer(env = process.env) {
       }
       if (req.method === "POST" && url.pathname === "/refresh-token") {
         return await refreshToken(req, res, env);
+      }
+      if (req.method === "POST" && url.pathname === "/profile") {
+        return await getProfile(req, res, env);
+      }
+      if (req.method === "POST" && url.pathname === "/profile/save") {
+        return await saveProfile(req, res, env);
       }
       return sendJson(res, 404, { error: "not found" });
     } catch {
