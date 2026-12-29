@@ -56,6 +56,12 @@ h2{margin:34px 4px 6px;font-size:25px}h2 span{color:#e11d48}.lead{color:#d6c2c6;
 .mafia{background:linear-gradient(#450a0a,#1a0505);border-color:#e11d48}.cit{background:linear-gradient(#082f49,#08131a);border-color:#38bdf8}.ind{background:linear-gradient(#451a03,#1a0f05);border-color:#f59e0b}
 html{scroll-behavior:smooth}section[id],h2[id],footer[id]{scroll-margin-top:16px}nav{position:fixed;bottom:10px;right:12px;left:12px;max-width:760px;margin:auto;background:rgba(20,10,12,.95);border:1px solid #7f1d1d;border-radius:999px;display:flex;justify-content:space-around;padding:6px;font-size:13px;z-index:50}nav a{flex:1;text-align:center;padding:10px 2px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}nav a:active,nav a.active{background:#e11d48;font-weight:900}
 footer{text-align:center;color:#a88;padding:24px}
+/* contact */
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.contact a,.contact .soon{background:#1a1114;border:1px solid #3f1d24;border-radius:20px;padding:20px 12px;text-align:center;display:block}
+.contact .ic{font-size:38px;display:block;margin-bottom:8px}
+.contact b{display:block;margin-bottom:4px}.contact small{color:#d6c2c6;direction:ltr;display:inline-block}
+.contact .soon{opacity:.55}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.logo{font-size:42px}.qrbox{grid-template-columns:1fr}.code{text-align:center}}
 </style></head><body><div class="wrap">
 
@@ -150,6 +156,14 @@ footer{text-align:center;color:#a88;padding:24px}
 
 <h2 id="profile">👤 <span>پروفایل</span></h2>
 <div class="card" style="text-align:center;padding:26px"><div style="font-size:52px">🎩</div><b>مهمان مافیایاب</b><p>برای رزرو صندلی، ساخت اتاق و ثبت قهرمانی کافه‌ات وارد شو.</p><div class="btns"><a class="btn" href="#tonight">📱 ورود با شماره تلفن</a><a class="btn alt" href="#home">ورود با گوگل</a></div></div>
+<h2 id="contact">📬 راه‌های ارتباطی با <span>مافیایاب</span></h2>
+<p class="lead">برای ثبت پیج و کافه، اصلاح اطلاعات بازی‌ها و پیشنهاد سناریو، از این راه‌ها با ما در ارتباط باشید.</p>
+<div class="contact">
+<a href="https://www.instagram.com/mafia.rulebook/" target="_blank" rel="noopener"><span class="ic">📸</span><b>اینستاگرام</b><small>@mafia.rulebook</small></a>
+<a href="https://www.youtube.com/channel/UCcLd0pXyHEH4WOGKcTLkIFw" target="_blank" rel="noopener"><span class="ic">▶️</span><b>یوتیوب</b><small>Mafia Rulebook</small></a>
+<a href="mailto:mafia.rulebook@gmail.com"><span class="ic">✉️</span><b>ایمیل</b><small>mafia.rulebook@gmail.com</small></a>
+<div class="soon"><span class="ic">💬</span><b>واتس‌اپ</b><small>به‌زودی</small></div>
+</div>
 <footer>مافیایاب — بانک نقش، سناریو و کاتالوگ مافیا ایران<br>design by mafiarulebook</footer>
 <nav><a href="#home" data-nav="home">🏠 خانه</a><a href="#tonight" data-nav="tonight">📍 کاتالوگ</a><a href="#qr" data-nav="qr">🎴 بازی</a><a href="#roles" data-nav="roles">🎭 نقش‌ها</a><a href="#profile" data-nav="profile">👤 پروفایل</a></nav>
 </div>
