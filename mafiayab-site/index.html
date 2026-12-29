@@ -141,7 +141,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <section class="hero" id="home"><div class="logo">مافیا<span>یاب</span></div>
 <div class="slogan">شب که میشه، شهر بیدار میشه…</div>
 <p class="sub">بانک نقش و سناریو و کاتالوگ پیج‌های مافیا در سراسر ایران — همه در یک جا. اتاق QR پخش نقش به‌زودی می‌آید.</p>
-<div class="btns"><a class="btn" href="#qr">🎴 اتاق QR (به‌زودی)</a><a class="btn gold" href="#tonight">📍 امشب کجا بازی هست؟</a><a class="btn alt" href="#beginner">🎓 تازه‌کارم</a></div></section>
+<div class="btns"><a class="btn" href="#qr">🎴 اتاق QR (به‌زودی)</a><a class="btn gold" href="#tonight">📍 امشب کجا بازی هست؟</a><a class="btn alt" href="#beginner">🎓 تازه‌کارم</a><a class="btn" href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود نرم‌افزار از بازار</a></div></section>
 
 <div class="stats">
 <div class="stat clickable" onclick="openBank('roles')"><b>۴۲۱</b><small>نقش در بانک نقش‌ها ←</small></div>
@@ -211,10 +211,18 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <button class="card learncard" onclick="openLearn('faq')"><b>❓ سؤالات متداول</b><p>پاسخ کوتاه، شروع سریع. ←</p></button></div>
 
 <h2 id="profile">👤 <span>پروفایل</span></h2>
-<div class="card" style="text-align:center;padding:26px"><div style="font-size:52px">🎩</div><b>مهمان مافیایاب</b><p>ورود به حساب به‌زودی می‌آید؛ فعلاً مهمان از بانک نقش‌ها، سناریوها و کاتالوگ استفاده کن و به پیج‌های مافیا امتیاز بده.</p></div>
+<div class="card" style="text-align:center;padding:26px" id="authCard"><div style="font-size:52px">🎩</div><b id="authTitle">مهمان مافیایاب</b><p id="authText">با شماره تلفن وارد شو؛ همان حساب اپلیکیشن است و اطلاعاتت در فایربیس ذخیره می‌شود. مهمان هم می‌توانی از بانک و کاتالوگ استفاده کنی.</p>
+<div id="authLoggedOut">
+<input id="authPhone" type="tel" inputmode="tel" dir="ltr" placeholder="09123456789" style="width:min(320px,90%);padding:13px 18px;border-radius:999px;border:1px solid #7f1d1d;background:#12090b;color:#fff;text-align:center;font-family:inherit;font-size:17px">
+<div style="margin-top:12px"><button class="btn" id="authSendBtn" onclick="sendAuthCode()">📩 ارسال کد پیامکی</button></div>
+<div id="authCodeRow" style="display:none;margin-top:14px">
+<input id="authCode" type="text" inputmode="numeric" dir="ltr" placeholder="کد پیامکی" style="width:min(220px,80%);padding:13px 18px;border-radius:999px;border:1px solid #7f1d1d;background:#12090b;color:#fff;text-align:center;font-family:inherit;font-size:17px;letter-spacing:4px">
+<div style="margin-top:12px"><button class="btn gold" id="authVerifyBtn" onclick="verifyAuthCode()">✅ ورود</button></div></div>
+<p id="authMsg" style="color:#fbbf24;min-height:28px"></p><div id="recaptchaBox"></div></div>
+<div id="authLoggedIn" style="display:none"><p id="authUserInfo"></p><button class="btn ghost" onclick="logoutAuth()">خروج از حساب</button></div></div>
 <div class="socials">
 <a href="https://instagram.com/mafiarulebook" target="_blank" rel="noopener">📷 اینستاگرام</a>
-<span>💬 واتس‌اپ (به‌زودی)</span><span>🛍️ بازار (به‌زودی)</span><span>📱 مایکت (به‌زودی)</span><a href="https://www.youtube.com/@Mafia.rulebook" target="_blank" rel="noopener">▶️ یوتیوب</a>
+<span>💬 واتس‌اپ (به‌زودی)</span><a href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">🛍️ دانلود از بازار</a><span>📱 مایکت (به‌زودی)</span><a href="https://www.youtube.com/@Mafia.rulebook" target="_blank" rel="noopener">▶️ یوتیوب</a>
 </div>
 <footer>مافیایاب — بانک نقش، سناریو و کاتالوگ مافیا ایران<br>design by mafiarulebook</footer>
 <div id="detailOverlay" role="dialog" aria-modal="true"><div class="detailwrap" id="detailContent"></div></div>
@@ -656,7 +664,7 @@ const FAQ=[
  ['چطور پیج بازی شهرم را پیدا کنم؟','در بخش کاتالوگ، شهر را از فیلتر انتخاب کن یا اسم پیج و هندل را جستجو کن؛ با فیلتر روز هفته هم می‌توانی فقط بازی‌های همان روز را ببینی.'],
  ['رزرو آنلاین دارید؟','نه، رزرو آنلاین نداریم. برای هماهنگی بازی از دایرکت همان پیج در اینستاگرام پیام بده.'],
  ['امتیازدهی پیج‌ها چطور کار می‌کند؟','به هر پیج کاتالوگ می‌توانی ۱ تا ۵ ستاره بدهی. میانگین از رأی واقعی کاربران ساخته می‌شود؛ هر مرورگر برای هر پیج یک رأی دارد و می‌تواند رأیش را عوض کند.'],
- ['برای استفاده از سایت باید حساب بسازم؟','نه؛ فعلاً مهمان از بانک نقش‌ها، سناریوها، کاتالوگ و امتیازدهی استفاده کن. ورود به حساب به‌زودی می‌آید.'],
+ ['برای استفاده از سایت باید حساب بسازم؟','نه؛ مهمان هم از بانک نقش‌ها، سناریوها، کاتالوگ و امتیازدهی استفاده کن. اگر خواستی با شماره تلفن وارد شو؛ همان حساب اپلیکیشن است.'],
  ['نقش یا سناریوی خاصی را چطور پیدا کنم؟','از جستجوی بالای صفحه یا بانک نقش‌ها و سناریوها؛ در بانک نقش‌ها فیلتر ساید (شهروند، مافیا، مستقل و…) هم هست.'],
  ['تازه‌کارم؛ از کجا شروع کنم؟','مسیر تازه‌کار را ببین، بعد واژه‌نامه و رفتارشناسی را بخوان و در کاتالوگ پیج‌های شهرت را پیدا کن.'],
  ['گرداننده‌ام؛ راهنمای سناریو کجاست؟','در بخش گردانندگی، ۸۳ راهنمای سناریو هست؛ هر راهنما ترکیب پیشنهادی، ترتیب بیداری و نکته‌ی هر نقش را دارد.'],
@@ -716,6 +724,51 @@ navLinks.forEach(a=>a.addEventListener('click',e=>{
 const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)setActive(en.target.id)})},{rootMargin:'-40% 0px -55% 0px'});
 ['home','tonight','qr','roles','profile'].forEach(id=>{const el=document.getElementById(id);if(el)spy.observe(el)});
 setActive('home');
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+(function(){
+const cfg={apiKey:"AIzaSyCLUx6xKHhFCeS_YHEmeKOlChI8XdBGGsw",authDomain:"gen-lang-client-0958476640.firebaseapp.com",projectId:"gen-lang-client-0958476640"};
+try{firebase.initializeApp(cfg)}catch(e){}
+const auth=firebase.auth();auth.languageCode='fa';
+let confirmation=null,verifier=null;
+const $=id=>document.getElementById(id);
+const faNum=s=>String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+function normPhone(v){let d=faNum(v).replace(/[^0-9+]/g,'');if(d.startsWith('+98'))return d;if(d.startsWith('0098'))return '+'+d.slice(2);if(d.startsWith('98')&&d.length===12)return '+'+d;if(d.startsWith('0'))return '+98'+d.slice(1);if(d.length===10)return '+98'+d;return d}
+function mask(p){return p?p.slice(0,5)+'•••'+p.slice(-4):''}
+function msg(t){$('authMsg').textContent=t||''}
+function friendly(e){const c=(e&&e.code)||'';if(c.includes('invalid-phone'))return 'شماره تلفن درست نیست؛ مثل 09123456789 وارد کن.';if(c.includes('invalid-verification-code'))return 'کد پیامکی اشتباه است؛ دوباره چک کن.';if(c.includes('code-expired'))return 'کد منقضی شده؛ دوباره کد بگیر.';if(c.includes('too-many-requests'))return 'درخواست زیاد شد؛ کمی صبر کن و دوباره تلاش کن.';if(c.includes('captcha')||c.includes('network')||c.includes('internal'))return 'پیامک ارسال نشد؛ اینترنت یا فیلترشکن را چک کن و دوباره تلاش کن.';return 'ورود انجام نشد؛ فیلترشکن را روشن کن و دوباره تلاش کن.'}
+window.sendAuthCode=async function(){const phone=normPhone($('authPhone').value);if(!/^\+989\d{9}$/.test(phone)){msg('شماره موبایل ایران را درست وارد کن؛ مثل 09123456789');return}
+ $('authSendBtn').disabled=true;msg('در حال ارسال کد…');
+ try{if(!verifier)verifier=new firebase.auth.RecaptchaVerifier('recaptchaBox',{size:'invisible'});
+ confirmation=await auth.signInWithPhoneNumber(phone,verifier);
+ $('authCodeRow').style.display='block';msg('کد پیامکی به '+mask(phone)+' ارسال شد.');}
+ catch(e){msg(friendly(e));if(verifier){try{verifier.clear()}catch(_){}verifier=null}}
+ $('authSendBtn').disabled=false};
+async function syncProfile(user){try{const tok=await user.getIdToken();
+ const base='https://firestore.googleapis.com/v1/projects/gen-lang-client-0958476640/databases/ai-studio-android-9eed87e3-6a2d-49db-9ac3-dc419e5a984e/documents/users/'+user.uid;
+ const r=await fetch(base,{headers:{Authorization:'Bearer '+tok}});
+ if(r.status===404){const now=new Date().toISOString();
+  const fields={userId:{stringValue:user.uid},username:{stringValue:'user'+(user.phoneNumber||'').replace(/\D/g,'').slice(-10)},displayName:{stringValue:user.displayName||''},mobileNumber:{stringValue:user.phoneNumber||''},email:{stringValue:user.email||''},createdAt:{timestampValue:now},updatedAt:{timestampValue:now}};
+  await fetch(base,{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields})});}
+ else if(r.ok){const d=await r.json();const f=d.fields||{};return{displayName:(f.displayName||{}).stringValue||'',mobileNumber:(f.mobileNumber||{}).stringValue||user.phoneNumber||''}}
+ }catch(e){}return{displayName:user.displayName||'',mobileNumber:user.phoneNumber||''}}
+window.verifyAuthCode=async function(){const code=faNum($('authCode').value).replace(/\D/g,'');if(!confirmation){msg('اول کد پیامکی بگیر.');return}
+ $('authVerifyBtn').disabled=true;msg('در حال ورود…');
+ try{await confirmation.confirm(code);msg('')}catch(e){msg(friendly(e))}$('authVerifyBtn').disabled=false};
+window.logoutAuth=async function(){await auth.signOut()};
+auth.onAuthStateChanged(async user=>{
+ if(user){const prof=await syncProfile(user);
+  $('authLoggedOut').style.display='none';$('authLoggedIn').style.display='block';
+  $('authTitle').textContent=prof.displayName?('سلام '+prof.displayName):'وارد شدی 🎉';
+  $('authText').textContent='حسابت با اپلیکیشن یکی است و اطلاعاتت در فایربیس ذخیره می‌شود.';
+  $('authUserInfo').textContent='📱 '+mask(prof.mobileNumber||user.phoneNumber||'');}
+ else{$('authLoggedOut').style.display='block';$('authLoggedIn').style.display='none';
+  $('authTitle').textContent='مهمان مافیایاب';
+  $('authText').textContent='با شماره تلفن وارد شو؛ همان حساب اپلیکیشن است و اطلاعاتت در فایربیس ذخیره می‌شود. مهمان هم می‌توانی از بانک و کاتالوگ استفاده کنی.'}});
+})();
 </script>
 </body></html>
 
