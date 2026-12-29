@@ -146,7 +146,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div class="stats">
 <div class="stat clickable" onclick="openBank('roles')"><b>۴۲۱</b><small>نقش در بانک نقش‌ها ←</small></div>
 <div class="stat clickable" onclick="openBank('scenarios')"><b>۷۶</b><small>سناریوی آماده ←</small></div>
-<div class="stat"><b>۴۷۳</b><small>نقش مولتی‌ورس</small></div>
+<div class="stat clickable" onclick="openBank('multiverse')"><b>۴۷۳</b><small>نقش مولتی‌ورس ←</small></div>
 <div class="stat clickable" onclick="openLearn('guides')"><b>۸۳</b><small>راهنمای سناریو ←</small></div></div>
 
 <div class="searchbox"><input id="searchInput" type="search" placeholder="🔍 جستجو کن: نقش، سناریو، شهر یا کافه… مثلاً «بازپرس» یا «مافیا ۳۱۳»" autocomplete="off">
@@ -173,8 +173,11 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div id="catalogResults" class="pages" style="margin-top:12px"><p class="lead" style="grid-column:1/-1">🔍 برای دیدن پیج‌ها، جستجو کن یا یک فیلتر انتخاب کن.</p></div>
 
 <h2 id="tehran">📍 پیج‌های منتخب <span>تهران</span></h2>
+<button class="bankbtn" id="tehranToggle" aria-expanded="false" onclick="toggleTehran()">📍 نمایش پیج‌های منتخب تهران ▾</button>
+<div id="tehranWrap" hidden>
 <p class="lead">پیج‌های فعال تهران، مثل ریل‌های روزانه؛ روی هر پیج بزن تا صفحه‌ی خودش باز شود: لوگو، گرداننده، روزهای بازی، لوکیشن و نظرسنجی امتیازی.</p>
 <div class="pages" id="tehranPages"></div><div style="text-align:center;margin-top:12px"><button class="bankbtn" id="tehranMore" onclick="tehranShow+=30;drawTehran()">نمایش پیج‌های بیشتر تهران</button></div>
+</div>
 
 <h2 id="rating">⭐ رتبه‌بندی <span>پیج‌های مافیا</span></h2>
 <p class="lead">به همه‌ی ۲٬۵۹۱ پیج کاتالوگ می‌توانی ستاره بدهی؛ این رتبه‌بندی پرامتیازترین پیج‌ها را از رأی واقعی کاربران نشان می‌دهد و هیچ میانگین نمونه‌ای در آن نیست.</p>
@@ -184,6 +187,10 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <h2 id="scenarios">🎬 بانک <span>سناریوها</span></h2>
 <button class="bankbtn" onclick="openBank('scenarios')">🎬 مشاهده همه‌ی ۷۶ سناریو</button>
 <p class="lead">سناریوهای بانک مافیایاب با نقش‌های هر سناریو؛ آمار برد واقعی هنوز جمع نشده و عدد نمونه‌ای نشان داده نمی‌شود.</p>
+
+<h2 id="multiverse">🌌 بانک <span>مولتی‌ورس</span></h2>
+<button class="bankbtn" onclick="openBank('multiverse')">🌌 مشاهده همه‌ی ۴۷۳ نقش مولتی‌ورس</button>
+<p class="lead">نقش‌های مولتی‌ورس با متن فارسی و انگلیسی؛ روی هر نقش بزن تا توضیح کاملش باز شود.</p>
 
 <h2 id="roles">🎭 <span>نقش‌های</span> محبوب</h2>
 <button class="bankbtn" onclick="openBank('roles')">🎭 مشاهده همه‌ی ۴۲۱ نقش بانک نقش‌ها</button>
@@ -229,7 +236,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div id="bankOverlay" role="dialog" aria-modal="true"><div class="detailwrap">
 <button class="backbtn" onclick="closeBank()">← بازگشت</button>
 <h2 style="margin-top:0">🎭 بانک <span>نقش‌ها و سناریوها</span></h2>
-<div class="banktabs"><button class="banktab" id="tabRoles" onclick="setBankTab('roles')">🎭 نقش‌ها (۴۲۱)</button><button class="banktab" id="tabScenarios" onclick="setBankTab('scenarios')">🎬 سناریوها (۷۶)</button></div>
+<div class="banktabs"><button class="banktab" id="tabRoles" onclick="setBankTab('roles')">🎭 نقش‌ها (۴۲۱)</button><button class="banktab" id="tabScenarios" onclick="setBankTab('scenarios')">🎬 سناریوها (۷۶)</button><button class="banktab" id="tabMultiverse" onclick="setBankTab('multiverse')">🌌 مولتی‌ورس (۴۷۳)</button></div>
 <input class="banksearch" id="bankSearch" type="search" placeholder="🔍 جستجو در بانک… مثلاً «دکتر» یا «شب مافیا»" autocomplete="off">
 <div class="sidechips" id="sideChips"></div>
 <div id="bankBody"></div>
@@ -268,6 +275,7 @@ function applyView(st){
   else if(st.view==='bank')openBank(st.tab,{push:false});
   else if(st.view==='role')openRoleByName(st.name,st.scenario,{push:false});
   else if(st.view==='scenario')openScenarioByTitle(st.title,{push:false});
+  else if(st.view==='mvrole')openMvByName(st.name,{push:false});
   else if(st.view==='learn')openLearn(st.tab,{push:false});
   else if(st.view==='beginner')openBeginner(st.key,{push:false});
  }finally{navApplying=false}
@@ -425,6 +433,7 @@ drawRanking();loadVotes();
 function starsHtml(c,big){return rateStarsHtml(ratingId(c))}
 function avgText(c){return rateAvgHtml(ratingId(c))}
 let tehranShow=30;
+function toggleTehran(){const w=document.getElementById('tehranWrap'),b=document.getElementById('tehranToggle');const open=w.hidden;w.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false');b.textContent=open?'📍 بستن پیج‌های منتخب تهران ▴':'📍 نمایش پیج‌های منتخب تهران ▾';if(open)drawTehran()}
 function drawTehran(){
  const el=document.getElementById('tehranPages');if(!el)return;
  if(!catalogData){el.innerHTML='<p class="lead">در حال بارگذاری پیج‌های تهران…</p>';return}
@@ -493,24 +502,25 @@ if(sInput){sInput.addEventListener('input',runSearch);sInput.addEventListener('f
 
 
 // role/scenario bank — real data (data/roles.json + data/scenarios.json), sample fallback
-let bankRoles=null,bankScenarios=null,bankTab='roles',bankSide='همه',bankLoaded=false,bankPromise=null;
+let bankRoles=null,bankScenarios=null,bankMultiverse=null,bankTab='roles',bankSide='همه',bankLoaded=false,bankPromise=null;
 const sampleRoles=[{name:'پدرخوانده',side:'مافیا',sideKey:'MAFIA',scenario:'پدرخوانده',description:'رئیس مافیا؛ تعیین شلیک شب با اوست.'},{name:'کارآگاه',side:'شهروند',sideKey:'CITIZEN',scenario:'شب مافیا',description:'هر شب یک نفر را استعلام می‌کند.'},{name:'دکتر',side:'شهروند',sideKey:'CITIZEN',scenario:'شب مافیا',description:'هر شب یک نفر را از حمله نجات می‌دهد.'}];
 async function loadBank(){
  if(bankPromise)return bankPromise;bankLoaded=true;bankPromise=(async()=>{
  try{
-  const [r1,r2]=await Promise.all([fetch('data/roles.json'),fetch('data/scenarios.json')]);
+  const [r1,r2,r3]=await Promise.all([fetch('data/roles.json'),fetch('data/scenarios.json'),fetch('data/multiverse.json')]);
   if(!r1.ok||!r2.ok)throw new Error('data');
-  bankRoles=(await r1.json()).roles;bankScenarios=(await r2.json()).scenarios;
+  bankRoles=(await r1.json()).roles;bankScenarios=(await r2.json()).scenarios;bankMultiverse=r3.ok?(await r3.json()).roles:[];
  }catch(e){bankRoles=sampleRoles;bankScenarios=[{title:'شب مافیا',roles:sampleRoles.map(r=>r.name)}];
   const b=document.getElementById('bankBody');if(b)b.insertAdjacentHTML('afterbegin','<p class="lead">⚠️ داده‌ی کامل بانک در دسترس نبود؛ چند نقش نمونه نشان داده می‌شود.</p>');}
  // extend main search with full bank
  bankRoles.forEach(r=>searchIndex.push({label:r.name,sub:'نقش • '+r.side+(r.scenario?' • '+r.scenario:''),kind:'نقش',act:()=>openRoleCard(r)}));
  bankScenarios.forEach(sc=>searchIndex.push({label:'سناریوی '+sc.title,sub:fa(sc.roles.length)+' نقش',kind:'سناریو',act:()=>openScenarioCard(sc)}));
+ (bankMultiverse||[]).forEach(r=>searchIndex.push({label:r.nameFa||r.nameEn,sub:'مولتی‌ورس • '+r.nameEn,kind:'مولتی‌ورس',act:()=>openMvCard(r)}));
  if(document.getElementById('bankOverlay').classList.contains('open'))drawBank();
 })();return bankPromise;
 }
 function openBank(tab,opts){bankTab=tab||'roles';hideOverlays();document.getElementById('bankOverlay').classList.add('open');document.getElementById('bankOverlay').scrollTop=0;document.body.style.overflow='hidden';loadBank();drawBank();if(!opts||opts.push!==false)pushView({view:'bank',tab:bankTab},'#bank-'+bankTab)}
-function closeBank(){closeView(['bank','role','scenario'])}
+function closeBank(){closeView(['bank','role','scenario','mvrole'])}
 function setBankTab(t){if(bankTab!==t){bankTab=t;drawBank();pushView({view:'bank',tab:t},'#bank-'+t)}}
 function setBankSide(sd){bankSide=sd;drawBank()}
 function rolePhoto(r){
@@ -523,6 +533,7 @@ function rolePhoto(r){
 function drawBank(){
  document.getElementById('tabRoles').classList.toggle('on',bankTab==='roles');
  document.getElementById('tabScenarios').classList.toggle('on',bankTab==='scenarios');
+ document.getElementById('tabMultiverse').classList.toggle('on',bankTab==='multiverse');
  const q=normFa(document.getElementById('bankSearch').value);
  const chips=document.getElementById('sideChips'),body=document.getElementById('bankBody');
  if(bankTab==='roles'){
@@ -532,6 +543,12 @@ function drawBank(){
   const hits=bankRoles.filter(r=>(bankSide==='همه'||r.side===bankSide)&&(!q||normFa(r.name+' '+r.scenario+' '+r.side).includes(q)));
   body.innerHTML=`<p class="lead">${fa(hits.length)} نقش پیدا شد${hits.length>120?' — ۱۲۰ تای اول نشان داده می‌شود؛ جستجو را دقیق‌تر کن':''}</p>
    <div class="bankgrid">${hits.slice(0,120).map(r=>`<button class="bankitem" onclick="openRoleByName('${escH(r.name).replace(/'/g,"\\'")}','${escH(r.scenario).replace(/'/g,"\\'")}')"><b>${escH(r.name)}${r.scenario?' <small>('+escH(r.scenario)+')</small>':''}</b><small>${escH(r.side)}</small></button>`).join('')||'<p class="lead">نقشی پیدا نشد.</p>'}</div>`;
+ }else if(bankTab==='multiverse'){
+  chips.innerHTML='';
+  if(!bankMultiverse){body.innerHTML='<p class="lead">در حال بارگذاری بانک مولتی‌ورس…</p>';return}
+  const hits=bankMultiverse.filter(r=>!q||normFa((r.nameFa||'')+' '+(r.nameEn||'')+' '+(r.info||'')).includes(q)||(r.nameEn||'').toLowerCase().includes(document.getElementById('bankSearch').value.trim().toLowerCase()));
+  body.innerHTML=`<p class="lead">${fa(hits.length)} نقش مولتی‌ورس پیدا شد${hits.length>120?' — ۱۲۰ تای اول نشان داده می‌شود؛ جستجو را دقیق‌تر کن':''}</p>
+   <div class="bankgrid">${hits.slice(0,120).map(r=>`<button class="bankitem" onclick="openMvByName('${escH(r.nameEn).replace(/'/g,"\\'")}')"><b>${escH(r.nameFa||r.nameEn)}</b><small dir="ltr">${escH(r.nameEn)}</small></button>`).join('')||'<p class="lead">نقشی پیدا نشد.</p>'}</div>`;
  }else{
   chips.innerHTML='';
   if(!bankScenarios){body.innerHTML='<p class="lead">در حال بارگذاری سناریوها…</p>';return}
@@ -565,6 +582,20 @@ async function openRoleByName(name,scenario,opts){
  const r=(bankRoles||[]).find(x=>x.name===name&&(!scenario||x.scenario===scenario))||(bankRoles||[]).find(x=>x.name===name);
  if(r)openRoleCard(r,opts);else openBank('roles',opts);
 }
+function openMvCard(r,opts){
+ openBank('multiverse',{push:false});
+ if(!opts||opts.push!==false)pushView({view:'mvrole',name:r.nameEn},'#mvrole');
+ document.getElementById('bankBody').innerHTML=`
+  <button class="backbtn" onclick="backView()">← همه‌ی نقش‌های مولتی‌ورس</button>
+  <div class="rolebig ind"><h2>${escH(r.nameFa||r.nameEn)}</h2>
+   <div dir="ltr">${escH(r.nameEn)}</div>
+   ${r.info?`<p><small dir="ltr">${escH(r.info)}</small></p>`:''}
+   ${r.textFa?`<p>${escH(r.textFa)}</p>`:''}
+   ${r.textEn?`<p dir="ltr" style="text-align:left">${escH(r.textEn)}</p>`:''}
+  </div>`;
+ document.getElementById('bankOverlay').scrollTop=0;
+}
+async function openMvByName(name,opts){await loadBank();const r=(bankMultiverse||[]).find(x=>x.nameEn===name);if(r)openMvCard(r,opts);else openBank('multiverse',opts)}
 function openScenarioCard(sc,opts){
  openBank('scenarios',{push:false});
  if(!opts||opts.push!==false)pushView({view:'scenario',title:sc.title},'#scenario');
