@@ -359,7 +359,7 @@ nav a{padding:9px 0;white-space:nowrap;overflow:hidden}
 <button class="umitem" id="adminMenuBtn" style="display:none" onclick="closeUserMenu();openAdmin()">🛠️ پنل ادمین</button>
 <button class="umitem danger" onclick="closeUserMenu();logoutAuth()">↩️ خروج</button>
 </div><div class="logo">مافیا<span>یاب</span></div>
-<div class="slogan">شب که میشه، شهر بیدار میشه…</div>
+<div class="slogan" id="dailySlogan">شب که میشه، شهر بیدار میشه…</div>
 <p class="sub">بانک نقش و سناریو و کاتالوگ پیج‌های مافیا در سراسر ایران — همه در یک جا.</p>
 <div class="btns"><a class="btn" href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود نرم‌افزار از بازار</a><a class="btn alt" href="https://myket.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود از مایکت</a></div></section>
 
@@ -1590,7 +1590,7 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20261230g').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20261230h').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
@@ -1678,6 +1678,15 @@ window.deleteScene=async function(id){if(!confirm('این صحنه از سایت
  try{const sess=await freshSess();await apiSc('/admin/scene/delete',{idToken:sess.idToken,id});loaded=false;loadAdminScenes()}
  catch(e){alert(e.message||'حذف انجام نشد')}};
 })();</script>
+<script>
+(function(){var el=document.getElementById('dailySlogan');if(!el)return;
+fetch('data/slogans.json?v=20261230h').then(function(r){return r.ok?r.json():null}).then(function(d){
+var list=d&&(d.slogans||d);if(!list||!list.length)return;
+var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);
+var day=Math.floor(Date.UTC(parts[0],parts[1]-1,parts[2])/86400000);
+el.textContent=list[((day%list.length)+list.length)%list.length];
+}).catch(function(){});})();
+</script>
 </body></html>
 
 <!-- redeploy 2026-12-29T09:40:37Z -->
