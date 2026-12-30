@@ -1550,6 +1550,183 @@ async function adminForumModerate(req,res,env){
   }catch(e){return sendJson(res,502,{error:"مدیریت فروم انجام نشد",code:String(e.message||"forum")})}
 }
 
+// ---------- Online voice mafia game (in-memory rooms) ----------
+const gameRooms=new Map();
+const GAME_PHASES={lobby:"لابی",night:"شب",day:"روز — صحبت نوبتی",voting:"رأی‌گیری",defense:"دفاعیه",finalvote:"رأی نهایی",ended:"پایان بازی"};
+function gameCode(){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return gameRooms.has(s)?gameCode():s}
+function gamePrompt(r){
+  if(r.phase==="lobby")return "منتظر بازیکن‌ها هستیم؛ کد اتاق را برای دوستانت بفرست.";
+  if(r.phase==="night")return "🌙 شب شد؛ شهر می‌خوابد. فقط مافیاها با هم حرف می‌زنند و هدف شب را انتخاب می‌کنند.";
+  if(r.phase==="day"){const sp=r.players.find(p=>p.id===r.speakerId);return "☀️ روز شد؛ شهر بیدار می‌شود."+(sp?(" نوبت صحبت "+sp.name+" است."):"")}
+  if(r.phase==="voting")return "🗳️ رأی‌گیری شروع شد؛ هر بازیکن به یک نفر رأی می‌دهد.";
+  if(r.phase==="defense"){const d=r.players.find(p=>p.id===r.defendantId);return "⚖️ دفاعیه"+(d?(" "+d.name):"")+"؛ فقط او صحبت می‌کند."}
+  if(r.phase==="finalvote")return "🗳️ رأی نهایی؛ موافق خروج متهم رأی بده.";
+  if(r.phase==="ended")return r.winner==="mafia"?"🔴 مافیا برنده شد!":"🔵 شهروندها برنده شدند!";
+  return "";
+}
+function gameAlive(r){return r.players.filter(p=>p.alive)}
+function gameCheckWin(r){
+  const a=gameAlive(r),m=a.filter(p=>p.team==="mafia").length;
+  if(m===0){r.phase="ended";r.winner="citizen";return true}
+  if(m>=a.length-m){r.phase="ended";r.winner="mafia";return true}
+  return false;
+}
+function gameSetPhase(r,phase,secs){
+  r.phase=phase;r.phaseEndsAt=Date.now()+secs*1000;r.votes={};
+  if(phase==="day"){const a=gameAlive(r);r.speakerIdx=0;r.speakerId=a[0]?a[0].id:null}
+  if(phase!=="day")r.speakerId=null;
+  r.log.push({t:Date.now(),text:gamePrompt(r)});if(r.log.length>60)r.log=r.log.slice(-60);
+}
+function gameAdvance(r){
+  // timer/host advance: resolve current phase
+  if(r.phase==="night"){
+    const tally={};Object.values(r.nightVotes||{}).forEach(id=>tally[id]=(tally[id]||0)+1);
+    let target=null,best=0;for(const[id,n]of Object.entries(tally))if(n>best){best=n;target=id}
+    r.nightVotes={};
+    const victim=r.players.find(p=>p.id===target&&p.alive);
+    if(victim){victim.alive=false;r.log.push({t:Date.now(),text:"🌙 دیشب "+victim.name+" از بازی بیرون رفت. نقش او: "+(victim.role||"")})}
+    else r.log.push({t:Date.now(),text:"🌙 دیشب کسی از بازی بیرون نرفت."});
+    if(gameCheckWin(r))return;
+    r.dayCount=(r.dayCount||0)+1;gameSetPhase(r,"day",Math.max(60,gameAlive(r).length*45));return;
+  }
+  if(r.phase==="day"){gameSetPhase(r,"voting",60);return}
+  if(r.phase==="voting"){
+    const tally={};Object.values(r.votes).forEach(id=>{if(id)tally[id]=(tally[id]||0)+1});
+    let target=null,best=0;for(const[id,n]of Object.entries(tally))if(n>best){best=n;target=id}
+    if(!target||best<2){r.log.push({t:Date.now(),text:"رأی کافی برای دفاعیه نبود؛ شب می‌شود."});gameSetPhase(r,"night",90);return}
+    r.defendantId=target;gameSetPhase(r,"defense",60);return;
+  }
+  if(r.phase==="defense"){gameSetPhase(r,"finalvote",45);return}
+  if(r.phase==="finalvote"){
+    const yes=Object.values(r.votes).filter(v=>v==="yes").length;
+    const alive=gameAlive(r).length;
+    const d=r.players.find(p=>p.id===r.defendantId);
+    if(d&&yes>alive/2){d.alive=false;r.log.push({t:Date.now(),text:"⚖️ "+d.name+" با رأی شهر بیرون رفت. نقش او: "+(d.role||"")})}
+    else r.log.push({t:Date.now(),text:"متهم در بازی ماند؛ شب می‌شود."});
+    r.defendantId=null;
+    if(gameCheckWin(r))return;
+    gameSetPhase(r,"night",90);return;
+  }
+}
+function gamePublic(r,me){
+  const now=Date.now();
+  if(r.phase!=="lobby"&&r.phase!=="ended"&&r.phaseEndsAt&&now>r.phaseEndsAt){
+    if(r.phase==="day"){
+      const a=gameAlive(r);r.speakerIdx=(r.speakerIdx||0)+1;
+      if(r.speakerIdx<a.length){r.speakerId=a[r.speakerIdx].id;r.phaseEndsAt=now+45000;r.log.push({t:now,text:"🎙️ نوبت صحبت "+a[r.speakerIdx].name+" است."})}
+      else gameAdvance(r);
+    } else gameAdvance(r);
+  }
+  const mySignals=(r.signals[me.id]||[]).splice(0);
+  return {ok:true,code:r.code,scenario:r.scenario,phase:r.phase,phaseFa:GAME_PHASES[r.phase],
+    prompt:gamePrompt(r),phaseEndsAt:r.phaseEndsAt,serverNow:now,dayCount:r.dayCount||0,
+    hostId:r.hostId,defendantId:r.defendantId||null,speakerId:r.speakerId||null,winner:r.winner||null,
+    players:r.players.map(p=>({id:p.id,name:p.name,alive:p.alive,muted:!!p.muted,role:(!p.alive||r.phase==="ended")?p.role:null,team:(!p.alive||r.phase==="ended")?p.team:null})),
+    me:{id:me.id,name:me.name,role:me.role||null,team:me.team||null,alive:me.alive,isHost:r.hostId===me.id,
+      mafiaTeammates:me.team==="mafia"?r.players.filter(p=>p.team==="mafia"&&p.id!==me.id).map(p=>p.name):[]},
+    votes:Object.keys(r.votes||{}).length,myVote:(r.votes||{})[me.id]||null,
+    nightVoteCount:Object.keys(r.nightVotes||{}).length,
+    chat:r.chat.filter(c=>!c.night||me.team==='mafia').slice(-40),log:r.log.slice(-20),signals:mySignals};
+}
+function gameRoom(body,res){
+  const r=gameRooms.get(String(body.code||"").toUpperCase().trim());
+  if(!r){sendJson(res,404,{error:"اتاق پیدا نشد؛ کد را چک کن"});return null}
+  const me=r.players.find(p=>p.id===body.playerId&&p.token===body.token);
+  if(!me){sendJson(res,403,{error:"بازیکن این اتاق نیستی"});return null}
+  r.touched=Date.now();return{r,me};
+}
+async function gameCreate(req,res){
+  const body=await readBody(req).catch(()=>({}));
+  const name=String(body.name||"").trim().slice(0,30);if(!name)return sendJson(res,400,{error:"اسمت را بنویس"});
+  const roles=Array.isArray(body.roles)?body.roles.slice(0,20).map(x=>({name:String(x.name||"").slice(0,40),team:["mafia","citizen","independent"].includes(x.team)?x.team:"citizen"})).filter(x=>x.name):[];
+  if(roles.length<5)return sendJson(res,400,{error:"حداقل ۵ نقش لازم است"});
+  // cleanup stale rooms
+  for(const[k,v]of gameRooms)if(Date.now()-v.touched>3*3600*1000)gameRooms.delete(k);
+  const code=gameCode();const id=crypto.randomBytes(6).toString("hex"),token=crypto.randomBytes(12).toString("hex");
+  const r={code,scenario:String(body.scenario||"کلاسیک").slice(0,60),roles,phase:"lobby",phaseEndsAt:0,
+    hostId:id,players:[{id,token,name,alive:true,role:null,team:null,muted:false}],
+    votes:{},nightVotes:{},chat:[],log:[{t:Date.now(),text:"اتاق ساخته شد؛ کد دعوت: "+code}],signals:{},touched:Date.now(),dayCount:0};
+  gameRooms.set(code,r);
+  return sendJson(res,200,{ok:true,code,playerId:id,token,state:gamePublic(r,r.players[0])});
+}
+async function gameJoin(req,res){
+  const body=await readBody(req).catch(()=>({}));
+  const r=gameRooms.get(String(body.code||"").toUpperCase().trim());
+  if(!r)return sendJson(res,404,{error:"اتاق پیدا نشد؛ کد را چک کن"});
+  const name=String(body.name||"").trim().slice(0,30);if(!name)return sendJson(res,400,{error:"اسمت را بنویس"});
+  if(r.phase!=="lobby")return sendJson(res,400,{error:"بازی شروع شده؛ نمی‌شود وسط بازی وارد شد"});
+  if(r.players.length>=r.roles.length)return sendJson(res,400,{error:"اتاق پر است ("+r.roles.length+" نفر)"});
+  const id=crypto.randomBytes(6).toString("hex"),token=crypto.randomBytes(12).toString("hex");
+  const me={id,token,name,alive:true,role:null,team:null,muted:false};
+  r.players.push(me);r.touched=Date.now();
+  r.log.push({t:Date.now(),text:name+" وارد اتاق شد."});
+  return sendJson(res,200,{ok:true,code:r.code,playerId:id,token,state:gamePublic(r,me)});
+}
+async function gameState(req,res){
+  const body=await readBody(req).catch(()=>({}));
+  const g=gameRoom(body,res);if(!g)return;
+  return sendJson(res,200,gamePublic(g.r,g.me));
+}
+async function gameAction(req,res){
+  const body=await readBody(req).catch(()=>({}));
+  const g=gameRoom(body,res);if(!g)return;const{r,me}=g;
+  const act=String(body.action||"");
+  if(act==="signal"){
+    const to=String(body.to||"");if(!r.players.some(p=>p.id===to))return sendJson(res,400,{error:"گیرنده نیست"});
+    (r.signals[to]=r.signals[to]||[]).push({from:me.id,data:body.data});
+    if(r.signals[to].length>200)r.signals[to]=r.signals[to].slice(-200);
+    return sendJson(res,200,{ok:true});
+  }
+  if(act==="mute"){me.muted=!!body.muted;return sendJson(res,200,gamePublic(r,me))}
+  if(act==="chat"){
+    const text=String(body.text||"").trim().slice(0,300);if(!text)return sendJson(res,400,{error:"پیام خالی است"});
+    if(r.phase==="night"&&me.team!=="mafia")return sendJson(res,400,{error:"شب فقط مافیاها حرف می‌زنند"});
+    r.chat.push({t:Date.now(),from:me.name,text,night:r.phase==="night"});
+    if(r.chat.length>120)r.chat=r.chat.slice(-120);
+    return sendJson(res,200,gamePublic(r,me));
+  }
+  if(act==="vote"){
+    if(!me.alive)return sendJson(res,400,{error:"از بازی بیرون رفته‌ای"});
+    if(r.phase==="voting"){const t=r.players.find(p=>p.id===body.target&&p.alive);if(!t)return sendJson(res,400,{error:"هدف رأی درست نیست"});r.votes[me.id]=t.id}
+    else if(r.phase==="finalvote"){r.votes[me.id]=body.target==="yes"?"yes":"no"}
+    else return sendJson(res,400,{error:"الان وقت رأی‌گیری نیست"});
+    return sendJson(res,200,gamePublic(r,me));
+  }
+  if(act==="nightVote"){
+    if(r.phase!=="night"||me.team!=="mafia"||!me.alive)return sendJson(res,400,{error:"فقط مافیای زنده در شب انتخاب می‌کند"});
+    const t=r.players.find(p=>p.id===body.target&&p.alive&&p.team!=="mafia");if(!t)return sendJson(res,400,{error:"هدف شب درست نیست"});
+    r.nightVotes[me.id]=t.id;return sendJson(res,200,gamePublic(r,me));
+  }
+  if(act==="start"){
+    if(r.hostId!==me.id)return sendJson(res,403,{error:"فقط سازنده اتاق بازی را شروع می‌کند"});
+    if(r.players.length<5)return sendJson(res,400,{error:"حداقل ۵ بازیکن لازم است"});
+    const deck=r.roles.slice(0,r.players.length);
+    // ensure at least one mafia
+    if(!deck.some(x=>x.team==="mafia"))deck[0]={name:"مافیا",team:"mafia"};
+    for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+    r.players.forEach((p,i)=>{p.role=deck[i].name;p.team=deck[i].team;p.alive=true});
+    r.winner=null;r.dayCount=0;r.nightVotes={};
+    gameSetPhase(r,"night",90);
+    return sendJson(res,200,gamePublic(r,me));
+  }
+  if(act==="next"){
+    if(r.hostId!==me.id)return sendJson(res,403,{error:"فقط سازنده اتاق مرحله بعد را می‌زند"});
+    if(r.phase==="day"){
+      const a=gameAlive(r);r.speakerIdx=(r.speakerIdx||0)+1;
+      if(r.speakerIdx<a.length){r.speakerId=a[r.speakerIdx].id;r.phaseEndsAt=Date.now()+45000;r.log.push({t:Date.now(),text:"🎙️ نوبت صحبت "+a[r.speakerIdx].name+" است."})}
+      else gameAdvance(r);
+    } else if(r.phase!=="lobby"&&r.phase!=="ended")gameAdvance(r);
+    return sendJson(res,200,gamePublic(r,me));
+  }
+  if(act==="leave"){
+    r.players=r.players.filter(p=>p.id!==me.id);
+    if(r.hostId===me.id&&r.players[0])r.hostId=r.players[0].id;
+    if(!r.players.length)gameRooms.delete(r.code);
+    return sendJson(res,200,{ok:true,left:true});
+  }
+  return sendJson(res,400,{error:"عمل نامعلوم"});
+}
+
 function createServer(env = process.env) {
   return http.createServer(async (req, res) => { res._req=req; if(req.method==="OPTIONS"){res.writeHead(204,corsHeaders(req));return res.end();}
     try {
@@ -1607,6 +1784,10 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/forum/report") return await forumReport(req,res,env);
       if (req.method === "POST" && url.pathname === "/forum/delete") return await forumDeleteOwn(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/forum/moderate") return await adminForumModerate(req,res,env);
+      if (req.method === "POST" && url.pathname === "/game/create") return await gameCreate(req,res);
+      if (req.method === "POST" && url.pathname === "/game/join") return await gameJoin(req,res);
+      if (req.method === "POST" && url.pathname === "/game/state") return await gameState(req,res);
+      if (req.method === "POST" && url.pathname === "/game/action") return await gameAction(req,res);
       if (req.method === "GET" && url.pathname.startsWith("/scene-media/")) return await sceneMedia(req,res,env,url.pathname.slice(13));
       return sendJson(res, 404, { error: "not found" });
     } catch {
