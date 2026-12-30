@@ -1009,6 +1009,60 @@ async function adminStats(req,res,env){
   }catch(e){return sendJson(res,502,{error:"خواندن آمار ادمین انجام نشد",code:String(e.message||"admin")});}
 }
 
+// --- admin broadcast messages to all users ---
+const strField=(doc,k)=>String(((doc&&doc.fields&&doc.fields[k]&&doc.fields[k].stringValue)||""));
+const boolField=(doc,k)=>!!(doc&&doc.fields&&doc.fields[k]&&doc.fields[k].booleanValue);
+async function requireAdmin(req,res,env){
+  const body=await readBody(req);
+  const auth=body.idToken&&await verifyIdToken(env,String(body.idToken));
+  if(!auth){sendJson(res,401,{error:"نشست ورود معتبر نیست؛ دوباره وارد شوید",code:"auth-invalid"});return null}
+  if(!ADMIN_UIDS.includes(auth.uid)){sendJson(res,403,{error:"این بخش فقط برای مدیر سایت است",code:"admin-only"});return null}
+  return {body,auth};
+}
+async function listBroadcasts(env){
+  const tok=await adminToken(env);
+  const r=await fetch(FS_BASE+"/admin_broadcasts?pageSize=100",{headers:{Authorization:"Bearer "+tok}});
+  if(r.status===404)return [];
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error("firestore-"+r.status);
+  return (d.documents||[]).map(doc=>({id:String(doc.name||"").split("/").pop(),
+    title:strField(doc,"title"),text:strField(doc,"text"),
+    createdAt:String(((doc.fields&&doc.fields.createdAt&&(doc.fields.createdAt.timestampValue||doc.fields.createdAt.stringValue))||"")),active:boolField(doc,"active")}))
+    .sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+async function publicBroadcasts(req,res,env){
+  try{const all=await listBroadcasts(env);
+    return sendJson(res,200,{ok:true,messages:all.filter(m=>m.active).slice(0,20)});
+  }catch(e){return sendJson(res,502,{error:"خواندن پیام‌های مدیر انجام نشد",code:String(e.message||"broadcast")})}
+}
+async function adminBroadcasts(req,res,env){
+  const ctx=await requireAdmin(req,res,env);if(!ctx)return;
+  try{return sendJson(res,200,{ok:true,messages:await listBroadcasts(env)})}
+  catch(e){return sendJson(res,502,{error:"خواندن پیام‌ها انجام نشد",code:String(e.message||"broadcast")})}
+}
+async function adminBroadcastSend(req,res,env){
+  const ctx=await requireAdmin(req,res,env);if(!ctx)return;
+  const title=String(ctx.body.title||"").trim().slice(0,120);
+  const text=String(ctx.body.text||"").trim().slice(0,1000);
+  if(!title||!text)return sendJson(res,400,{error:"عنوان و متن پیام را بنویس",code:"broadcast-empty"});
+  const id="bc-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const now=new Date().toISOString();
+  const w=await fsAdminPatchPath(env,"admin_broadcasts/"+id,{
+    title:{stringValue:title},text:{stringValue:text},
+    createdAt:{timestampValue:now},authorUid:{stringValue:ctx.auth.uid},
+    active:{booleanValue:true}});
+  if(!w.ok)return sendJson(res,502,{error:"ارسال پیام انجام نشد",code:"firestore-"+w.status});
+  return sendJson(res,200,{ok:true,message:{id,title,text,createdAt:now,active:true}});
+}
+async function adminBroadcastDelete(req,res,env){
+  const ctx=await requireAdmin(req,res,env);if(!ctx)return;
+  const id=String(ctx.body.id||"").trim();
+  if(!/^bc-[a-z0-9-]{4,40}$/.test(id))return sendJson(res,400,{error:"شناسه پیام درست نیست",code:"broadcast-id"});
+  const w=await fsAdminPatchPath(env,"admin_broadcasts/"+encodeURIComponent(id),{active:{booleanValue:false}});
+  if(!w.ok)return sendJson(res,502,{error:"حذف پیام انجام نشد",code:"firestore-"+w.status});
+  return sendJson(res,200,{ok:true});
+}
+
 function createServer(env = process.env) {
   return http.createServer(async (req, res) => { res._req=req; if(req.method==="OPTIONS"){res.writeHead(204,corsHeaders(req));return res.end();}
     try {
@@ -1047,6 +1101,10 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/polls/vote") return await votePoll(req,res,env);
       if (req.method === "POST" && url.pathname === "/visits") return await recordVisit(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/stats") return await adminStats(req,res,env);
+      if (req.method === "POST" && url.pathname === "/broadcasts") return await publicBroadcasts(req,res,env);
+      if (req.method === "POST" && url.pathname === "/admin/broadcasts") return await adminBroadcasts(req,res,env);
+      if (req.method === "POST" && url.pathname === "/admin/broadcast") return await adminBroadcastSend(req,res,env);
+      if (req.method === "POST" && url.pathname === "/admin/broadcast/delete") return await adminBroadcastDelete(req,res,env);
       return sendJson(res, 404, { error: "not found" });
     } catch {
       return sendJson(res, 500, { error: "خطای سرور" });
