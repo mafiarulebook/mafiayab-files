@@ -926,7 +926,7 @@ async function profileDisabled(env, uid, idToken) {
 }
 
 // --- visitor counter + admin panel (Azade only) ---
-const ADMIN_UID="PZUPpQ23Kyf1dzHkUBV69gfmxh03";
+const ADMIN_UIDS=["PZUPpQ23Kyf1dzHkUBV69gfmxh03","WivVNQgGsnNPb9axodOViC1RYdg1","phone_989127272805"];
 const FS_DOC_PREFIX=FS_BASE.replace("https://firestore.googleapis.com/v1/","");
 const tehranDay=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const intField=(doc,k)=>Number(((doc&&doc.fields&&doc.fields[k]&&doc.fields[k].integerValue)||0));
@@ -983,7 +983,7 @@ async function adminStats(req,res,env){
   const body=await readBody(req);
   const auth=body.idToken&&await verifyIdToken(env,String(body.idToken));
   if(!auth)return sendJson(res,401,{error:"نشست ورود معتبر نیست؛ دوباره وارد شوید",code:"auth-invalid"});
-  if(auth.uid!==ADMIN_UID)return sendJson(res,403,{error:"این بخش فقط برای مدیر سایت است",code:"admin-only"});
+  if(!ADMIN_UIDS.includes(auth.uid))return sendJson(res,403,{error:"این بخش فقط برای مدیر سایت است",code:"admin-only"});
   try{
     const day=tehranDay();
     const [counter,today,users,stars,polls,likes,statsDocs]=await Promise.all([

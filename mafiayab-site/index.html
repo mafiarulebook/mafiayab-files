@@ -1384,7 +1384,7 @@ function renderProfileSummary(p){const rows=[['👤 اسم',p.displayName],['�
 window.collapseProfile=function(p){window._prof={...(window._prof||{}),...p};renderProfileSummary(window._prof);$('profFormWrap').style.display='none';$('profSummaryWrap').style.display='block'};
 window.editProfile=function(){$('profSummaryWrap').style.display='none';$('profFormWrap').style.display='block';$('profMsg').textContent='';setTimeout(()=>$('profName').focus(),50)};
 function updateProfileView(p){if(profileHasData(p))collapseProfile(p);else{$('profFormWrap').style.display='block';$('profSummaryWrap').style.display='none'}}
-async function showUser(sess){const ab=$('adminMenuBtn');if(ab)ab.style.display=(sess&&sess.uid==='PZUPpQ23Kyf1dzHkUBV69gfmxh03')?'block':'none';const prof=await syncProfile(sess);
+async function showUser(sess){const ab=$('adminMenuBtn');if(ab)ab.style.display=(sess&&['PZUPpQ23Kyf1dzHkUBV69gfmxh03','WivVNQgGsnNPb9axodOViC1RYdg1','phone_989127272805'].includes(sess.uid))?'block':'none';const prof=await syncProfile(sess);
   $('authLoggedOut').style.display='none';$('authLoggedIn').style.display='block';
   $('authTitle').textContent=prof.displayName?('سلام '+prof.displayName):'وارد شدی 🎉';window._prof=prof;setUserHeader(prof);$('profName').value=prof.displayName||'';$('profCity').value=prof.city||'';$('profAge').value=prof.age||'';$('profEmail').value=prof.email||'';$('profMafiaPage').value=prof.mafiaPage||'';$('profInstagram').value=prof.instagram||'';if($('profUsername'))$('profUsername').value=prof.username||'';updateProfileView(prof);loadFavorites(sess);
   $('authText').textContent='حسابت با اپلیکیشن یکی است و اطلاعاتت در فایربیس ذخیره می‌شود.';
