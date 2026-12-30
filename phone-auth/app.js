@@ -1077,7 +1077,7 @@ async function listScenes(env){
     poster:strField(doc,"poster"),type:strField(doc,"type")==="photo"?"photo":"video",
     category:strField(doc,"category"),
     createdAt:String(((doc.fields&&doc.fields.createdAt&&(doc.fields.createdAt.timestampValue||doc.fields.createdAt.stringValue))||"")),
-    active:boolField(doc,"active")}))
+    active:boolField(doc,"active"),shareUrl:"https://mafiayab.onrender.com/#scene/"+String(doc.name||"").split("/").pop()}))
     .sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 async function publicScenes(req,res,env){
@@ -1118,6 +1118,94 @@ async function adminSceneDelete(req,res,env){
   const w=await fsAdminPatchPath(env,"site_scenes/"+encodeURIComponent(id),{active:{booleanValue:false}});
   if(!w.ok)return sendJson(res,502,{error:"حذف صحنه انجام نشد",code:"firestore-"+w.status});
   return sendJson(res,200,{ok:true});
+}
+
+
+// --- scene file upload from phone gallery (admin only) ---
+// Firebase Storage bucket does not exist for this project (checked
+// 2026-12-30: both .firebasestorage.app and .appspot.com 404), so files
+// are stored compressed/chunked in Firestore and streamed back here.
+const SCENE_MEDIA_TYPES={"image/jpeg":"photo","image/png":"photo","image/webp":"photo","image/gif":"photo","video/mp4":"video","video/webm":"video","video/quicktime":"video"};
+function readRaw(req,maxBytes){
+  return new Promise((resolve,reject)=>{
+    let size=0;const chunks=[];let over=false;
+    req.on("data",c=>{size+=c.length;if(size>maxBytes){over=true;chunks.length=0;return}if(!over)chunks.push(c)});
+    req.on("end",()=>over?reject(new Error("too-large")):resolve(Buffer.concat(chunks)));
+    req.on("error",reject);
+  });
+}
+const hdr=(req,k)=>{try{return decodeURIComponent(String(req.headers[k]||""))}catch{return ""}};
+async function adminSceneUpload(req,res,env){
+  const token=String(req.headers.authorization||"").replace(/^Bearer\s+/i,"");
+  const auth=token&&await verifyIdToken(env,token);
+  if(!auth)return sendJson(res,401,{error:"نشست ورود معتبر نیست؛ دوباره وارد شوید",code:"auth-invalid"});
+  if(!ADMIN_UIDS.includes(auth.uid))return sendJson(res,403,{error:"این بخش فقط برای مدیر سایت است",code:"admin-only"});
+  const contentType=String(req.headers["content-type"]||"").split(";")[0].trim().toLowerCase();
+  const type=SCENE_MEDIA_TYPES[contentType];
+  if(!type)return sendJson(res,400,{error:"این نوع فایل قبول نیست؛ عکس jpg/png/webp یا فیلم mp4/webm بفرست",code:"scene-file-type"});
+  const title=hdr(req,"x-scene-title").trim().slice(0,120);
+  const caption=hdr(req,"x-scene-caption").trim().slice(0,500);
+  const category=SCENE_CATS.includes(hdr(req,"x-scene-category"))?hdr(req,"x-scene-category"):(type==="photo"?"عکس جذاب":"فیلم کوتاه");
+  if(!title)return sendJson(res,400,{error:"عنوان صحنه را بنویس",code:"scene-empty"});
+  const max=type==="photo"?3*1024*1024:20*1024*1024;
+  let buf;
+  try{buf=await readRaw(req,max)}catch(e){
+    return sendJson(res,413,{error:type==="photo"?"عکس بعد از فشرده‌سازی هم بزرگ است؛ عکس کوچک‌تری انتخاب کن (حداکثر ۳ مگابایت)":"فیلم بزرگ‌تر از ۲۰ مگابایت است؛ فیلم کوتاه‌تر یا کم‌حجم‌تری انتخاب کن",code:"scene-too-large"});
+  }
+  if(!buf.length)return sendJson(res,400,{error:"فایلی انتخاب نشده است",code:"scene-no-file"});
+  const id="sc-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const now=new Date().toISOString();
+  const CHUNK=450*1024, parts=[];
+  for(let i=0;i<buf.length;i+=CHUNK)parts.push(buf.subarray(i,i+CHUNK));
+  try{
+    for(let b=0;b<parts.length;b+=8){
+      const writes=parts.slice(b,b+8).map((part,j)=>({update:{
+        name:FS_DOC_PREFIX+"/site_scene_media/"+id+"/chunks/"+String(b+j).padStart(4,"0"),
+        fields:{data:{stringValue:part.toString("base64")}}}}));
+      await fsCommit(env,writes);
+    }
+  }catch(e){return sendJson(res,502,{error:"آپلود فایل انجام نشد؛ دوباره تلاش کن",code:String(e.message||"upload")})}
+  const url="https://mafiayab-phone-auth.onrender.com/scene-media/"+id;
+  const w=await fsAdminPatchPath(env,"site_scenes/"+id,{
+    title:{stringValue:title},caption:{stringValue:caption},url:{stringValue:url},
+    poster:{stringValue:""},type:{stringValue:type},category:{stringValue:category},
+    contentType:{stringValue:contentType},size:{integerValue:String(buf.length)},
+    chunks:{integerValue:String(parts.length)},
+    createdAt:{timestampValue:now},authorUid:{stringValue:auth.uid},
+    active:{booleanValue:true}});
+  if(!w.ok)return sendJson(res,502,{error:"افزودن صحنه انجام نشد",code:"firestore-"+w.status});
+  return sendJson(res,200,{ok:true,item:{id,title,caption,url,poster:"",type,category,createdAt:now,active:true,size:buf.length},
+    shareUrl:"https://mafiayab.onrender.com/#scene/"+id});
+}
+async function sceneMedia(req,res,env,id){
+  try{
+    const doc=await fsAdminGet(env,"site_scenes/"+encodeURIComponent(id));
+    if(!doc.ok||!boolField(doc.data,"active"))return sendJson(res,404,{error:"صحنه پیدا نشد"});
+    const tok=await adminToken(env);
+    const r=await fetch(FS_BASE+"/site_scene_media/"+encodeURIComponent(id)+"/chunks?pageSize=100",
+      {headers:{Authorization:"Bearer "+tok}});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||!(d.documents||[]).length)return sendJson(res,404,{error:"فایل صحنه پیدا نشد"});
+    const docs=(d.documents||[]).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+    const buf=Buffer.concat(docs.map(x=>Buffer.from(strField(x,"data"),"base64")));
+    const ct=strField(doc.data,"contentType")||"application/octet-stream";
+    const range=String(req.headers.range||"").match(/^bytes=(\d*)-(\d*)$/);
+    const headers={"Content-Type":ct,"Accept-Ranges":"bytes",
+      "Cache-Control":"public, max-age=86400",...corsHeaders(req)};
+    if(range&&(range[1]||range[2])){
+      let start=range[1]?Number(range[1]):0;
+      let end=range[2]?Number(range[2]):buf.length-1;
+      if(!range[1]){start=Math.max(0,buf.length-Number(range[2]));end=buf.length-1}
+      end=Math.min(end,buf.length-1);
+      if(start>end||start>=buf.length){res.writeHead(416,{...headers,"Content-Range":"bytes */"+buf.length});return res.end()}
+      const part=buf.subarray(start,end+1);
+      res.writeHead(206,{...headers,"Content-Length":part.length,
+        "Content-Range":"bytes "+start+"-"+end+"/"+buf.length});
+      return res.end(part);
+    }
+    res.writeHead(200,{...headers,"Content-Length":buf.length});
+    return res.end(buf);
+  }catch(e){return sendJson(res,502,{error:"خواندن فایل صحنه انجام نشد"})}
 }
 
 function createServer(env = process.env) {
@@ -1166,6 +1254,8 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/admin/scenes") return await adminScenes(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/scene") return await adminSceneAdd(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/scene/delete") return await adminSceneDelete(req,res,env);
+      if (req.method === "POST" && url.pathname === "/admin/scene/upload") return await adminSceneUpload(req,res,env);
+      if (req.method === "GET" && url.pathname.startsWith("/scene-media/")) return await sceneMedia(req,res,env,url.pathname.slice(13));
       return sendJson(res, 404, { error: "not found" });
     } catch {
       return sendJson(res, 500, { error: "خطای سرور" });
