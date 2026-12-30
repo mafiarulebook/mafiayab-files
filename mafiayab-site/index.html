@@ -418,7 +418,7 @@ nav a{padding:9px 0;white-space:nowrap;overflow:hidden}
 <button class="tile t3" onclick="openLeague('knockout')"><span class="tic">🥊</span><b>تورنومنت</b><small>براکت حذفی</small></button>
 <button class="tile t1" onclick="openLeague('league')"><span class="tic">🏆</span><b>لیگ</b><small>همه با همه + جدول امتیاز</small></button>
 <button class="tile t6" onclick="openLearn('beginner')"><span class="tic">🎓</span><b>دانشگاه مافیا</b><small>مسیر تازه‌کار، رفتارشناسی، واژه‌نامه، سؤالات متداول</small></button>
-<button class="tile t7" onclick="openPage('qr')"><span class="tic">📱</span><b>اتاق QR</b><small>🚧 در دست ساخت — به‌زودی</small></button>
+<button class="tile t7" onclick="openPage('qr')"><span class="tic">📱</span><b>اتاق QR</b><small>بازی حضوری کافه؛ بازیکن QR را اسکن می‌کند و نقشش روی گوشی خودش می‌آید</small></button>
 <button class="tile t5" onclick="openPage('scenes')"><span class="tic">🎬</span><b>صحنه‌های جذاب در بازی مافیا</b><small>فیلم‌های کوتاه و عکس‌های جذاب بازی‌ها</small></button>
 <button class="tile t9" onclick="openPage('ranking')"><span class="tic">📊</span><b>رتبه‌بندی</b><small>سکو، جدول و نمودار محبوبیت کارت‌ها، پیج‌ها، کافه‌ها، نقش‌ها و سناریوها</small></button>
 <button class="tile t8" onclick="openPage('polls')"><span class="tic">🗳️</span><b>رأی‌گیری</b><small>بهترین سناریو، بازیکن، نقش، کافه و گرداننده — سه انتخاب با امتیاز ۱ تا ۱۰</small></button>
@@ -465,16 +465,138 @@ nav a{padding:9px 0;white-space:nowrap;overflow:hidden}
 <div id="adminStats"><p class="lead">در حال خواندن آمار…</p></div>
 <button class="backbtn" onclick="closeAdmin()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
 <div id="qrOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
-<h2 id="qr">📱 اتاق <span>QR</span> — 🚧 در دست ساخت، به‌زودی</h2>
-<p class="lead">همه بخش‌های اتاق QR در دست ساخت‌اند و به‌زودی اضافه می‌شوند.</p>
-<div class="grid" style="margin-top:12px">
-<div class="card"><div class="ic">📱</div><b>اتاق QR پخش نقش</b><p>🚧 در دست ساخت — به‌زودی</p></div>
-<div class="card"><div class="ic">🤖</div><b>گرداننده‌ی هوشمند</b><p>🚧 در دست ساخت — به‌زودی</p></div>
-<div class="card"><div class="ic">🃏</div><b>کارت حرکت آخر</b><p>🚧 در دست ساخت — به‌زودی</p></div>
-<div class="card"><div class="ic">🎙️</div><b>گرداننده‌بازیکن</b><p>🚧 در دست ساخت — به‌زودی</p></div></div>
-
-
+<h2>📱 اتاق <span>QR</span> — بازی حضوری</h2>
+<p class="lead">گرداننده اتاق می‌سازد، بازیکن‌ها QR را با گوشی اسکن می‌کنند و اسمشان را می‌نویسند؛ نقش هرکس فقط روی گوشی خودش می‌آید و گرداننده همه نقش‌ها را می‌بیند.</p>
+<div id="qrLobby" class="forumCard">
+<div id="qrGuest" style="display:none;text-align:center"><b>🔒 ساخت اتاق QR برای گرداننده عضو است</b><p class="lead">گرداننده باید عضو مافیایاب باشد و وارد حسابش شود؛ بازیکن‌ها بدون عضویت با QR وارد می‌شوند.</p><button class="backbtn" onclick="openAuth()">👤 ورود / عضویت گرداننده</button></div>
+<div id="qrModForm">
+<b>🎙️ گرداننده: ساخت اتاق</b>
+<select id="qrScenario"></select>
+<label class="lead">تعداد بازیکن: <select id="qrCount"><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option></select></label>
+<button class="backbtn" onclick="qrCreateRoom()">➕ ساخت اتاق QR</button>
+</div>
+<hr style="border-color:#3f1d24;margin:18px 0">
+<b>🙋 بازیکن: ورود به اتاق</b>
+<input id="qrName" maxlength="30" placeholder="اسمت در بازی">
+<input id="qrJoinCode" maxlength="6" placeholder="کد اتاق (مثلاً AB12CD)" style="text-transform:uppercase">
+<button class="backbtn" onclick="qrJoinRoom()">🚪 ورود به اتاق</button>
+<p class="lead" id="qrMsg"></p>
+</div>
+<div id="qrRoom" style="display:none">
+<div class="forumCard" style="text-align:center">
+<div id="qrHead"></div>
+<div id="qrCodeBox" style="display:none"><img id="qrImg" alt="QR ورود به اتاق" width="260" height="260" style="background:#fff;padding:10px;border-radius:18px;max-width:90%">
+<p class="lead">بازیکن‌ها این QR را اسکن کنند، یا کد اتاق را بنویسند.</p></div>
+<div id="qrMyRole"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+<button class="backbtn" id="qrDealBtn" onclick="qrAct('deal')" style="display:none">🎭 پخش نقش‌ها</button>
+<button class="backbtn" id="qrRestartBtn" onclick="qrAct('restart')" style="display:none">🔄 دور تازه / پخش دوباره</button>
+<button class="backbtn" onclick="qrCopyLink()">🔗 کپی لینک اتاق</button>
+<button class="backbtn" id="qrCloseBtn" onclick="qrAct('close')" style="display:none">🗑️ بستن اتاق</button>
+<button class="backbtn" onclick="qrLeave()">🚪 خروج</button>
+</div>
+<p class="lead" id="qrRoomMsg"></p>
+</div>
+<div id="qrPlayers"></div>
+</div>
 <button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
+<style>
+#qrOverlay input,#qrOverlay select{width:100%;max-width:100%;box-sizing:border-box;margin:8px 0;padding:13px;border-radius:14px;border:1px solid #7f1d1d;background:#12090b;color:#fff;font-family:inherit;font-size:16px}
+.qrPlayer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:12px;margin:8px 0;text-align:right}
+.qrPlayer button{margin-inline-start:auto}
+</style>
+<script>
+(function(){
+const API='https://mafiayab-phone-auth.onrender.com';
+let Q=null,pollTimer=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function sess(){try{return JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null')}catch(e){return null}}
+async function fresh(){let s=sess();if(s&&s.exp&&s.exp<Date.now()+60000&&s.refreshToken){const r=await fetch(API+'/refresh-token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refreshToken:s.refreshToken})});const d=await r.json().catch(()=>({}));if(r.ok&&d.idToken){s={...s,idToken:d.idToken,refreshToken:d.refreshToken||s.refreshToken,exp:Date.now()+(d.expiresIn||3600)*1000};localStorage.setItem('mafiayabPhoneSession',JSON.stringify(s))}}return s}
+async function qapi(path,body,auth){const b={...body};if(auth){const s=await fresh();if(!s||!s.idToken)throw new Error('گرداننده اول باید وارد حسابش شود.');b.idToken=s.idToken}
+ const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'انجام نشد');return d}
+function composition(title,n){
+ const sc=(bankScenarios||[]).find(s=>s.title===title);const byName={};(bankRoles||[]).forEach(r=>{if(!byName[r.name])byName[r.name]=r});
+ const mafia=[],cit=[],ind=[];
+ (sc?sc.roles:[]).forEach(nm=>{const r=byName[nm];if(!r)return;if(r.sideKey==='MAFIA')mafia.push(nm);else if(r.sideKey==='CITIZEN')cit.push(nm);else ind.push(nm)});
+ const mCount=Math.max(1,Math.round(n/4));const roles=[];
+ for(let i=0;i<mCount;i++)roles.push({name:mafia[i]||'مافیا',team:'mafia'});
+ const citNames=['کارآگاه','دکتر','شهروند ساده'];
+ for(let i=0;roles.length<n;i++)roles.push({name:cit[i]||citNames[i]||'شهروند ساده',team:'citizen'});
+ return roles;
+}
+window.loadQr=async function(){
+ const ok=!!sess();$('qrGuest').style.display=ok?'none':'block';$('qrModForm').style.display=ok?'block':'none';
+ try{await loadBank()}catch(e){}
+ const sel=$('qrScenario');if(sel&&!sel.options.length){(bankScenarios||[{title:'کلاسیک'}]).forEach(sc=>{const o=document.createElement('option');o.value=sc.title;o.textContent='سناریو: '+sc.title;sel.appendChild(o)})}
+ const saved=localStorage.getItem('qrName');if(saved)$('qrName').value=saved;
+ const savedRoom=localStorage.getItem('qrRoom');
+ if(savedRoom&&!Q){try{Q=JSON.parse(savedRoom);await qrPoll()}catch(e){Q=null;localStorage.removeItem('qrRoom')}}
+};
+function saveQ(){if(Q)localStorage.setItem('qrRoom',JSON.stringify(Q));else localStorage.removeItem('qrRoom')}
+function joinLink(){return location.origin+location.pathname+'#qr/'+Q.code}
+function render(st){
+ $('qrLobby').style.display='none';$('qrRoom').style.display='block';
+ $('qrHead').innerHTML='<b style="font-size:20px">اتاق '+esc(st.code)+' — سناریوی '+esc(st.scenario)+'</b><p class="lead">دور '+st.round+' • '+st.joined+' از '+st.count+' بازیکن وارد شده‌اند'+(st.phase==='dealt'?' • 🎭 نقش‌ها پخش شد':' • منتظر بازیکن‌ها')+'</p>';
+ const isMod=st.isModerator;
+ $('qrCodeBox').style.display=isMod&&st.phase==='lobby'?'block':'none';
+ if(isMod)$('qrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=8&data='+encodeURIComponent(joinLink());
+ $('qrDealBtn').style.display=isMod&&st.phase==='lobby'?'':'none';
+ $('qrRestartBtn').style.display=isMod&&st.phase==='dealt'?'':'none';
+ $('qrCloseBtn').style.display=isMod?'':'none';
+ if(st.me&&st.phase==='dealt'){
+  const teamFa=st.me.team==='mafia'?'🔴 تیم مافیا':st.me.team==='independent'?'🟡 مستقل':'🔵 تیم شهروند';
+  $('qrMyRole').innerHTML='<div style="background:#241016;border:2px solid #fbbf24;border-radius:20px;padding:22px;margin:14px 0"><p class="lead">نقش تو، '+esc(st.me.name)+':</p><b style="font-size:34px">'+esc(st.me.role)+'</b><p class="lead">'+teamFa+(st.me.mafiaTeammates&&st.me.mafiaTeammates.length?'<br>هم‌تیمی‌های مافیا: '+st.me.mafiaTeammates.map(esc).join('، '):'')+'</p><p class="lead">🤫 گوشی را به کسی نشان نده.</p></div>';
+ }else if(st.me){$('qrMyRole').innerHTML='<p class="lead">✅ '+esc(st.me.name)+' وارد اتاق شدی؛ صبر کن گرداننده نقش‌ها را پخش کند.</p>'}
+ else $('qrMyRole').innerHTML=isMod?'<p class="lead">🎙️ تو گرداننده‌ای؛ وقتی همه آمدند «پخش نقش‌ها» را بزن.</p>':'';
+ $('qrPlayers').innerHTML='<div class="forumCard"><b>👥 بازیکن‌ها ('+st.joined+'/'+st.count+')</b>'+
+  (st.players.length?st.players.map((p,i)=>'<div class="qrPlayer"><b>'+(i+1)+'. '+esc(p.name)+'</b>'+(p.role?'<span>'+(p.team==='mafia'?'🔴':p.team==='independent'?'🟡':'🔵')+' '+esc(p.role)+'</span>':'')+(isMod&&st.phase==='lobby'?'<button class="backbtn" onclick="qrKick(\''+p.id+'\')">حذف</button>':'')+'</div>').join(''):'<p class="lead">هنوز کسی وارد نشده؛ QR را نشان بده.</p>')+'</div>';
+}
+async function qrPoll(){
+ if(!Q)return;
+ try{const st=await qapi('/qr/state',{code:Q.code,playerId:Q.playerId,token:Q.token,modToken:Q.modToken});render(st)}
+ catch(e){$('qrRoomMsg').textContent=e.message;if(/پیدا نشد|نیستی/.test(e.message)){Q=null;saveQ();$('qrRoom').style.display='none';$('qrLobby').style.display='block'}}
+}
+function startPoll(){clearInterval(pollTimer);pollTimer=setInterval(qrPoll,2500)}
+window.qrCreateRoom=async function(){
+ $('qrMsg').textContent='در حال ساخت اتاق…';
+ try{await loadBank();const n=parseInt($('qrCount').value,10);
+  const d=await qapi('/qr/create',{scenario:$('qrScenario').value,roles:composition($('qrScenario').value,n)},true);
+  Q={code:d.code,modToken:d.modToken};saveQ();render(d.state);startPoll();$('qrMsg').textContent='';
+ }catch(e){$('qrMsg').textContent=e.message}
+};
+window.qrJoinRoom=async function(){
+ const name=$('qrName').value.trim(),code=$('qrJoinCode').value.trim().toUpperCase();
+ if(!name||!code){$('qrMsg').textContent='اسم و کد اتاق را بنویس.';return}
+ localStorage.setItem('qrName',name);$('qrMsg').textContent='در حال ورود…';
+ try{const d=await qapi('/qr/join',{code,name});
+  Q={code:d.code,playerId:d.playerId,token:d.token};saveQ();render(d.state);startPoll();$('qrMsg').textContent='';
+ }catch(e){$('qrMsg').textContent=e.message}
+};
+window.qrAct=async function(action){
+ try{const d=await qapi('/qr/action',{code:Q.code,modToken:Q.modToken,action});
+  if(d.closed){Q=null;saveQ();clearInterval(pollTimer);$('qrRoom').style.display='none';$('qrLobby').style.display='block';$('qrMsg').textContent='اتاق بسته شد.';return}
+  render(d);$('qrRoomMsg').textContent='';
+ }catch(e){$('qrRoomMsg').textContent=e.message}
+};
+window.qrKick=async function(id){
+ try{render(await qapi('/qr/action',{code:Q.code,modToken:Q.modToken,action:'kick',target:id}))}catch(e){$('qrRoomMsg').textContent=e.message}
+};
+window.qrCopyLink=async function(){
+ const link=joinLink();
+ try{if(navigator.share)await navigator.share({title:'اتاق QR مافیایاب',text:'وارد اتاق بازی شو؛ کد: '+Q.code,url:link});else await navigator.clipboard.writeText(link);$('qrRoomMsg').textContent='لینک اتاق کپی شد: '+link}
+ catch(e){$('qrRoomMsg').textContent=link}
+};
+window.qrLeave=async function(){
+ try{if(Q&&Q.playerId)await qapi('/qr/action',{code:Q.code,playerId:Q.playerId,token:Q.token,action:'leave'})}catch(e){}
+ Q=null;saveQ();clearInterval(pollTimer);$('qrRoom').style.display='none';$('qrLobby').style.display='block';
+};
+if(/^#qr\//.test(location.hash)){
+ const code=location.hash.split('/')[1];
+ setTimeout(()=>{const o=$('qrOverlay');if(o){o.classList.add('open');document.body.style.overflow='hidden';loadQr();if(code)$('qrJoinCode').value=code.toUpperCase()}},300);
+}
+})();
+</script>
 <div id="scenesOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
 <div class="scenesHead"><h2>🎬 صحنه‌های جذاب <span>در بازی مافیا</span></h2>
 <p class="lead">فیلم‌های کوتاه و عکس‌های جذاب بازی‌ها اینجاست؛ روی هر کارت بزن تا بزرگ ببینی. 🎭</p></div>
@@ -914,7 +1036,7 @@ function applyView(st){
  }finally{navApplying=false}
  navDepth=(st&&st.depth)||0;
 }
-function openPage(page,opts){if(page==='beginner'){openLearn('beginner',opts);return}hideOverlays();const o=document.getElementById(page+'Overlay');if(!o)return;o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';if(page==='today')drawToday();if(page==='scenes'&&window.loadScenes)loadScenes();if(page==='forum'&&window.loadForum)loadForum();if(page==='game'&&window.loadGame)loadGame();if(page==='ranking')drawCharts();if(page==='polls')drawPolls();if(!opts||opts.push!==false)pushView({view:'page',page:page},'#'+page)}
+function openPage(page,opts){if(page==='beginner'){openLearn('beginner',opts);return}hideOverlays();const o=document.getElementById(page+'Overlay');if(!o)return;o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';if(page==='today')drawToday();if(page==='scenes'&&window.loadScenes)loadScenes();if(page==='forum'&&window.loadForum)loadForum();if(page==='game'&&window.loadGame)loadGame();if(page==='qr'&&window.loadQr)loadQr();if(page==='ranking')drawCharts();if(page==='polls')drawPolls();if(!opts||opts.push!==false)pushView({view:'page',page:page},'#'+page)}
 function closePage(){closeView(['page'])}
 window.addEventListener('popstate',e=>applyView(e.state));
 try{history.replaceState({view:'section',section:(location.hash||'#home').slice(1),depth:0},'',location.href)}catch(e){}
@@ -1652,7 +1774,7 @@ const FAQ=[
  ['نقش یا سناریوی خاصی را چطور پیدا کنم؟','از جستجوی بالای صفحه یا بانک نقش‌ها و سناریوها؛ در بانک نقش‌ها فیلتر ساید (شهروند، مافیا، مستقل و…) هم هست.'],
  ['تازه‌کارم؛ از کجا شروع کنم؟','در دانشگاه مافیا مسیر تازه‌کار را ببین، بعد واژه‌نامه و رفتارشناسی را بخوان و در کاتالوگ پیج‌های شهرت را پیدا کن.'],
  ['گرداننده‌ام؛ راهنمای سناریو کجاست؟','راهنمای هر سناریو داخل همان سناریو در بانک سناریوهاست و راهنمای هر نقش داخل کارت همان نقش؛ ترکیب پیشنهادی، ترتیب بیداری و نکته‌ها همان‌جا آمده‌اند.'],
- ['اتاق QR پخش نقش آماده است؟','هنوز نه؛ اتاق QR و گرداننده‌ی هوشمند به‌زودی می‌آیند و فعلاً در سایت فعال نیستند.']
+ ['اتاق QR پخش نقش آماده است؟','بله؛ گرداننده عضو اتاق می‌سازد، بازیکن‌ها QR را اسکن می‌کنند و نقش هرکس فقط روی گوشی خودش می‌آید.']
 ];
 async function loadLearn(){
  if(learnLoaded)return;learnLoaded=true;
@@ -1906,7 +2028,7 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20261230o').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20261230p').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>

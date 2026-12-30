@@ -1638,7 +1638,7 @@ function gameRoom(body,res){
 const gameAuthCache=new Map();
 async function gameMember(env,body,res){
   const tok=String((body&&body.idToken)||"");
-  if(!tok){sendJson(res,401,{error:"برای بازی آنلاین اول عضو شو و وارد حسابت شو",code:"login-required"});return null}
+  if(!tok){sendJson(res,401,{error:"اول عضو شو و وارد حسابت شو",code:"login-required"});return null}
   const key=crypto.createHash("sha256").update(tok).digest("hex");
   const hit=gameAuthCache.get(key);
   if(hit&&hit.exp>Date.now())return hit.uid;
@@ -1747,6 +1747,88 @@ async function gameAction(req,res,env){
   return sendJson(res,400,{error:"عمل نامعلوم"});
 }
 
+// ---------- In-person QR room (moderator deals roles to phones) ----------
+const qrRooms=new Map();
+function qrCodeGen(){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return qrRooms.has(s)?qrCodeGen():s}
+function qrPublic(r,me,isMod){
+  return {ok:true,code:r.code,scenario:r.scenario,count:r.count,phase:r.phase,round:r.round||1,
+    players:r.players.map(p=>({id:p.id,name:p.name,role:(isMod&&r.phase==="dealt")?p.role:null,team:(isMod&&r.phase==="dealt")?p.team:null})),
+    joined:r.players.length,
+    me:me?{id:me.id,name:me.name,role:r.phase==="dealt"?me.role:null,team:r.phase==="dealt"?me.team:null,
+      mafiaTeammates:(r.phase==="dealt"&&me.team==="mafia")?r.players.filter(p=>p.team==="mafia"&&p.id!==me.id).map(p=>p.name):[]}:null,
+    isModerator:!!isMod};
+}
+async function qrCreate(req,res,env){
+  const body=await readBody(req).catch(()=>({}));
+  const uid=await gameMember(env,body,res);if(!uid)return;
+  const roles=Array.isArray(body.roles)?body.roles.slice(0,30).map(x=>({name:String(x.name||"").slice(0,40),team:["mafia","citizen","independent"].includes(x.team)?x.team:"citizen"})).filter(x=>x.name):[];
+  if(roles.length<5)return sendJson(res,400,{error:"حداقل ۵ بازیکن لازم است"});
+  for(const[k,v]of qrRooms)if(Date.now()-v.touched>6*3600*1000)qrRooms.delete(k);
+  const code=qrCodeGen();const modToken=crypto.randomBytes(16).toString("hex");
+  const r={code,scenario:String(body.scenario||"کلاسیک").slice(0,60),roles,count:roles.length,phase:"lobby",round:1,
+    modUid:uid,modToken,players:[],touched:Date.now()};
+  qrRooms.set(code,r);
+  return sendJson(res,200,{ok:true,code,modToken,state:qrPublic(r,null,true)});
+}
+function qrFind(body,res){
+  const r=qrRooms.get(String(body.code||"").toUpperCase().trim());
+  if(!r){sendJson(res,404,{error:"اتاق QR پیدا نشد؛ کد را چک کن"});return null}
+  r.touched=Date.now();return r;
+}
+async function qrJoin(req,res,env){
+  const body=await readBody(req).catch(()=>({}));
+  const r=qrFind(body,res);if(!r)return;
+  const name=String(body.name||"").trim().slice(0,30);if(!name)return sendJson(res,400,{error:"اسمت را بنویس"});
+  if(r.phase!=="lobby")return sendJson(res,400,{error:"نقش‌ها پخش شده؛ برای دور بعد صبر کن تا گرداننده اتاق را دوباره باز کند"});
+  if(r.players.length>=r.count)return sendJson(res,400,{error:"اتاق پر است ("+r.count+" نفر)"});
+  if(r.players.some(p=>p.name===name))return sendJson(res,409,{error:"این اسم قبلاً وارد اتاق شده؛ اسم دیگری بنویس"});
+  const id=crypto.randomBytes(6).toString("hex"),token=crypto.randomBytes(12).toString("hex");
+  const me={id,token,name,role:null,team:null};r.players.push(me);
+  return sendJson(res,200,{ok:true,code:r.code,playerId:id,token,state:qrPublic(r,me,false)});
+}
+async function qrState(req,res,env){
+  const body=await readBody(req).catch(()=>({}));
+  const r=qrFind(body,res);if(!r)return;
+  if(body.modToken&&body.modToken===r.modToken)return sendJson(res,200,qrPublic(r,null,true));
+  const me=r.players.find(p=>p.id===body.playerId&&p.token===body.token);
+  if(!me)return sendJson(res,403,{error:"بازیکن این اتاق نیستی"});
+  return sendJson(res,200,qrPublic(r,me,false));
+}
+async function qrAction(req,res,env){
+  const body=await readBody(req).catch(()=>({}));
+  const r=qrFind(body,res);if(!r)return;
+  const act=String(body.action||"");
+  if(act==="leave"){
+    const me=r.players.find(p=>p.id===body.playerId&&p.token===body.token);
+    if(me&&r.phase==="lobby")r.players=r.players.filter(p=>p.id!==me.id);
+    return sendJson(res,200,{ok:true,left:true});
+  }
+  if(!body.modToken||body.modToken!==r.modToken)return sendJson(res,403,{error:"فقط گرداننده این اتاق این کار را می‌کند"});
+  if(act==="deal"){
+    if(r.players.length<5)return sendJson(res,400,{error:"حداقل ۵ بازیکن باید وارد شده باشند؛ الان "+r.players.length+" نفرند"});
+    const n=r.players.length;
+    const mafiaRoles=r.roles.filter(x=>x.team==="mafia"),otherRoles=r.roles.filter(x=>x.team!=="mafia");
+    const mCount=Math.min(mafiaRoles.length,Math.max(1,Math.round(n/4)));
+    let deck=[...mafiaRoles.slice(0,mCount),...otherRoles.slice(0,n-mCount)];
+    while(deck.length<n)deck.push({name:"شهروند ساده",team:"citizen"});
+    for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+    r.players.forEach((p,i)=>{p.role=deck[i].name;p.team=deck[i].team});
+    r.phase="dealt";
+    return sendJson(res,200,qrPublic(r,null,true));
+  }
+  if(act==="restart"){
+    r.phase="lobby";r.round=(r.round||1)+1;r.players.forEach(p=>{p.role=null;p.team=null});
+    return sendJson(res,200,qrPublic(r,null,true));
+  }
+  if(act==="kick"){
+    if(r.phase!=="lobby")return sendJson(res,400,{error:"بعد از پخش نقش نمی‌شود بازیکن حذف کرد؛ اول دور را دوباره باز کن"});
+    r.players=r.players.filter(p=>p.id!==body.target);
+    return sendJson(res,200,qrPublic(r,null,true));
+  }
+  if(act==="close"){qrRooms.delete(r.code);return sendJson(res,200,{ok:true,closed:true})}
+  return sendJson(res,400,{error:"عمل نامعلوم"});
+}
+
 function createServer(env = process.env) {
   return http.createServer(async (req, res) => { res._req=req; if(req.method==="OPTIONS"){res.writeHead(204,corsHeaders(req));return res.end();}
     try {
@@ -1808,6 +1890,10 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/game/join") return await gameJoin(req,res,env);
       if (req.method === "POST" && url.pathname === "/game/state") return await gameState(req,res,env);
       if (req.method === "POST" && url.pathname === "/game/action") return await gameAction(req,res,env);
+      if (req.method === "POST" && url.pathname === "/qr/create") return await qrCreate(req,res,env);
+      if (req.method === "POST" && url.pathname === "/qr/join") return await qrJoin(req,res,env);
+      if (req.method === "POST" && url.pathname === "/qr/state") return await qrState(req,res,env);
+      if (req.method === "POST" && url.pathname === "/qr/action") return await qrAction(req,res,env);
       if (req.method === "GET" && url.pathname.startsWith("/scene-media/")) return await sceneMedia(req,res,env,url.pathname.slice(13));
       return sendJson(res, 404, { error: "not found" });
     } catch {
