@@ -440,6 +440,12 @@ nav a{padding:9px 0;white-space:nowrap;overflow:hidden}
 <div id="adminOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closeAdmin()">← بازگشت</button>
 <h2>🛠️ پنل <span>ادمین</span></h2>
 <p class="lead">آمار سایت مافیایاب — فقط برای مدیر سایت.</p>
+<div class="card" style="text-align:right;margin-bottom:16px"><div class="ic">👥</div><b>مدیریت کاربران</b>
+<p>کیا وارد شدن و مشخصاتشون اینجاست. می‌تونی کاربر را بلاک کنی (دیگر نمی‌تواند وارد شود، بازی کند یا در فروم بنویسد)، حذفش کنی، مدیرش کنی یا بهش توکن آفر ویژه بدهی. توکن فعلاً فقط موجودی است و در پروفایل کاربر دیده می‌شود؛ بعداً می‌تواند برای ساخت اتاق بازی یا گفتگو خرج شود.</p>
+<input id="auSearch" placeholder="🔍 جستجو: اسم، نام کاربری، شماره، ایمیل، شهر…" style="width:100%;box-sizing:border-box;padding:12px;border-radius:14px;margin:8px 0" oninput="loadAdminUsers()">
+<button class="backbtn" onclick="loadAdminUsers()">🔄 تازه‌سازی فهرست کاربران</button>
+<p id="auMsg" class="lead"></p>
+<div id="auList"><p class="lead">در حال خواندن کاربران…</p></div></div>
 <div class="card" style="text-align:right;margin-bottom:16px"><div class="ic">📣</div><b>پیام همگانی به همه کاربران</b>
 <p>این پیام بالای سایت و در زنگوله برای همه بازدیدکننده‌ها و کاربرها دیده می‌شود.</p>
 <input id="bcTitle" maxlength="120" placeholder="عنوان پیام" style="width:100%;box-sizing:border-box;padding:12px;border-radius:14px;margin:8px 0">
@@ -1871,11 +1877,11 @@ async function syncProfile(sess){try{const d=await api('/profile',{idToken:sess.
  }catch(e){}return{displayName:'',mobileNumber:sess.phone||'',city:'',age:'',email:'',mafiaPage:'',instagram:''}}
 function escHtml(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function profileHasData(p){return !!(p&&(p.displayName||p.city||p.age||p.email||p.mafiaPage||p.instagram))}
-function renderProfileSummary(p){const rows=[['👤 اسم',p.displayName],['📍 شهر',p.city],['🎂 سن',p.age],['📧 ایمیل',p.email],['🎭 پیج مافیایی',p.mafiaPage],['📷 پیج اینستاگرام',p.instagram]].filter(r=>r[1]!==''&&r[1]!=null);$('profSummary').innerHTML=rows.length?rows.map(r=>'<div>'+r[0]+': <b>'+escHtml(r[1])+'</b></div>').join(''):'<p style="opacity:.8">هنوز مشخصاتی ثبت نشده است.</p>'}
+function renderProfileSummary(p){const rows=[['🪙 توکن من',p.tokens!=null?String(p.tokens):''],['👤 اسم',p.displayName],['📍 شهر',p.city],['🎂 سن',p.age],['📧 ایمیل',p.email],['🎭 پیج مافیایی',p.mafiaPage],['📷 پیج اینستاگرام',p.instagram]].filter(r=>r[1]!==''&&r[1]!=null);$('profSummary').innerHTML=rows.length?rows.map(r=>'<div>'+r[0]+': <b>'+escHtml(r[1])+'</b></div>').join(''):'<p style="opacity:.8">هنوز مشخصاتی ثبت نشده است.</p>'}
 window.collapseProfile=function(p){window._prof={...(window._prof||{}),...p};renderProfileSummary(window._prof);$('profFormWrap').style.display='none';$('profSummaryWrap').style.display='block'};
 window.editProfile=function(){$('profSummaryWrap').style.display='none';$('profFormWrap').style.display='block';$('profMsg').textContent='';setTimeout(()=>$('profName').focus(),50)};
 function updateProfileView(p){if(profileHasData(p))collapseProfile(p);else{$('profFormWrap').style.display='block';$('profSummaryWrap').style.display='none'}}
-async function showUser(sess){const ab=$('adminMenuBtn');if(ab)ab.style.display=(sess&&['PZUPpQ23Kyf1dzHkUBV69gfmxh03','WivVNQgGsnNPb9axodOViC1RYdg1','phone_989127272805'].includes(sess.uid))?'block':'none';const prof=await syncProfile(sess);
+async function showUser(sess){const ab=$('adminMenuBtn');if(ab)ab.style.display=(sess&&['PZUPpQ23Kyf1dzHkUBV69gfmxh03','WivVNQgGsnNPb9axodOViC1RYdg1','phone_989127272805'].includes(sess.uid))?'block':'none';const prof=await syncProfile(sess);if(ab&&prof&&prof.isAdmin)ab.style.display='block';
   $('authLoggedOut').style.display='none';$('authLoggedIn').style.display='block';
   $('authTitle').textContent=prof.displayName?('سلام '+prof.displayName):'وارد شدی 🎉';window._prof=prof;setUserHeader(prof);['gameName','qrName'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.value.trim())el.value=prof.displayName||prof.username||''});$('profName').value=prof.displayName||'';$('profCity').value=prof.city||'';$('profAge').value=prof.age||'';$('profEmail').value=prof.email||'';$('profMafiaPage').value=prof.mafiaPage||'';$('profInstagram').value=prof.instagram||'';if($('profUsername'))$('profUsername').value=prof.username||'';updateProfileView(prof);loadFavorites(sess);
   $('authText').textContent='حسابت با اپلیکیشن یکی است و اطلاعاتت در فایربیس ذخیره می‌شود.';
@@ -1948,7 +1954,7 @@ const faD=n=>String(Number(n)||0).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 window.openAdmin=async function(opts){let sess=sessNow();if(!sess){openAuth();return}
  if(typeof hideOverlays==='function')hideOverlays();const o=$('adminOverlay');o.classList.add('open');o.scrollTop=0;document.body.style.overflow='hidden';
  if((!opts||opts.push!==false)&&typeof pushView==='function')pushView({view:'admin'},'#admin');
- const box=$('adminStats');box.innerHTML='<p class="lead">در حال خواندن آمار…</p>';loadBroadcastHistory();if(window.loadAdminScenes)loadAdminScenes();
+ const box=$('adminStats');box.innerHTML='<p class="lead">در حال خواندن آمار…</p>';loadBroadcastHistory();if(window.loadAdminScenes)loadAdminScenes();if(window.loadAdminUsers)loadAdminUsers();
  try{sess=await ensureFresh(sess);const d=await api('/admin/stats',{idToken:sess.idToken});const v=d.visits||{};
   const card=(ic,t,val,sub)=>'<div class="card"><div class="ic">'+ic+'</div><b>'+t+'</b><p style="font-size:26px;font-weight:900;color:#fbbf24">'+val+'</p><p>'+sub+'</p></div>';
   box.innerHTML='<div class="grid">'
@@ -1979,6 +1985,52 @@ window.deleteBroadcast=async function(id){if(!confirm('این پیام از سا
  try{let sess=await ensureFresh(sessNow());await api('/admin/broadcast/delete',{idToken:sess.idToken,id});
   loadBroadcastHistory();if(window.loadAdminBanner)loadAdminBanner();
  }catch(e){alert(e.message||'حذف انجام نشد')}};
+
+window._auUsers=[];
+window.loadAdminUsers=async function(){const h=$('auList');if(!h)return;
+ try{let sess=await ensureFresh(sessNow());const q=($('auSearch')||{}).value||'';
+  const d=await api('/admin/users',{idToken:sess.idToken,q:q.trim()});
+  window._auUsers=d.users||[];window._auMe=d.me||'';
+  $('auMsg').textContent='کاربر ثبت‌شده: '+faD(d.total)+(q.trim()?' — نتیجه جستجو: '+faD(window._auUsers.length):'');
+  const dt=v=>v?escHtml(String(v).slice(0,10)):'—';
+  const maskPhone=v=>{const x=String(v||'');return x.length>=7?x.slice(0,4)+'•••'+x.slice(-3):(x||'—')};
+  h.innerHTML=window._auUsers.length?window._auUsers.map((u,i)=>{
+   const name=u.displayName||u.username||'بدون اسم';
+   const badges=(u.isAdmin?' <span style="color:#fbbf24">🛠️ مدیر</span>':'')+(u.blocked?' <span style="color:#f87171">🚫 بلاک</span>':'')+(u.disabled?' <span style="color:#f87171">غیرفعال</span>':'')+(u.uid===window._auMe?' <span style="opacity:.7">(خودت)</span>':'');
+   const btn=(act,label,style)=>'<button class="backbtn" style="margin:4px 2px;padding:8px 12px;'+(style||'')+'" onclick="adminUserAct('+i+',\''+act+'\')">'+label+'</button>';
+   return '<div style="border-top:1px solid #ffffff22;padding:12px 0">'
+    +'<b>'+escHtml(name)+'</b>'+badges+' <span style="color:#fbbf24">🪙 '+faD(u.tokens||0)+' توکن</span>'
+    +'<div style="line-height:2;opacity:.92">'
+    +(u.username?'🔑 <span dir="ltr">@'+escHtml(u.username)+'</span> ':'')
+    +'📱 <span dir="ltr">'+escHtml(maskPhone(u.phone))+'</span>'+(u.phone?' <button class="backbtn" style="padding:2px 10px;margin:0" onclick="this.previousElementSibling.textContent=\''+escHtml(u.phone)+'\';this.remove()">نمایش شماره</button>':'')
+    +(u.email?'<br>📧 <span dir="ltr">'+escHtml(u.email)+'</span>':'')
+    +((u.city||u.age)?'<br>'+(u.city?'📍 '+escHtml(u.city)+' ':'')+(u.age?'🎂 '+escHtml(u.age):''):'')
+    +((u.instagram||u.mafiaPage)?'<br>'+(u.instagram?'📷 <span dir="ltr">'+escHtml(u.instagram)+'</span> ':'')+(u.mafiaPage?'🎭 '+escHtml(u.mafiaPage):''):'')
+    +'<br>🗓️ عضویت: '+dt(u.createdAt)+' — آخرین ورود: '+dt(u.lastLoginAt)+' — دفعات ورود: '+faD(u.loginCount||0)
+    +'</div><div>'
+    +(u.blocked?btn('unblock','✅ رفع بلاک'):btn('block','🚫 بلاک'))
+    +(u.isAdmin?(u.isRootAdmin?'':btn('demote','⬇️ برداشتن مدیر')):btn('promote','🛠️ مدیر کن'))
+    +btn('token10','🪙 +۱۰ توکن')+btn('token50','🪙 +۵۰ توکن')+btn('tokenCustom','🪙 توکن دلخواه')
+    +btn('delete','🗑️ حذف حساب','color:#fca5a5;border-color:#ef4444')
+    +'</div></div>'}).join(''):'<p class="lead">کاربری پیدا نشد.</p>';
+ }catch(e){h.innerHTML='<p class="lead">'+escHtml(e.message||'کاربرها خوانده نشد')+'</p>'}};
+window.adminUserAct=async function(i,act){const u=(window._auUsers||[])[i];if(!u)return;
+ const name=u.displayName||u.username||u.uid;let amount=0,reason='';
+ if(act==='block'&&!confirm('«'+name+'» بلاک شود؟ دیگر نمی‌تواند وارد سایت شود، بازی کند یا در فروم بنویسد.'))return;
+ if(act==='unblock'&&!confirm('بلاک «'+name+'» برداشته شود؟'))return;
+ if(act==='promote'&&!confirm('«'+name+'» مدیر سایت شود؟ به پنل ادمین و همه ابزارهای مدیریت دسترسی پیدا می‌کند.'))return;
+ if(act==='demote'&&!confirm('مدیر بودن «'+name+'» برداشته شود؟'))return;
+ if(act==='delete'){if(!confirm('حساب «'+name+'» برای همیشه حذف شود؟ پروفایل و علاقه‌مندی‌هایش هم پاک می‌شود و برگشتی ندارد.'))return;
+  if(!confirm('مطمئنی؟ حذف «'+name+'» قطعی است.'))return}
+ if(act.startsWith('token')){amount=act==='token10'?10:act==='token50'?50:parseInt(prompt('چند توکن به «'+name+'» داده شود؟ (برای کم کردن، عدد منفی بنویس)','10'),10);
+  if(!amount||isNaN(amount))return;
+  reason=prompt('دلیل / عنوان آفر ویژه (اختیاری):','آفر ویژه مدیر')||'';act='token'}
+ try{let sess=await ensureFresh(sessNow());
+  const d=await api('/admin/user/action',{idToken:sess.idToken,action:act,uid:u.uid,amount,reason});
+  $('auMsg').textContent=act==='token'?('🪙 موجودی توکن «'+name+'» شد '+faD(d.tokens)+' ✅'):'انجام شد ✅';
+  loadAdminUsers();
+ }catch(e){alert(e.message||'انجام نشد')}};
+
 window.closeAdmin=function(){if(typeof closeView==='function')closeView(['admin']);else{$('adminOverlay').classList.remove('open');document.body.style.overflow=''}};
 (function(){try{let vid=localStorage.getItem('mafiayab-voter-id')||'';
  if(!/^v[a-z0-9]{10,40}$/.test(vid)){vid='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);localStorage.setItem('mafiayab-voter-id',vid)}
@@ -2035,7 +2087,7 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20261230r').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20261230s').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>

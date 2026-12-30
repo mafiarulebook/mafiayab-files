@@ -264,8 +264,9 @@ async function verifyCode(req, res, env) {
     return sendJson(res, 502, { error: "ورود به سرویس انجام نشد؛ دوباره تلاش کنید" });
   }
   if (await profileDisabled(env, session.localId || `phone_98${phone.slice(1)}`, session.idToken)) {
-    return sendJson(res, 403, { error: "این حساب غیرفعال شده است", code: "account-disabled" });
+    return sendJson(res, 403, { error: "حساب تو توسط مدیر سایت بسته شده است", code: "account-blocked" });
   }
+  await recordLogin(env, session.localId || `phone_98${phone.slice(1)}`, phone).catch(()=>{});
   return sendJson(res, 200, {
     ok: true,
     uid: session.localId || `phone_98${phone.slice(1)}`,
@@ -287,6 +288,9 @@ async function refreshToken(req, res, env) {
   } catch (e) {
     console.error("token refresh failed:", e.message);
     return sendJson(res, 401, { error: "نشست ورود منقضی شده است؛ دوباره وارد شوید" });
+  }
+  if (data.user_id && await userBlocked(env, data.user_id).catch(()=>false)) {
+    return sendJson(res, 403, { error: "حساب تو توسط مدیر سایت بسته شده است", code: "account-blocked" });
   }
   return sendJson(res, 200, {
     ok: true,
@@ -328,6 +332,11 @@ function profileFromDoc(doc, fallbackPhone) {
     notifUpdates: !(f.notifUpdates && f.notifUpdates.booleanValue === false),
     twoFactor: !!(f.twoFactor && f.twoFactor.booleanValue),
     disabled: !!(f.disabled && f.disabled.booleanValue),
+    blocked: !!(f.blocked && f.blocked.booleanValue),
+    tokens: Number((f.tokens && f.tokens.integerValue) || 0),
+    createdAt: (f.createdAt && (f.createdAt.timestampValue || f.createdAt.stringValue)) || "",
+    lastLoginAt: (f.lastLoginAt && (f.lastLoginAt.timestampValue || f.lastLoginAt.stringValue)) || "",
+    loginCount: Number((f.loginCount && f.loginCount.integerValue) || 0),
     mobileNumber: sv("mobileNumber") || sv("phoneNumber") || fallbackPhone || "",
     mergedInto: sv("mergedInto"), mergedFrom: sv("mergedFrom"),
   };
@@ -362,7 +371,10 @@ async function getProfile(req, res, env) {
     r = await firestoreDoc(auth.uid, String(body.idToken), "PATCH", fields);
   }
   if (!r.ok) return sendJson(res, 502, { error: "خواندن پروفایل انجام نشد", code: "firestore-" + r.status });
-  return sendJson(res, 200, { ok: true, profile: profileFromDoc(r.data, auth.phone) });
+  const prof = profileFromDoc(r.data, auth.phone);
+  if (prof.blocked || prof.disabled) return sendJson(res, 403, { error: "حساب تو توسط مدیر سایت بسته شده است", code: "account-blocked" });
+  prof.isAdmin = await isAdminUid(env, auth.uid);
+  return sendJson(res, 200, { ok: true, profile: prof });
 }
 
 async function saveProfile(req, res, env) {
@@ -622,7 +634,8 @@ async function loginPassword(req,res,env){
   }
   const r=await identity(env,"accounts:signInWithPassword",{email,password,returnSecureToken:true});
   if(!r.ok)return sendJson(res,401,{error:"نام کاربری یا رمز عبور درست نیست",code:"login-invalid"});
-  if(await profileDisabled(env,r.data.localId,r.data.idToken))return sendJson(res,403,{error:"این حساب غیرفعال شده است",code:"account-disabled"});
+  if(await profileDisabled(env,r.data.localId,r.data.idToken))return sendJson(res,403,{error:"حساب تو توسط مدیر سایت بسته شده است",code:"account-blocked"});
+  await recordLogin(env,r.data.localId,phone).catch(()=>{});
   if(!phone){const cur=await firestoreDoc(r.data.localId,r.data.idToken,"GET");if(cur.ok)phone=profileFromDoc(cur.data,"").mobileNumber}
   return sendJson(res,200,{ok:true,uid:r.data.localId,phone,email,idToken:r.data.idToken,refreshToken:r.data.refreshToken,expiresIn:Number(r.data.expiresIn||3600)});
 }
@@ -921,11 +934,187 @@ async function changeEmail(req, res, env) {
 async function profileDisabled(env, uid, idToken) {
   try {
     const r = await firestoreDoc(uid, idToken, "GET");
-    return r.ok && profileFromDoc(r.data, "").disabled;
+    if (!r.ok) return false;
+    const p = profileFromDoc(r.data, "");
+    return p.disabled || p.blocked;
   } catch { return false; }
 }
 
 // --- visitor counter + admin panel (Azade only) ---
+
+// Dynamic admins: root admins above + promoted users in Firestore
+// site_admins/{uid} {active:true}. Blocked users: users/{uid}.blocked.
+// Tokens: users/{uid}.tokens (integer), every change logged in
+// token_ledger. Tokens are not charged yet; future use: creating a
+// game/chat room may cost tokens (admin grants = special offers).
+const adminCache = new Map();
+async function isAdminUid(env, uid) {
+  if (!uid) return false;
+  if (ADMIN_UIDS.includes(uid)) return true;
+  const hit = adminCache.get(uid);
+  if (hit && hit.exp > Date.now()) return hit.v;
+  let v = false;
+  try {
+    const doc = await fsAdminGet(env, "site_admins/" + encodeURIComponent(uid));
+    v = !!(doc.ok && doc.data && doc.data.fields && doc.data.fields.active && doc.data.fields.active.booleanValue);
+  } catch (e) {}
+  if (adminCache.size > 500) adminCache.clear();
+  adminCache.set(uid, { v, exp: Date.now() + 60000 });
+  return v;
+}
+const blockedCache = new Map();
+async function userBlocked(env, uid) {
+  if (!uid || ADMIN_UIDS.includes(uid)) return false;
+  const hit = blockedCache.get(uid);
+  if (hit && hit.exp > Date.now()) return hit.v;
+  let v = false;
+  try {
+    const doc = await fsAdminGet(env, "users/" + encodeURIComponent(uid));
+    if (doc.ok) { const p = profileFromDoc(doc.data, ""); v = p.blocked || p.disabled; }
+  } catch (e) {}
+  if (blockedCache.size > 500) blockedCache.clear();
+  blockedCache.set(uid, { v, exp: Date.now() + 60000 });
+  return v;
+}
+async function recordLogin(env, uid, phone) {
+  if (!uid) return;
+  const now = new Date().toISOString();
+  const cur = await fsAdminGet(env, "users/" + encodeURIComponent(uid));
+  if (!cur.ok) return; // profile creation flow fills the doc later
+  const fields = { lastLoginAt: { timestampValue: now }, updatedAt: { timestampValue: now } };
+  if (phone) { fields.mobileNumber = { stringValue: phone }; fields.phoneNumber = { stringValue: phone }; }
+  await fsCommit(env, [incWrite("users/" + uid, fields, { loginCount: 1 })]);
+}
+function adminUserOut(doc, adminSet) {
+  const uid = String(doc.name || "").split("/").pop();
+  const p = profileFromDoc(doc, "");
+  const phone = p.mobileNumber || (uid.startsWith("phone_98") ? "0" + uid.slice(8) : "");
+  return { uid, displayName: p.displayName, username: p.username, email: p.email,
+    loginEmail: p.loginEmail, phone, city: p.city, age: p.age,
+    instagram: p.instagram, mafiaPage: p.mafiaPage,
+    createdAt: p.createdAt, lastLoginAt: p.lastLoginAt, loginCount: p.loginCount,
+    blocked: p.blocked, disabled: p.disabled, tokens: p.tokens,
+    isAdmin: ADMIN_UIDS.includes(uid) || adminSet.has(uid),
+    isRootAdmin: ADMIN_UIDS.includes(uid), mergedInto: p.mergedInto };
+}
+async function listAllUsers(env) {
+  const tok = await adminToken(env);
+  const docs = [];
+  let pageToken = "";
+  for (let i = 0; i < 10; i++) {
+    const url = FS_BASE + "/users?pageSize=300" + (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "");
+    const r = await fetch(url, { headers: { Authorization: "Bearer " + tok } });
+    if (r.status === 404) break;
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error("firestore-" + r.status);
+    docs.push(...(d.documents || []));
+    pageToken = d.nextPageToken || "";
+    if (!pageToken) break;
+  }
+  const adminSet = new Set();
+  const ar = await fetch(FS_BASE + "/site_admins?pageSize=300", { headers: { Authorization: "Bearer " + tok } });
+  if (ar.ok) {
+    const ad = await ar.json().catch(() => ({}));
+    for (const doc of (ad.documents || [])) {
+      if (doc.fields && doc.fields.active && doc.fields.active.booleanValue)
+        adminSet.add(String(doc.name || "").split("/").pop());
+    }
+  }
+  return docs.map(doc => adminUserOut(doc, adminSet))
+    .sort((a, b) => String(b.lastLoginAt || b.createdAt).localeCompare(String(a.lastLoginAt || a.createdAt)));
+}
+async function adminUsers(req, res, env) {
+  const ctx = await requireAdmin(req, res, env); if (!ctx) return;
+  try {
+    const q = String(ctx.body.q || "").trim().toLowerCase().slice(0, 80);
+    let users = await listAllUsers(env);
+    const total = users.length;
+    if (q) users = users.filter(u => [u.displayName, u.username, u.email, u.phone, u.city, u.instagram, u.mafiaPage, u.uid]
+      .join(" ").toLowerCase().includes(q));
+    return sendJson(res, 200, { ok: true, total, users: users.slice(0, 500), me: ctx.auth.uid });
+  } catch (e) { return sendJson(res, 502, { error: "خواندن کاربرها انجام نشد", code: String(e.message || "users") }); }
+}
+async function fsDeleteDoc(env, path) {
+  const tok = await adminToken(env);
+  const r = await fetch(FS_BASE + "/" + path, { method: "DELETE", headers: { Authorization: "Bearer " + tok } });
+  return r.ok || r.status === 404;
+}
+async function adminUserAction(req, res, env) {
+  const ctx = await requireAdmin(req, res, env); if (!ctx) return;
+  const action = String(ctx.body.action || "");
+  const uid = String(ctx.body.uid || "").trim();
+  if (!uid || uid.length > 128 || /[\/]/.test(uid))
+    return sendJson(res, 400, { error: "شناسه کاربر درست نیست", code: "user-id" });
+  const isRoot = ADMIN_UIDS.includes(uid);
+  const now = new Date().toISOString();
+  try {
+    if (action === "block" || action === "unblock") {
+      if (uid === ctx.auth.uid) return sendJson(res, 400, { error: "خودت را نمی‌توانی بلاک کنی", code: "user-self" });
+      if (isRoot) return sendJson(res, 400, { error: "مدیر اصلی سایت را نمی‌شود بلاک کرد", code: "user-root" });
+      const w = await fsAdminPatchPath(env, "users/" + encodeURIComponent(uid), {
+        blocked: { booleanValue: action === "block" },
+        blockedAt: { timestampValue: now }, blockedBy: { stringValue: ctx.auth.uid },
+        blockReason: { stringValue: String(ctx.body.reason || "").trim().slice(0, 300) },
+        updatedAt: { timestampValue: now } });
+      if (!w.ok) throw new Error("firestore-" + w.status);
+      blockedCache.delete(uid);
+      return sendJson(res, 200, { ok: true, action, uid, blocked: action === "block" });
+    }
+    if (action === "promote" || action === "demote") {
+      if (uid === ctx.auth.uid && action === "demote")
+        return sendJson(res, 400, { error: "مدیر بودن خودت را نمی‌توانی برداری", code: "user-self" });
+      if (isRoot) return sendJson(res, 400, { error: "مدیر اصلی سایت همیشه مدیر است", code: "user-root" });
+      const w = await fsAdminPatchPath(env, "site_admins/" + encodeURIComponent(uid), {
+        active: { booleanValue: action === "promote" },
+        updatedAt: { timestampValue: now }, byUid: { stringValue: ctx.auth.uid } });
+      if (!w.ok) throw new Error("firestore-" + w.status);
+      adminCache.delete(uid);
+      return sendJson(res, 200, { ok: true, action, uid, isAdmin: action === "promote" });
+    }
+    if (action === "token") {
+      const amount = Math.trunc(Number(ctx.body.amount));
+      if (!Number.isFinite(amount) || amount === 0 || Math.abs(amount) > 100000)
+        return sendJson(res, 400, { error: "تعداد توکن درست نیست", code: "token-amount" });
+      const cur = await fsAdminGet(env, "users/" + encodeURIComponent(uid));
+      if (!cur.ok) return sendJson(res, 404, { error: "این کاربر پیدا نشد", code: "user-not-found" });
+      const balance = Math.max(0, profileFromDoc(cur.data, "").tokens);
+      if (balance + amount < 0)
+        return sendJson(res, 400, { error: "موجودی توکن کاربر کمتر از این مقدار است (موجودی: " + balance + ")", code: "token-balance" });
+      const ledgerId = "tk-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      await fsCommit(env, [
+        incWrite("users/" + uid, { updatedAt: { timestampValue: now } }, { tokens: amount }),
+        { update: { name: FS_DOC_PREFIX + "/token_ledger/" + ledgerId, fields: {
+          uid: { stringValue: uid }, delta: { integerValue: String(amount) },
+          balanceAfter: { integerValue: String(balance + amount) },
+          byUid: { stringValue: ctx.auth.uid },
+          reason: { stringValue: String(ctx.body.reason || "آفر ویژه مدیر").trim().slice(0, 300) },
+          createdAt: { timestampValue: now } } } },
+      ]);
+      return sendJson(res, 200, { ok: true, action, uid, tokens: balance + amount });
+    }
+    if (action === "delete") {
+      if (uid === ctx.auth.uid) return sendJson(res, 400, { error: "حساب خودت را از اینجا حذف نکن", code: "user-self" });
+      if (isRoot) return sendJson(res, 400, { error: "مدیر اصلی سایت را نمی‌شود حذف کرد", code: "user-root" });
+      // Auth account first, then profile/favorites/admin flag.
+      let authDeleted = false;
+      try {
+        const tok = await adminToken(env);
+        const r = await fetch("https://identitytoolkit.googleapis.com/v1/projects/gen-lang-client-0958476640/accounts:delete", {
+          method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" },
+          body: JSON.stringify({ localId: uid }) });
+        authDeleted = r.ok;
+        if (!r.ok) console.error("auth delete failed", r.status);
+      } catch (e) { console.error("auth delete failed", e.message); }
+      await fsDeleteDoc(env, "users/" + encodeURIComponent(uid));
+      await fsDeleteDoc(env, "user_likes/" + encodeURIComponent(uid));
+      await fsDeleteDoc(env, "site_admins/" + encodeURIComponent(uid));
+      adminCache.delete(uid); blockedCache.delete(uid);
+      return sendJson(res, 200, { ok: true, action, uid, authDeleted });
+    }
+    return sendJson(res, 400, { error: "عمل مدیریت کاربر درست نیست", code: "user-action" });
+  } catch (e) { return sendJson(res, 502, { error: "مدیریت کاربر انجام نشد", code: String(e.message || "users") }); }
+}
+
 const ADMIN_UIDS=["PZUPpQ23Kyf1dzHkUBV69gfmxh03","WivVNQgGsnNPb9axodOViC1RYdg1","phone_989127272805"];
 const FS_DOC_PREFIX=FS_BASE.replace("https://firestore.googleapis.com/v1/","");
 const tehranDay=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
@@ -983,7 +1172,7 @@ async function adminStats(req,res,env){
   const body=await readBody(req);
   const auth=body.idToken&&await verifyIdToken(env,String(body.idToken));
   if(!auth)return sendJson(res,401,{error:"نشست ورود معتبر نیست؛ دوباره وارد شوید",code:"auth-invalid"});
-  if(!ADMIN_UIDS.includes(auth.uid))return sendJson(res,403,{error:"این بخش فقط برای مدیر سایت است",code:"admin-only"});
+  if(!(await isAdminUid(env,auth.uid)))return sendJson(res,403,{error:"این بخش فقط برای مدیر سایت است",code:"admin-only"});
   try{
     const day=tehranDay();
     const [counter,today,users,stars,polls,likes,statsDocs]=await Promise.all([
@@ -1016,7 +1205,7 @@ async function requireAdmin(req,res,env){
   const body=await readBody(req);
   const auth=body.idToken&&await verifyIdToken(env,String(body.idToken));
   if(!auth){sendJson(res,401,{error:"نشست ورود معتبر نیست؛ دوباره وارد شوید",code:"auth-invalid"});return null}
-  if(!ADMIN_UIDS.includes(auth.uid)){sendJson(res,403,{error:"این بخش فقط برای مدیر سایت است",code:"admin-only"});return null}
+  if(!(await isAdminUid(env,auth.uid))){sendJson(res,403,{error:"این بخش فقط برای مدیر سایت است",code:"admin-only"});return null}
   return {body,auth};
 }
 async function listBroadcasts(env){
@@ -1188,7 +1377,7 @@ async function adminSceneUpload(req,res,env){
   const token=String(req.headers.authorization||"").replace(/^Bearer\s+/i,"");
   const auth=token&&await verifyIdToken(env,token);
   if(!auth)return sendJson(res,401,{error:"نشست ورود معتبر نیست؛ دوباره وارد شوید",code:"auth-invalid"});
-  if(!ADMIN_UIDS.includes(auth.uid))return sendJson(res,403,{error:"این بخش فقط برای مدیر سایت است",code:"admin-only"});
+  if(!(await isAdminUid(env,auth.uid)))return sendJson(res,403,{error:"این بخش فقط برای مدیر سایت است",code:"admin-only"});
   const contentType=String(req.headers["content-type"]||"").split(";")[0].trim().toLowerCase();
   const type=SCENE_MEDIA_TYPES[contentType];
   if(!type)return sendJson(res,400,{error:"این نوع فایل قبول نیست؛ عکس jpg/png/webp یا فیلم mp4/webm بفرست",code:"scene-file-type"});
@@ -1287,7 +1476,7 @@ async function forumMe(env,body){
   if(!body||!body.idToken)return null;
   const auth=await verifyIdToken(env,String(body.idToken));
   if(!auth)return null;
-  return {uid:auth.uid,isAdmin:ADMIN_UIDS.includes(auth.uid)};
+  return {uid:auth.uid,isAdmin:await isAdminUid(env,auth.uid)};
 }
 async function forumAuthorName(env,uid){
   try{
@@ -1300,6 +1489,8 @@ async function forumAuthorName(env,uid){
 }
 async function forumCanPost(env,me){
   if(!me)return {error:"برای نوشتن در فروم اول وارد حساب شو",code:"login-required",status:401};
+  if(await userBlocked(env,me.uid))
+    return {error:"حساب تو توسط مدیر سایت بسته شده است",code:"account-blocked",status:403};
   const banned=await fsAdminGet(env,"forum_banned/"+encodeURIComponent(me.uid));
   if(banned.ok&&boolField(banned.data,"active"))
     return {error:"دسترسی نوشتن تو در فروم توسط مدیر بسته شده است",code:"forum-banned",status:403};
@@ -1507,7 +1698,7 @@ async function adminForumModerate(req,res,env){
   try{
     if(action==="ban"||action==="unban"){
       if(!uid||uid.length>128)return sendJson(res,400,{error:"شناسه کاربر درست نیست",code:"forum-uid"});
-      if(ADMIN_UIDS.includes(uid))return sendJson(res,400,{error:"مدیر سایت را نمی‌شود از فروم بست",code:"forum-ban-admin"});
+      if(await isAdminUid(env,uid))return sendJson(res,400,{error:"مدیر سایت را نمی‌شود از فروم بست",code:"forum-ban-admin"});
       const w=await fsAdminPatchPath(env,"forum_banned/"+encodeURIComponent(uid),{
         active:{booleanValue:action==="ban"},
         updatedAt:{timestampValue:new Date().toISOString()},
@@ -1641,11 +1832,18 @@ async function gameMember(env,body,res){
   if(!tok){sendJson(res,401,{error:"اول عضو شو و وارد حسابت شو",code:"login-required"});return null}
   const key=crypto.createHash("sha256").update(tok).digest("hex");
   const hit=gameAuthCache.get(key);
-  if(hit&&hit.exp>Date.now())return hit.uid;
+  if(hit&&hit.exp>Date.now()){
+    if(hit.checkedAt&&Date.now()-hit.checkedAt>60000){
+      hit.checkedAt=Date.now();
+      if(await userBlocked(env,hit.uid).catch(()=>false)){sendJson(res,403,{error:"حساب تو توسط مدیر سایت بسته شده است",code:"account-blocked"});return null}
+    }
+    return hit.uid;
+  }
   const auth=await verifyIdToken(env,tok).catch(()=>null);
   if(!auth||!auth.uid){sendJson(res,401,{error:"ورودت معتبر نیست؛ دوباره وارد حسابت شو",code:"login-required"});return null}
   if(gameAuthCache.size>500)gameAuthCache.clear();
-  gameAuthCache.set(key,{uid:auth.uid,exp:Date.now()+5*60*1000});
+  if(await userBlocked(env,auth.uid).catch(()=>false)){sendJson(res,403,{error:"حساب تو توسط مدیر سایت بسته شده است",code:"account-blocked"});return null}
+  gameAuthCache.set(key,{uid:auth.uid,exp:Date.now()+5*60*1000,checkedAt:Date.now()});
   return auth.uid;
 }
 async function gameCreate(req,res,env){
@@ -1867,6 +2065,8 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/polls/vote") return await votePoll(req,res,env);
       if (req.method === "POST" && url.pathname === "/visits") return await recordVisit(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/stats") return await adminStats(req,res,env);
+      if (req.method === "POST" && url.pathname === "/admin/users") return await adminUsers(req,res,env);
+      if (req.method === "POST" && url.pathname === "/admin/user/action") return await adminUserAction(req,res,env);
       if (req.method === "POST" && url.pathname === "/broadcasts") return await publicBroadcasts(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/broadcasts") return await adminBroadcasts(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/broadcast") return await adminBroadcastSend(req,res,env);
