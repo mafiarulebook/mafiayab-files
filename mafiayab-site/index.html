@@ -101,6 +101,19 @@ footer{text-align:center;color:#a88;padding:24px}
 .detaildesc{color:#e7d5d9;line-height:2;background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:16px}
 .pollbox{background:linear-gradient(150deg,#450a0a,#1a1114);border:1px solid #991b1b;border-radius:20px;padding:18px;text-align:center;margin:14px 0}
 .pollbox .stars{justify-content:center}.pollbox .star{font-size:44px}
+.pollwrap{position:relative;flex:1 1 100%;min-width:0}
+.pollwrap .searchbox{width:100%;margin:0}
+.pollwrap input{padding-inline-end:52px!important}
+.pollchev{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid #991b1b;background:linear-gradient(150deg,#7f1d1d,#450a0a);color:#fbbf24;font-size:17px;font-weight:900;cursor:pointer;z-index:2;line-height:1}
+.polldrop{display:none;position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:80;max-height:300px;overflow-y:auto;background:#1a1114;border:1px solid #991b1b;border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.65);padding:6px;text-align:right}
+.polldrop.open{display:block}
+.polldrop .pdhead{position:sticky;top:-6px;background:#1a1114;color:#fbbf24;font-size:13px;font-weight:800;padding:8px 10px;border-bottom:1px solid #3f1d24;z-index:1}
+.pollopt{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;box-sizing:border-box;background:transparent;border:0;border-radius:11px;color:#fff;font-family:inherit;font-size:15px;font-weight:700;text-align:right;padding:11px 12px;cursor:pointer}
+.pollopt:hover,.pollopt:focus{background:#450a0a;outline:none}
+.pollopt small{color:#fda4af;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pollopt:disabled{opacity:.45;cursor:default}
+.pollopt.sel{background:#14532d}
+.polldrop .pdempty{padding:14px 10px;color:#e7d5d9}
 
 /* role/scenario bank */
 .stat.clickable{cursor:pointer}.stat.clickable:hover{border-color:#e11d48}
@@ -1056,8 +1069,8 @@ async function drawPolls(){
     <b style="min-width:74px">انتخاب ${fa(i+1)}</b>
     <span id="pollSelLabel-${def.cat}-${i}" style="flex:1;min-width:130px">${sel.label?'✅ <b>'+escH(sel.label)+'</b>':'<span style="opacity:.75">هنوز انتخاب نشده</span>'}</span>
     <label>امتیاز <select id="pollScore-${def.cat}-${i}" onchange="setPollScore('${def.cat}',${i},this.value)" style="padding:8px;border-radius:10px">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${sel.score===n?' selected':''}>${fa(n)}</option>`).join('')}</select></label>
-    <div class="searchbox" style="flex:1 1 100%"><input type="search" id="pollSearch-${def.cat}-${i}" placeholder="🔍 جستجو و انتخاب ${def.title}…" autocomplete="off" oninput="drawPollOptions('${def.cat}',${i})"></div>
-    <div id="pollOptions-${def.cat}-${i}" style="flex:1 1 100%"></div>
+    <div class="pollwrap"><div class="searchbox"><input type="search" id="pollSearch-${def.cat}-${i}" value="${escH(sel.label||'')}" placeholder="🔍 ${def.title} را از منوی کرکره‌ای انتخاب کن یا جستجو کن…" autocomplete="off" onfocus="drawPollOptions('${def.cat}',${i})" onclick="drawPollOptions('${def.cat}',${i})" oninput="drawPollOptions('${def.cat}',${i})" onkeydown="if(event.key==='Escape')closePollDrops()"></div><button type="button" class="pollchev" aria-label="باز کردن منوی ${def.title}" onclick="togglePollDrop(event,'${def.cat}',${i})">▼</button>
+    <div id="pollOptions-${def.cat}-${i}" class="polldrop" role="listbox"></div></div>
    </div>`).join('');
   return `<div class="chartbox"><h3>${def.icon} رأی‌گیری ${def.title}</h3>
   <p class="lead" style="margin:4px 0">${mine&&mine.selections&&mine.selections.length?'✅ رأی ثبت‌شده تو'+(mine.voterName?' به نام <b>'+escH(mine.voterName)+'</b>':'')+': '+mine.selections.map(x=>escH(x.label)+' ('+fa(x.score)+' امتیاز)').join('، ')+' — برای عوض کردنش انتخاب‌ها را تغییر بده و دوباره ثبت کن.':'سه انتخاب متفاوت برگزین، به هرکدام امتیاز ۱ تا ۱۰ بده و ثبت کن.'} (${fa(totalVotes)} انتخاب و ${fa(totalScore)} امتیاز تا حالا)</p>
@@ -1068,22 +1081,48 @@ async function drawPolls(){
  }).join('');
 }
 function setPollScore(cat,i,v){pollSlots(cat)[i].score=parseInt(v,10)||10}
+function closePollDrops(exceptId){
+ document.querySelectorAll('.polldrop.open').forEach(d=>{if(d.id!==exceptId)d.classList.remove('open')});
+}
+if(!window._pollDropClose){
+ window._pollDropClose=true;
+ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.pollwrap'))closePollDrops()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePollDrops()});
+}
+function togglePollDrop(ev,cat,i){
+ if(ev){ev.preventDefault();ev.stopPropagation()}
+ const box=document.getElementById('pollOptions-'+cat+'-'+i);if(!box)return;
+ if(box.classList.contains('open')){box.classList.remove('open');return}
+ drawPollOptions(cat,i);
+ const input=document.getElementById('pollSearch-'+cat+'-'+i);if(input)input.focus();
+}
 function pickPoll(cat,i,key,label){
  const slots=pollSlots(cat);
  if(slots.some((x,j)=>j!==i&&x.key===key)){alert('این گزینه را قبلاً در همین دسته انتخاب کرده‌ای؛ یک انتخاب دیگر بزن.');return}
  slots[i]={key,label,score:slots[i].score||10};
  const el=document.getElementById('pollSelLabel-'+cat+'-'+i);if(el)el.innerHTML='✅ <b>'+escH(label)+'</b>';
- const box=document.getElementById('pollOptions-'+cat+'-'+i);if(box)box.innerHTML='';
- const input=document.getElementById('pollSearch-'+cat+'-'+i);if(input)input.value='';
+ const box=document.getElementById('pollOptions-'+cat+'-'+i);if(box){box.classList.remove('open');box.innerHTML=''}
+ const input=document.getElementById('pollSearch-'+cat+'-'+i);if(input)input.value=label;
 }
 function drawPollOptions(cat,i){
  const input=document.getElementById('pollSearch-'+cat+'-'+i),box=document.getElementById('pollOptions-'+cat+'-'+i);if(!input||!box)return;
- const q=normFa(input.value);if(!q){box.innerHTML='';return}
- const hits=pollCandidates(cat).filter(x=>normFa(x.label+' '+(x.sub||'')).includes(q)).slice(0,12);
- let html=hits.map(x=>`<button class="bankbtn" style="margin:3px" onclick="pickPoll('${cat}',${i},decodeURIComponent('${encodeURIComponent(x.key)}'),decodeURIComponent('${encodeURIComponent(x.label)}'))">🗳️ ${escH(x.label)}${x.sub?' <small>('+escH(x.sub)+')</small>':''}</button>`).join('');
- if(cat==='player'&&input.value.trim().length>=2&&!hits.some(x=>normFa(x.label)===q))
-  html+=`<button class="bankbtn" style="margin:3px" onclick="pickPoll('player',${i},decodeURIComponent('${encodeURIComponent(input.value.trim())}'),decodeURIComponent('${encodeURIComponent(input.value.trim())}'))">➕ ثبت «${escH(input.value.trim())}» به‌عنوان بازیکن</button>`;
- box.innerHTML=html||'<p class="lead">گزینه‌ای پیدا نشد.</p>';
+ const slots=pollSlots(cat),cur=slots[i]||{};
+ let q=normFa(input.value);
+ if(cur.label&&normFa(cur.label)===q)q=''; // reopening a filled field shows the whole list again
+ const all=pollCandidates(cat).slice().sort((a,b)=>String(a.label).localeCompare(String(b.label),'fa'));
+ const hits=all.filter(x=>!q||normFa(x.label+' '+(x.sub||'')).includes(q));
+ const shown=hits.slice(0,80);
+ let html=`<div class="pdhead">▼ از فهرست انتخاب کن${q?' — '+fa(hits.length)+' گزینه پیدا شد':' — '+fa(all.length)+' گزینه'}${hits.length>shown.length?' (برای بقیه جستجو کن)':''}</div>`;
+ html+=shown.map(x=>{
+  const taken=slots.some((s,j)=>j!==i&&s.key===x.key),mine=cur.key===x.key;
+  return `<button type="button" class="pollopt${mine?' sel':''}" role="option" ${taken?'disabled':''} onclick="pickPoll('${cat}',${i},decodeURIComponent('${encodeURIComponent(x.key)}'),decodeURIComponent('${encodeURIComponent(x.label)}'))"><span>${mine?'✅ ':taken?'🔒 ':'🗳️ '}${escH(x.label)}${taken?' <small>انتخاب شده</small>':''}</span>${x.sub?'<small>'+escH(x.sub)+'</small>':''}</button>`;
+ }).join('');
+ if(cat==='player'&&input.value.trim().length>=2&&q&&!hits.some(x=>normFa(x.label)===q))
+  html+=`<button type="button" class="pollopt" onclick="pickPoll('player',${i},decodeURIComponent('${encodeURIComponent(input.value.trim())}'),decodeURIComponent('${encodeURIComponent(input.value.trim())}'))"><span>➕ ثبت «${escH(input.value.trim())}» به‌عنوان بازیکن</span></button>`;
+ if(!shown.length&&!(cat==='player'&&input.value.trim().length>=2))html+='<div class="pdempty">گزینه‌ای پیدا نشد؛ اسم را جور دیگری جستجو کن.</div>';
+ box.innerHTML=html;
+ closePollDrops(box.id);
+ box.classList.add('open');
 }
 async function submitPoll(cat){
  const slots=pollSlots(cat).map((x,i)=>({key:x.key,label:x.label,score:parseInt((document.getElementById('pollScore-'+cat+'-'+i)||{}).value,10)||x.score||10}));
@@ -1861,7 +1900,7 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20261230m').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20261230n').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
