@@ -1635,8 +1635,22 @@ function gameRoom(body,res){
   if(!me){sendJson(res,403,{error:"بازیکن این اتاق نیستی"});return null}
   r.touched=Date.now();return{r,me};
 }
-async function gameCreate(req,res){
+const gameAuthCache=new Map();
+async function gameMember(env,body,res){
+  const tok=String((body&&body.idToken)||"");
+  if(!tok){sendJson(res,401,{error:"برای بازی آنلاین اول عضو شو و وارد حسابت شو",code:"login-required"});return null}
+  const key=crypto.createHash("sha256").update(tok).digest("hex");
+  const hit=gameAuthCache.get(key);
+  if(hit&&hit.exp>Date.now())return hit.uid;
+  const auth=await verifyIdToken(env,tok).catch(()=>null);
+  if(!auth||!auth.uid){sendJson(res,401,{error:"ورودت معتبر نیست؛ دوباره وارد حسابت شو",code:"login-required"});return null}
+  if(gameAuthCache.size>500)gameAuthCache.clear();
+  gameAuthCache.set(key,{uid:auth.uid,exp:Date.now()+5*60*1000});
+  return auth.uid;
+}
+async function gameCreate(req,res,env){
   const body=await readBody(req).catch(()=>({}));
+  const uid=await gameMember(env,body,res);if(!uid)return;
   const name=String(body.name||"").trim().slice(0,30);if(!name)return sendJson(res,400,{error:"اسمت را بنویس"});
   const roles=Array.isArray(body.roles)?body.roles.slice(0,20).map(x=>({name:String(x.name||"").slice(0,40),team:["mafia","citizen","independent"].includes(x.team)?x.team:"citizen"})).filter(x=>x.name):[];
   if(roles.length<5)return sendJson(res,400,{error:"حداقل ۵ نقش لازم است"});
@@ -1644,32 +1658,38 @@ async function gameCreate(req,res){
   for(const[k,v]of gameRooms)if(Date.now()-v.touched>3*3600*1000)gameRooms.delete(k);
   const code=gameCode();const id=crypto.randomBytes(6).toString("hex"),token=crypto.randomBytes(12).toString("hex");
   const r={code,scenario:String(body.scenario||"کلاسیک").slice(0,60),roles,phase:"lobby",phaseEndsAt:0,
-    hostId:id,players:[{id,token,name,alive:true,role:null,team:null,muted:false}],
+    hostId:id,players:[{id,token,uid,name,alive:true,role:null,team:null,muted:false}],
     votes:{},nightVotes:{},chat:[],log:[{t:Date.now(),text:"اتاق ساخته شد؛ کد دعوت: "+code}],signals:{},touched:Date.now(),dayCount:0};
   gameRooms.set(code,r);
   return sendJson(res,200,{ok:true,code,playerId:id,token,state:gamePublic(r,r.players[0])});
 }
-async function gameJoin(req,res){
+async function gameJoin(req,res,env){
   const body=await readBody(req).catch(()=>({}));
+  const uid=await gameMember(env,body,res);if(!uid)return;
   const r=gameRooms.get(String(body.code||"").toUpperCase().trim());
   if(!r)return sendJson(res,404,{error:"اتاق پیدا نشد؛ کد را چک کن"});
   const name=String(body.name||"").trim().slice(0,30);if(!name)return sendJson(res,400,{error:"اسمت را بنویس"});
   if(r.phase!=="lobby")return sendJson(res,400,{error:"بازی شروع شده؛ نمی‌شود وسط بازی وارد شد"});
+  if(r.players.some(p=>p.uid===uid))return sendJson(res,409,{error:"با این حساب قبلاً وارد این اتاق شده‌ای"});
   if(r.players.length>=r.roles.length)return sendJson(res,400,{error:"اتاق پر است ("+r.roles.length+" نفر)"});
   const id=crypto.randomBytes(6).toString("hex"),token=crypto.randomBytes(12).toString("hex");
-  const me={id,token,name,alive:true,role:null,team:null,muted:false};
+  const me={id,token,uid,name,alive:true,role:null,team:null,muted:false};
   r.players.push(me);r.touched=Date.now();
   r.log.push({t:Date.now(),text:name+" وارد اتاق شد."});
   return sendJson(res,200,{ok:true,code:r.code,playerId:id,token,state:gamePublic(r,me)});
 }
-async function gameState(req,res){
+async function gameState(req,res,env){
   const body=await readBody(req).catch(()=>({}));
+  const uid=await gameMember(env,body,res);if(!uid)return;
   const g=gameRoom(body,res);if(!g)return;
+  if(g.me.uid&&g.me.uid!==uid)return sendJson(res,403,{error:"این بازیکن با حساب دیگری وارد شده است"});
   return sendJson(res,200,gamePublic(g.r,g.me));
 }
-async function gameAction(req,res){
+async function gameAction(req,res,env){
   const body=await readBody(req).catch(()=>({}));
+  const uid=await gameMember(env,body,res);if(!uid)return;
   const g=gameRoom(body,res);if(!g)return;const{r,me}=g;
+  if(me.uid&&me.uid!==uid)return sendJson(res,403,{error:"این بازیکن با حساب دیگری وارد شده است"});
   const act=String(body.action||"");
   if(act==="signal"){
     const to=String(body.to||"");if(!r.players.some(p=>p.id===to))return sendJson(res,400,{error:"گیرنده نیست"});
@@ -1784,10 +1804,10 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/forum/report") return await forumReport(req,res,env);
       if (req.method === "POST" && url.pathname === "/forum/delete") return await forumDeleteOwn(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/forum/moderate") return await adminForumModerate(req,res,env);
-      if (req.method === "POST" && url.pathname === "/game/create") return await gameCreate(req,res);
-      if (req.method === "POST" && url.pathname === "/game/join") return await gameJoin(req,res);
-      if (req.method === "POST" && url.pathname === "/game/state") return await gameState(req,res);
-      if (req.method === "POST" && url.pathname === "/game/action") return await gameAction(req,res);
+      if (req.method === "POST" && url.pathname === "/game/create") return await gameCreate(req,res,env);
+      if (req.method === "POST" && url.pathname === "/game/join") return await gameJoin(req,res,env);
+      if (req.method === "POST" && url.pathname === "/game/state") return await gameState(req,res,env);
+      if (req.method === "POST" && url.pathname === "/game/action") return await gameAction(req,res,env);
       if (req.method === "GET" && url.pathname.startsWith("/scene-media/")) return await sceneMedia(req,res,env,url.pathname.slice(13));
       return sendJson(res, 404, { error: "not found" });
     } catch {

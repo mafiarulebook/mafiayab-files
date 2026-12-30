@@ -422,7 +422,7 @@ nav a{padding:9px 0;white-space:nowrap;overflow:hidden}
 <button class="tile t5" onclick="openPage('scenes')"><span class="tic">🎬</span><b>صحنه‌های جذاب در بازی مافیا</b><small>فیلم‌های کوتاه و عکس‌های جذاب بازی‌ها</small></button>
 <button class="tile t9" onclick="openPage('ranking')"><span class="tic">📊</span><b>رتبه‌بندی</b><small>سکو، جدول و نمودار محبوبیت کارت‌ها، پیج‌ها، کافه‌ها، نقش‌ها و سناریوها</small></button>
 <button class="tile t8" onclick="openPage('polls')"><span class="tic">🗳️</span><b>رأی‌گیری</b><small>بهترین سناریو، بازیکن، نقش، کافه و گرداننده — سه انتخاب با امتیاز ۱ تا ۱۰</small></button>
-<button class="tile t2" onclick="openPage('game')"><span class="tic">🎙️</span><b>بازی آنلاین صوتی مافیا</b><small>اتاق با کد دعوت، صدای زنده، نقش از سناریوها و گرداننده خودکار</small></button>
+<button class="tile t2" onclick="openPage('game')"><span class="tic">🎙️</span><b>بازی آنلاین صوتی مافیا</b><small>فقط برای عضوها؛ اتاق با کد دعوت، صدای زنده و گرداننده خودکار</small></button>
 <button class="tile t6" onclick="openPage('forum')"><span class="tic">💬</span><b>فروم مافیایاب</b><small>گفتگو و تبادل نظر بازیکن‌ها درباره سناریو، نقش، گردانندگی و کافه‌ها</small></button>
 </div>
 
@@ -488,6 +488,8 @@ nav a{padding:9px 0;white-space:nowrap;overflow:hidden}
 <h2>🎙️ بازی آنلاین <span>صوتی مافیا</span></h2>
 <p class="lead">اتاق بساز، کد را برای دوستانت بفرست و با صدا بازی کنید؛ نقش‌ها از سناریوهای مافیایاب پخش می‌شود، گرداننده خودکار شب و روز و رأی‌گیری را جلو می‌برد.</p>
 <div id="gameLobby" class="forumCard">
+<div id="gameGuest" style="display:none;text-align:center"><b>🔒 بازی آنلاین فقط برای عضوهای مافیایاب است</b><p class="lead">برای ساخت اتاق یا ورود به بازی اول عضو شو و وارد حسابت شو.</p><button class="backbtn" onclick="openAuth()">👤 ورود / عضویت</button></div>
+<div id="gameMember">
 <b>🎭 ساخت یا ورود به اتاق</b>
 <input id="gameName" maxlength="30" placeholder="اسمت در بازی">
 <select id="gameScenario"></select>
@@ -497,7 +499,7 @@ nav a{padding:9px 0;white-space:nowrap;overflow:hidden}
 <button class="backbtn" onclick="gameJoinRoom()">🚪 ورود با کد اتاق</button>
 <p class="lead" id="gameMsg"></p>
 <p class="lead">🎤 برای صدا، مرورگر اجازه میکروفون می‌خواهد. روز فقط گوینده نوبت صحبت می‌کند؛ شب فقط مافیاها صدای هم را می‌شنوند.</p>
-</div>
+</div></div>
 <div id="gameRoom" style="display:none">
 <div class="forumCard">
 <div id="gameHead"></div>
@@ -533,8 +535,12 @@ nav a{padding:9px 0;white-space:nowrap;overflow:hidden}
 const API='https://mafiayab-phone-auth.onrender.com';
 let G=null,pollTimer=null,lastPrompt='',micStream=null,myMuted=false,peers={},audios={};
 const $=id=>document.getElementById(id);
-async function gapi(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'انجام نشد');return d}
+function gameSess(){try{return JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null')}catch(e){return null}}
+async function gameFresh(){let sess=gameSess();if(!sess)return null;if(sess.exp&&sess.exp<Date.now()+60000&&sess.refreshToken){const r=await fetch(API+'/refresh-token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refreshToken:sess.refreshToken})});const d=await r.json().catch(()=>({}));if(r.ok&&d.idToken){sess={...sess,idToken:d.idToken,refreshToken:d.refreshToken||sess.refreshToken,exp:Date.now()+(d.expiresIn||3600)*1000};localStorage.setItem('mafiayabPhoneSession',JSON.stringify(sess))}}return sess}
+function gameGate(){const ok=!!gameSess();$('gameGuest').style.display=ok?'none':'block';$('gameMember').style.display=ok?'block':'none';return ok}
+async function gapi(path,body){const sess=await gameFresh();if(!sess||!sess.idToken){gameGate();throw new Error('برای بازی آنلاین اول عضو شو و وارد حسابت شو.')}const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,idToken:sess.idToken})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'انجام نشد');return d}
 window.loadGame=async function(){
+ gameGate();
  try{await loadBank()}catch(e){}
  const sel=$('gameScenario');if(sel&&!sel.options.length){
   (bankScenarios||[{title:'کلاسیک'}]).forEach(sc=>{const o=document.createElement('option');o.value=sc.title;o.textContent='سناریو: '+sc.title;sel.appendChild(o)});
@@ -1900,7 +1906,7 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20261230n').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20261230o').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
