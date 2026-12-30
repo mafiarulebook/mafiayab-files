@@ -1080,6 +1080,55 @@ async function listScenes(env){
     active:boolField(doc,"active"),shareUrl:"https://mafiayab.onrender.com/#scene/"+String(doc.name||"").split("/").pop()}))
     .sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
 }
+// --- scene heart likes: guest device or signed-in account, server-persisted ---
+const sceneIdOk=id=>/^[A-Za-z0-9_-]{1,80}$/.test(id);
+async function sceneLikeState(env,ids,actor){
+  const out={};
+  await Promise.all(ids.map(async id=>{
+    const [counter,mine]=await Promise.all([
+      fsAdminGet(env,"likes/"+encodeURIComponent("scene_"+id)),
+      actor?fsAdminGet(env,"scene_likes/"+encodeURIComponent(id+"__"+actor.replace(/[^A-Za-z0-9_-]/g,"_"))):Promise.resolve(null)]);
+    out[id]={count:Math.max(0,intField(counter&&counter.data,"count")),liked:!!(mine&&mine.ok)};
+  }));
+  return out;
+}
+async function sceneLikes(req,res,env){
+  const body=await readBody(req,64*1024);
+  const ids=[...new Set((Array.isArray(body.ids)?body.ids:[]).map(x=>String(x||"").trim()).filter(sceneIdOk))].slice(0,200);
+  const actor=await pollIdentity(env,body);
+  try{return sendJson(res,200,{ok:true,likes:await sceneLikeState(env,ids,actor)})}
+  catch(e){return sendJson(res,502,{error:"خواندن لایک‌ها انجام نشد",code:String(e.message||"scene-likes")})}
+}
+async function sceneLikeToggle(req,res,env){
+  const body=await readBody(req,64*1024);
+  const id=String(body.id||"").trim();
+  if(!sceneIdOk(id))return sendJson(res,400,{error:"شناسه صحنه درست نیست",code:"scene-id"});
+  const actor=await pollIdentity(env,body);
+  if(!actor)return sendJson(res,400,{error:"شناسه دستگاه پیدا نشد؛ صفحه را رفرش کن",code:"scene-actor"});
+  if(!bumpCounter("scene-like-"+actor,240))return sendJson(res,429,{error:"لایک‌هایت در این ساعت زیاد شده است؛ کمی صبر کن",code:"scene-like-rate"});
+  if(id.startsWith("sc-")){
+    const scene=await fsAdminGet(env,"site_scenes/"+encodeURIComponent(id));
+    if(!scene.ok||!boolField(scene.data,"active"))return sendJson(res,404,{error:"این صحنه پیدا نشد",code:"scene-not-found"});
+  }
+  const likeId=id+"__"+actor.replace(/[^A-Za-z0-9_-]/g,"_");
+  const existing=await fsAdminGet(env,"scene_likes/"+encodeURIComponent(likeId));
+  const counter=await fsAdminGet(env,"likes/"+encodeURIComponent("scene_"+id));
+  const cur=Math.max(0,intField(counter&&counter.data,"count"));
+  const now=new Date().toISOString();
+  try{
+    if(existing.ok){
+      await fsCommit(env,[
+        {delete:FS_DOC_PREFIX+"/scene_likes/"+likeId},
+        incWrite("likes/scene_"+id,{updatedAt:{timestampValue:now}},{count:-1})]);
+      return sendJson(res,200,{ok:true,id,liked:false,count:Math.max(0,cur-1)});
+    }
+    await fsCommit(env,[
+      {update:{name:FS_DOC_PREFIX+"/scene_likes/"+likeId,fields:{
+        sceneId:{stringValue:id},actor:{stringValue:actor},createdAt:{timestampValue:now}}}},
+      incWrite("likes/scene_"+id,{updatedAt:{timestampValue:now}},{count:1})]);
+    return sendJson(res,200,{ok:true,id,liked:true,count:cur+1});
+  }catch(e){return sendJson(res,502,{error:"ثبت لایک انجام نشد",code:String(e.message||"scene-like")})}
+}
 async function publicScenes(req,res,env){
   try{const all=await listScenes(env);
     return sendJson(res,200,{ok:true,items:all.filter(x=>x.active).slice(0,200)});
@@ -1544,6 +1593,8 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/admin/broadcast") return await adminBroadcastSend(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/broadcast/delete") return await adminBroadcastDelete(req,res,env);
       if (req.method === "POST" && url.pathname === "/scenes") return await publicScenes(req,res,env);
+      if (req.method === "POST" && url.pathname === "/scene-likes") return await sceneLikes(req,res,env);
+      if (req.method === "POST" && url.pathname === "/scene-like") return await sceneLikeToggle(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/scenes") return await adminScenes(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/scene") return await adminSceneAdd(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/scene/delete") return await adminSceneDelete(req,res,env);

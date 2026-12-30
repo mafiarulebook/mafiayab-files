@@ -339,6 +339,7 @@ nav a{padding:9px 0;white-space:nowrap;overflow:hidden}
 .sceneBody{padding:13px 15px 16px}.sceneBody b{display:block;font-size:17px;line-height:1.8}
 .sceneBody p{margin:4px 0 0;opacity:.82;line-height:1.9;font-size:14px}
 .sceneBody small{color:#fda4af;font-weight:700}
+.sceneLike{display:inline-flex;align-items:center;gap:6px;margin-top:10px;border:1px solid #fb718588;background:#e11d4822;color:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font:inherit;font-weight:800;font-size:14px}.sceneLike.on{background:#e11d48;border-color:#fb7185}.sceneLike:disabled{opacity:.6}
 .sceneEmpty{grid-column:1/-1;text-align:center;border:1px dashed #ffffff44;border-radius:20px;padding:28px 16px;line-height:2.1}
 #sceneModal{position:fixed;inset:0;background:#000e;z-index:300;display:none;place-items:center;padding:14px;box-sizing:border-box}
 #sceneModal.open{display:grid}
@@ -1642,7 +1643,7 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20261230j').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20261230k').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
@@ -1674,7 +1675,16 @@ loadAdminBanner();setInterval(loadAdminBanner,120000);
 const $=id=>document.getElementById(id);
 const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CATS=['همه','فیلم کوتاه','عکس جذاب','لحظه خنده‌دار','دفاعیه و رأی‌گیری','شب مافیا','پشت صحنه'];
-let scenes=[],sceneCat='همه',loaded=false;
+let scenes=[],sceneCat='همه',loaded=false,sceneLikes={};
+function sceneGuestId(){let v='';try{v=localStorage.getItem('mafiayab-voter-id')||''}catch(e){}if(!/^v[a-z0-9]{10,40}$/.test(v)){v='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);try{localStorage.setItem('mafiayab-voter-id',v)}catch(e){}}return v}
+function sceneLikeId(x){return x.id||sceneKey(x)}
+const faNum=n=>Number(n||0).toLocaleString('fa-IR');
+function sceneLikeBtn(x,idx){const id=sceneLikeId(x),st=sceneLikes[id]||{count:0,liked:false};return '<button class="sceneLike'+(st.liked?' on':'')+'" data-scene-like="'+esc(id)+'" aria-pressed="'+!!st.liked+'" onclick="toggleSceneLike('+idx+',event)">'+(st.liked?'❤️':'🤍')+' لایک <span>'+faNum(st.count)+'</span></button>'}
+function paintSceneLikes(){document.querySelectorAll('[data-scene-like]').forEach(b=>{const st=sceneLikes[b.dataset.sceneLike]||{count:0,liked:false};b.classList.toggle('on',!!st.liked);b.setAttribute('aria-pressed',!!st.liked);b.innerHTML=(st.liked?'❤️':'🤍')+' لایک <span>'+faNum(st.count)+'</span>'})}
+async function loadSceneLikes(){if(!scenes.length)return;try{const sess=await freshSess().catch(()=>sessNow());const d=await apiSc('/scene-likes',{ids:scenes.map(sceneLikeId),voterId:sceneGuestId(),idToken:sess?sess.idToken:''});sceneLikes=d.likes||{};paintSceneLikes()}catch(e){}}
+window.toggleSceneLike=async function(idx,ev){if(ev)ev.stopPropagation();const x=scenes[idx];if(!x)return;const id=sceneLikeId(x);const btn=ev&&ev.currentTarget;if(btn)btn.disabled=true;
+ try{const sess=await freshSess().catch(()=>sessNow());const d=await apiSc('/scene-like',{id,voterId:sceneGuestId(),idToken:sess?sess.idToken:''});sceneLikes[id]={count:d.count||0,liked:!!d.liked};paintSceneLikes()}
+ catch(e){alert(e.message||'ثبت لایک انجام نشد')}finally{if(btn)btn.disabled=false}};
 function sessNow(){try{return JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null')}catch(e){return null}}
 async function freshSess(){let sess=sessNow();if(sess&&sess.exp&&sess.exp<Date.now()+60000&&sess.refreshToken){const d=await apiSc('/refresh-token',{refreshToken:sess.refreshToken});sess={...sess,idToken:d.idToken,refreshToken:d.refreshToken,exp:Date.now()+(d.expiresIn||3600)*1000};localStorage.setItem('mafiayabPhoneSession',JSON.stringify(sess))}return sess}
 async function apiSc(path,body){const r=await fetch('https://mafiayab-phone-auth.onrender.com'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'انجام نشد');return d}
@@ -1693,7 +1703,7 @@ function drawScenes(){const g=$('scenesGrid');if(!g)return;
    +(x.type==='video'?'<span class="scenePlay">▶️</span>':'')
    +'<span class="sceneBadge">'+esc(x.category||'')+'</span></div>'
    +'<div class="sceneBody"><b>'+esc(x.title)+'</b>'+(x.caption?'<p>'+esc(x.caption)+'</p>':'')
-   +'<small>'+(x.type==='video'?'▶️ دیدن فیلم':'🔍 دیدن عکس بزرگ')+'</small> <button class="sceneChip" style="padding:5px 12px;font-size:12px" onclick="shareScene('+idx+',event)">🔗 اشتراک‌گذاری</button></div></div>'}).join('')}
+   +'<small>'+(x.type==='video'?'▶️ دیدن فیلم':'🔍 دیدن عکس بزرگ')+'</small> <button class="sceneChip" style="padding:5px 12px;font-size:12px" onclick="shareScene('+idx+',event)">🔗 اشتراک‌گذاری</button><br>'+sceneLikeBtn(x,idx)+'</div></div>'}).join('');paintSceneLikes()}
 window.openScene=function(i){const x=scenes[i];if(!x)return;const emb=embedUrl(x.url);let media='';
  if(x.type==='video'&&emb)media='<iframe src="'+esc(emb)+'" allowfullscreen loading="lazy"></iframe>';
  else if(x.type==='video')media='<video controls autoplay playsinline src="'+esc(x.url)+'"'+(x.poster?' poster="'+esc(x.poster)+'"':'')+'></video>';
@@ -1701,17 +1711,17 @@ window.openScene=function(i){const x=scenes[i];if(!x)return;const emb=embedUrl(x
  $('sceneModalBody').innerHTML=media+'<h3 style="margin:14px 0 4px">'+esc(x.title)+'</h3>'
   +(x.caption?'<p class="lead">'+esc(x.caption)+'</p>':'')
   +'<p><small>'+esc(x.category||'')+'</small></p>'
-  +'<button class="backbtn" onclick="shareScene('+i+',event)">🔗 اشتراک‌گذاری این صحنه</button> <button class="backbtn" onclick="copySceneLink(\''+esc(sceneShareUrl(x))+'\')">کپی لینک</button>';
+  +sceneLikeBtn(x,i)+' <button class="backbtn" onclick="shareScene('+i+',event)">🔗 اشتراک‌گذاری این صحنه</button> <button class="backbtn" onclick="copySceneLink(\''+esc(sceneShareUrl(x))+'\')">کپی لینک</button>';
  $('sceneModal').classList.add('open')};
 window.closeSceneModal=function(){$('sceneModal').classList.remove('open');$('sceneModalBody').innerHTML=''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSceneModal()});
-window.loadScenes=async function(){drawChips();if(loaded){drawScenes();return}
+window.loadScenes=async function(){drawChips();if(loaded){drawScenes();loadSceneLikes();return}
  try{const [file,remote]=await Promise.all([
    fetch('data/scenes.json?v=20261230i').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
    apiSc('/scenes',{}).catch(()=>({items:[]}))]);
   const seen=new Set();scenes=[];
   [...(remote.items||[]),...((file&&file.items)||[])].forEach(x=>{const k=x.id||x.url;if(x&&x.url&&!seen.has(k)){seen.add(k);scenes.push(x)}});
-  loaded=true;drawScenes();
+  loaded=true;drawScenes();loadSceneLikes();
  const dm=location.hash.match(/^#scene\/(.+)$/);
  if(dm){const key=decodeURIComponent(dm[1]);const idx=scenes.findIndex(x=>(x.id||sceneKey(x))===key);
   if(idx>=0)openScene(idx)}
