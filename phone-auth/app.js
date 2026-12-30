@@ -626,6 +626,38 @@ async function loginPassword(req,res,env){
   if(!phone){const cur=await firestoreDoc(r.data.localId,r.data.idToken,"GET");if(cur.ok)phone=profileFromDoc(cur.data,"").mobileNumber}
   return sendJson(res,200,{ok:true,uid:r.data.localId,phone,email,idToken:r.data.idToken,refreshToken:r.data.refreshToken,expiresIn:Number(r.data.expiresIn||3600)});
 }
+
+async function forgotPassword(req,res,env){
+  const body=await readBody(req);
+  const input=String(body.username||body.email||"").trim().toLowerCase().replace(/^@/,"");
+  if(!input)return sendJson(res,400,{error:"نام کاربری یا ایمیلت را وارد کن",code:"input-required"});
+  const ip=String(req.headers["x-forwarded-for"]||req.socket.remoteAddress||"unknown").split(",")[0].trim();
+  if(!bumpCounter(`forgot-ip:${ip}`,10)||!bumpCounter(`forgot-id:${input}`,5))
+    return sendJson(res,429,{error:"درخواست بازیابی زیاد شد؛ کمی صبر کن و دوباره تلاش کن",code:"rate-limited"});
+  const realEmail=e=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e||"")&&!String(e).endsWith("@users.mafiayab.ir");
+  let email="";
+  if(input.includes("@")){ if(realEmail(input))email=input; }
+  else{
+    const found=await findUserByUsername(env,input).catch(()=>[]);
+    if(found.length){
+      const prof=found[0].profile||{};
+      email=[prof.email,prof.loginEmail].map(v=>String(v||"").trim().toLowerCase()).find(realEmail)||"";
+    }
+  }
+  if(!email)return sendJson(res,200,{ok:true,sent:false,code:"no-real-email",
+    message:"برای این حساب ایمیل واقعی ثبت نشده تا لینک بازیابی بفرستیم. راه زاپاس: بالای همین صفحه با شماره موبایلت کد پیامکی بگیر و وارد شو، بعد در «مشخصات من» رمز تازه بگذار."});
+  const r=await identity(env,"accounts:sendOobCode",{requestType:"PASSWORD_RESET",email});
+  if(!r.ok){
+    const m=(r.data&&r.data.error&&r.data.error.message)||"";
+    if(m.includes("EMAIL_NOT_FOUND"))return sendJson(res,200,{ok:true,sent:false,code:"no-real-email",
+      message:"حسابی با این ایمیل پیدا نشد. ایمیل را کنترل کن، یا با شماره موبایلت کد پیامکی بگیر و وارد شو و بعد رمز تازه بگذار."});
+    console.error("forgot password failed",r.status,m);
+    return sendJson(res,502,{error:"ارسال لینک بازیابی انجام نشد؛ کمی بعد دوباره تلاش کن یا با کد پیامکی وارد شو",code:"reset-send-failed"});
+  }
+  return sendJson(res,200,{ok:true,sent:true,code:"reset-sent",
+    message:"لینک بازیابی رمز به ایمیلت فرستاده شد ✅ ایمیلت (و پوشه اسپم/هرزنامه) را باز کن، روی لینک بزن و رمز تازه بگذار؛ بعد با رمز تازه وارد شو."});
+}
+
 async function fsDoc(path,idToken,method,fields,mask){
   let url=FS_BASE+"/"+path;
   if(mask)url+="?"+mask.map(k=>"updateMask.fieldPaths="+k).join("&");
@@ -1004,6 +1036,7 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/set-password") return await setPassword(req,res,env);
       if (req.method === "POST" && url.pathname === "/merge-account") return await mergeAccount(req,res,env);
       if (req.method === "POST" && url.pathname === "/login-password") return await loginPassword(req,res,env);
+      if (req.method === "POST" && url.pathname === "/forgot-password") return await forgotPassword(req,res,env);
       if (req.method === "POST" && url.pathname === "/favorites") return await getFavorites(req,res,env);
       if (req.method === "POST" && url.pathname === "/favorites/toggle") return await toggleFavorite(req,res,env);
       if (req.method === "POST" && url.pathname === "/reactions") return await getReaction(req,res,env);
