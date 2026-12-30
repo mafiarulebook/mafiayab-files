@@ -1208,6 +1208,299 @@ async function sceneMedia(req,res,env,id){
   }catch(e){return sendJson(res,502,{error:"خواندن فایل صحنه انجام نشد"})}
 }
 
+
+// --- forum: users talk and exchange opinions (like Mafia Universe forums) ---
+// Guests read; signed-in users post/reply/like/report; admins pin/lock/
+// delete/ban. Data in Firestore: forum_threads (+replies subcollection),
+// forum_likes, forum_reports, forum_banned.
+const FORUM_CATS=["عمومی","سناریوها","نقش‌ها","گردانندگی","کافه‌ها"];
+const forumIdOk=id=>/^ft-[a-z0-9-]{4,40}$/.test(id);
+const replyIdOk=id=>/^fr-[a-z0-9-]{4,40}$/.test(id);
+const tsField=(doc,k)=>String(((doc&&doc.fields&&doc.fields[k]&&(doc.fields[k].timestampValue||doc.fields[k].stringValue))||""));
+function forumThreadOut(doc,me){
+  const id=String(doc.name||"").split("/").pop();
+  return {id,title:strField(doc,"title"),body:strField(doc,"body"),
+    category:strField(doc,"category"),authorName:strField(doc,"authorName")||"کاربر مافیایاب",
+    authorUid:strField(doc,"authorUid"),
+    createdAt:tsField(doc,"createdAt"),lastReplyAt:tsField(doc,"lastReplyAt")||tsField(doc,"createdAt"),
+    replyCount:intField(doc,"replyCount"),likeCount:intField(doc,"likeCount"),
+    pinned:boolField(doc,"pinned"),locked:boolField(doc,"locked"),
+    mine:!!(me&&me.uid===strField(doc,"authorUid")),
+    shareUrl:"https://mafiayab.onrender.com/#forum/"+id};
+}
+function forumReplyOut(doc,me){
+  return {id:String(doc.name||"").split("/").pop(),body:strField(doc,"body"),
+    authorName:strField(doc,"authorName")||"کاربر مافیایاب",authorUid:strField(doc,"authorUid"),
+    createdAt:tsField(doc,"createdAt"),likeCount:intField(doc,"likeCount"),
+    mine:!!(me&&me.uid===strField(doc,"authorUid"))};
+}
+async function forumMe(env,body){
+  if(!body||!body.idToken)return null;
+  const auth=await verifyIdToken(env,String(body.idToken));
+  if(!auth)return null;
+  return {uid:auth.uid,isAdmin:ADMIN_UIDS.includes(auth.uid)};
+}
+async function forumAuthorName(env,uid){
+  try{
+    const doc=await fsAdminGet(env,"users/"+encodeURIComponent(uid));
+    if(doc.ok){const p=profileFromDoc(doc.data,"");
+      const name=(p.displayName||p.username||"").trim();
+      if(name)return name.slice(0,60);}
+  }catch(e){}
+  return "کاربر مافیایاب";
+}
+async function forumCanPost(env,me){
+  if(!me)return {error:"برای نوشتن در فروم اول وارد حساب شو",code:"login-required",status:401};
+  const banned=await fsAdminGet(env,"forum_banned/"+encodeURIComponent(me.uid));
+  if(banned.ok&&boolField(banned.data,"active"))
+    return {error:"دسترسی نوشتن تو در فروم توسط مدیر بسته شده است",code:"forum-banned",status:403};
+  return null;
+}
+const forumTextOk=(t,min,max)=>{
+  if(t.length<min)return "متن خیلی کوتاه است";
+  if(t.length>max)return "متن خیلی بلند است (حداکثر "+max+" حرف)";
+  if((t.match(/https?:\/\//gi)||[]).length>3)return "لینک زیاد در یک پیام مجاز نیست";
+  return "";
+};
+async function listForumThreads(env){
+  const tok=await adminToken(env);
+  const r=await fetch(FS_BASE+"/forum_threads?pageSize=300",{headers:{Authorization:"Bearer "+tok}});
+  if(r.status===404)return [];
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error("firestore-"+r.status);
+  return (d.documents||[]).filter(doc=>boolField(doc,"active"));
+}
+async function forumThreads(req,res,env){
+  const body=await readBody(req,64*1024);
+  try{
+    const me=await forumMe(env,body);
+    const cat=FORUM_CATS.includes(body.category)?body.category:"";
+    const q=String(body.q||"").trim().toLowerCase().slice(0,80);
+    let all=(await listForumThreads(env)).map(doc=>forumThreadOut(doc,me));
+    const counts={};FORUM_CATS.forEach(c=>counts[c]=0);
+    all.forEach(t=>{if(counts[t.category]!=null)counts[t.category]++});
+    if(cat)all=all.filter(t=>t.category===cat);
+    if(q)all=all.filter(t=>(t.title+" "+t.body+" "+t.authorName).toLowerCase().includes(q));
+    all.sort((a,b)=>(b.pinned-a.pinned)||String(b.lastReplyAt).localeCompare(String(a.lastReplyAt)));
+    let liked=[];
+    if(me){
+      const tok=await adminToken(env);
+      const r=await fetch(FS_BASE+"/forum_likes?pageSize=300",{headers:{Authorization:"Bearer "+tok}});
+      const d=await r.json().catch(()=>({}));
+      liked=(d.documents||[]).filter(doc=>strField(doc,"uid")===me.uid)
+        .map(doc=>strField(doc,"replyId")?strField(doc,"threadId")+"/"+strField(doc,"replyId"):strField(doc,"threadId"));
+    }
+    return sendJson(res,200,{ok:true,categories:FORUM_CATS,counts,threads:all.slice(0,200),
+      me:me?{uid:me.uid,isAdmin:me.isAdmin}:null,liked});
+  }catch(e){return sendJson(res,502,{error:"خواندن فروم انجام نشد",code:String(e.message||"forum")})}
+}
+async function forumThread(req,res,env){
+  const body=await readBody(req,64*1024);
+  const id=String(body.id||"").trim();
+  if(!forumIdOk(id))return sendJson(res,400,{error:"شناسه موضوع درست نیست",code:"forum-id"});
+  try{
+    const me=await forumMe(env,body);
+    const doc=await fsAdminGet(env,"forum_threads/"+encodeURIComponent(id));
+    if(!doc.ok||!boolField(doc.data,"active"))return sendJson(res,404,{error:"این موضوع پیدا نشد",code:"forum-not-found"});
+    const tok=await adminToken(env);
+    const r=await fetch(FS_BASE+"/forum_threads/"+encodeURIComponent(id)+"/replies?pageSize=300",
+      {headers:{Authorization:"Bearer "+tok}});
+    const d=r.status===404?{}:await r.json().catch(()=>({}));
+    if(r.status!==404&&!r.ok)throw new Error("firestore-"+r.status);
+    const replies=(d.documents||[]).filter(x=>boolField(x,"active"))
+      .map(x=>forumReplyOut(x,me))
+      .sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+    return sendJson(res,200,{ok:true,thread:forumThreadOut(doc.data,me),replies,
+      me:me?{uid:me.uid,isAdmin:me.isAdmin}:null});
+  }catch(e){return sendJson(res,502,{error:"خواندن موضوع انجام نشد",code:String(e.message||"forum")})}
+}
+async function forumCreateThread(req,res,env){
+  const body=await readBody(req,64*1024);
+  const me=await forumMe(env,body);
+  const blocked=await forumCanPost(env,me);
+  if(blocked)return sendJson(res,blocked.status,{error:blocked.error,code:blocked.code});
+  const title=String(body.title||"").trim().slice(0,120);
+  const text=String(body.body||"").trim();
+  const category=FORUM_CATS.includes(body.category)?body.category:"عمومی";
+  if(title.length<4)return sendJson(res,400,{error:"عنوان موضوع را کامل‌تر بنویس (حداقل ۴ حرف)",code:"forum-title"});
+  const bad=forumTextOk(text,2,3000);
+  if(bad)return sendJson(res,400,{error:bad,code:"forum-body"});
+  if(!bumpCounter("forum-thread-"+me.uid,5))
+    return sendJson(res,429,{error:"در یک ساعت حداکثر ۵ موضوع می‌توانی بسازی؛ کمی بعد دوباره تلاش کن",code:"forum-rate"});
+  const id="ft-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const now=new Date().toISOString();
+  const authorName=await forumAuthorName(env,me.uid);
+  const w=await fsAdminPatchPath(env,"forum_threads/"+id,{
+    title:{stringValue:title},body:{stringValue:text.slice(0,3000)},
+    category:{stringValue:category},authorUid:{stringValue:me.uid},
+    authorName:{stringValue:authorName},createdAt:{timestampValue:now},
+    lastReplyAt:{timestampValue:now},replyCount:{integerValue:"0"},
+    likeCount:{integerValue:"0"},pinned:{booleanValue:false},
+    locked:{booleanValue:false},active:{booleanValue:true}});
+  if(!w.ok)return sendJson(res,502,{error:"ساختن موضوع انجام نشد",code:"firestore-"+w.status});
+  return sendJson(res,200,{ok:true,thread:{id,title,body:text.slice(0,3000),category,
+    authorName,authorUid:me.uid,createdAt:now,lastReplyAt:now,replyCount:0,likeCount:0,
+    pinned:false,locked:false,mine:true,shareUrl:"https://mafiayab.onrender.com/#forum/"+id}});
+}
+async function forumReply(req,res,env){
+  const body=await readBody(req,64*1024);
+  const me=await forumMe(env,body);
+  const blocked=await forumCanPost(env,me);
+  if(blocked)return sendJson(res,blocked.status,{error:blocked.error,code:blocked.code});
+  const threadId=String(body.threadId||"").trim();
+  if(!forumIdOk(threadId))return sendJson(res,400,{error:"شناسه موضوع درست نیست",code:"forum-id"});
+  const text=String(body.body||"").trim();
+  const bad=forumTextOk(text,1,2000);
+  if(bad)return sendJson(res,400,{error:bad,code:"forum-body"});
+  const doc=await fsAdminGet(env,"forum_threads/"+encodeURIComponent(threadId));
+  if(!doc.ok||!boolField(doc.data,"active"))return sendJson(res,404,{error:"این موضوع پیدا نشد",code:"forum-not-found"});
+  if(boolField(doc.data,"locked")&&!me.isAdmin)
+    return sendJson(res,403,{error:"این موضوع توسط مدیر قفل شده و پاسخ تازه نمی‌گیرد",code:"forum-locked"});
+  if(!bumpCounter("forum-reply-"+me.uid,30))
+    return sendJson(res,429,{error:"پاسخ‌هایت در این ساعت زیاد شده؛ کمی بعد دوباره تلاش کن",code:"forum-rate"});
+  const id="fr-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const now=new Date().toISOString();
+  const authorName=await forumAuthorName(env,me.uid);
+  try{
+    await fsCommit(env,[
+      {update:{name:FS_DOC_PREFIX+"/forum_threads/"+threadId+"/replies/"+id,fields:{
+        body:{stringValue:text.slice(0,2000)},authorUid:{stringValue:me.uid},
+        authorName:{stringValue:authorName},createdAt:{timestampValue:now},
+        likeCount:{integerValue:"0"},active:{booleanValue:true}}}},
+      incWrite("forum_threads/"+threadId,{lastReplyAt:{timestampValue:now}},{replyCount:1}),
+    ]);
+  }catch(e){return sendJson(res,502,{error:"ثبت پاسخ انجام نشد",code:String(e.message||"forum")})}
+  return sendJson(res,200,{ok:true,reply:{id,body:text.slice(0,2000),authorName,
+    authorUid:me.uid,createdAt:now,likeCount:0,mine:true}});
+}
+async function forumLike(req,res,env){
+  const body=await readBody(req,64*1024);
+  const me=await forumMe(env,body);
+  if(!me)return sendJson(res,401,{error:"برای لایک اول وارد حساب شو",code:"login-required"});
+  const threadId=String(body.threadId||"").trim();
+  const replyId=String(body.replyId||"").trim();
+  if(!forumIdOk(threadId)||(replyId&&!replyIdOk(replyId)))
+    return sendJson(res,400,{error:"شناسه درست نیست",code:"forum-id"});
+  const targetPath=replyId?"forum_threads/"+threadId+"/replies/"+replyId:"forum_threads/"+threadId;
+  const target=await fsAdminGet(env,targetPath);
+  if(!target.ok||!boolField(target.data,"active"))
+    return sendJson(res,404,{error:"این پیام پیدا نشد",code:"forum-not-found"});
+  const likeId=(replyId?threadId+"_"+replyId:threadId)+"_"+me.uid.replace(/[^A-Za-z0-9_-]/g,"");
+  const existing=await fsAdminGet(env,"forum_likes/"+encodeURIComponent(likeId));
+  const now=new Date().toISOString();
+  try{
+    if(existing.ok){
+      await fsCommit(env,[
+        {delete:FS_DOC_PREFIX+"/forum_likes/"+likeId},
+        incWrite(targetPath,{updatedAt:{timestampValue:now}},{likeCount:-1}),
+      ]);
+      return sendJson(res,200,{ok:true,liked:false,likeCount:Math.max(0,intField(target.data,"likeCount")-1)});
+    }
+    await fsCommit(env,[
+      {update:{name:FS_DOC_PREFIX+"/forum_likes/"+likeId,fields:{
+        uid:{stringValue:me.uid},threadId:{stringValue:threadId},
+        replyId:{stringValue:replyId},createdAt:{timestampValue:now}}}},
+      incWrite(targetPath,{updatedAt:{timestampValue:now}},{likeCount:1}),
+    ]);
+    return sendJson(res,200,{ok:true,liked:true,likeCount:intField(target.data,"likeCount")+1});
+  }catch(e){return sendJson(res,502,{error:"ثبت لایک انجام نشد",code:String(e.message||"forum")})}
+}
+async function forumReport(req,res,env){
+  const body=await readBody(req,64*1024);
+  const me=await forumMe(env,body);
+  if(!me)return sendJson(res,401,{error:"برای گزارش اول وارد حساب شو",code:"login-required"});
+  const threadId=String(body.threadId||"").trim();
+  const replyId=String(body.replyId||"").trim();
+  if(!forumIdOk(threadId)||(replyId&&!replyIdOk(replyId)))
+    return sendJson(res,400,{error:"شناسه درست نیست",code:"forum-id"});
+  if(!bumpCounter("forum-report-"+me.uid,10))
+    return sendJson(res,429,{error:"گزارش‌هایت در این ساعت زیاد شده است",code:"forum-rate"});
+  const id="rp-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const w=await fsAdminPatchPath(env,"forum_reports/"+id,{
+    threadId:{stringValue:threadId},replyId:{stringValue:replyId},
+    reporterUid:{stringValue:me.uid},
+    reason:{stringValue:String(body.reason||"").trim().slice(0,300)},
+    createdAt:{timestampValue:new Date().toISOString()},active:{booleanValue:true}});
+  if(!w.ok)return sendJson(res,502,{error:"ثبت گزارش انجام نشد",code:"firestore-"+w.status});
+  return sendJson(res,200,{ok:true});
+}
+async function forumDeleteOwn(req,res,env){
+  const body=await readBody(req,64*1024);
+  const me=await forumMe(env,body);
+  if(!me)return sendJson(res,401,{error:"اول وارد حساب شو",code:"login-required"});
+  const threadId=String(body.threadId||"").trim();
+  const replyId=String(body.replyId||"").trim();
+  if(!forumIdOk(threadId)||(replyId&&!replyIdOk(replyId)))
+    return sendJson(res,400,{error:"شناسه درست نیست",code:"forum-id"});
+  const path=replyId?"forum_threads/"+threadId+"/replies/"+replyId:"forum_threads/"+threadId;
+  const doc=await fsAdminGet(env,path);
+  if(!doc.ok||!boolField(doc.data,"active"))return sendJson(res,404,{error:"این پیام پیدا نشد",code:"forum-not-found"});
+  if(!me.isAdmin&&strField(doc.data,"authorUid")!==me.uid)
+    return sendJson(res,403,{error:"فقط نویسنده یا مدیر می‌تواند این پیام را حذف کند",code:"forum-not-owner"});
+  try{
+    const writes=[{update:{name:FS_DOC_PREFIX+"/"+path,
+      fields:{active:{booleanValue:false}}},updateMask:{fieldPaths:["active"]}}];
+    if(replyId)writes.push(incWrite("forum_threads/"+threadId,
+      {updatedAt:{timestampValue:new Date().toISOString()}},{replyCount:-1}));
+    await fsCommit(env,writes);
+  }catch(e){return sendJson(res,502,{error:"حذف انجام نشد",code:String(e.message||"forum")})}
+  return sendJson(res,200,{ok:true});
+}
+async function adminForumModerate(req,res,env){
+  const body=await readBody(req,64*1024);
+  const me=await forumMe(env,body);
+  if(!me)return sendJson(res,401,{error:"نشست ورود معتبر نیست؛ دوباره وارد شوید",code:"auth-invalid"});
+  if(!me.isAdmin)return sendJson(res,403,{error:"این بخش فقط برای مدیر سایت است",code:"admin-only"});
+  const action=String(body.action||"");
+  const threadId=String(body.threadId||"").trim();
+  const replyId=String(body.replyId||"").trim();
+  const uid=String(body.uid||"").trim();
+  try{
+    if(action==="ban"||action==="unban"){
+      if(!uid||uid.length>128)return sendJson(res,400,{error:"شناسه کاربر درست نیست",code:"forum-uid"});
+      if(ADMIN_UIDS.includes(uid))return sendJson(res,400,{error:"مدیر سایت را نمی‌شود از فروم بست",code:"forum-ban-admin"});
+      const w=await fsAdminPatchPath(env,"forum_banned/"+encodeURIComponent(uid),{
+        active:{booleanValue:action==="ban"},
+        updatedAt:{timestampValue:new Date().toISOString()},
+        byUid:{stringValue:me.uid}});
+      if(!w.ok)throw new Error("firestore-"+w.status);
+      return sendJson(res,200,{ok:true,action,uid});
+    }
+    if(!forumIdOk(threadId))return sendJson(res,400,{error:"شناسه موضوع درست نیست",code:"forum-id"});
+    if(action==="pin"||action==="unpin"||action==="lock"||action==="unlock"||action==="delete-thread"){
+      const field=action==="pin"||action==="unpin"?"pinned":action==="lock"||action==="unlock"?"locked":"active";
+      const value=action==="pin"||action==="lock";
+      const w=await fsAdminPatchPath(env,"forum_threads/"+encodeURIComponent(threadId),
+        {[field]:{booleanValue:value}});
+      if(!w.ok)throw new Error("firestore-"+w.status);
+      return sendJson(res,200,{ok:true,action,threadId});
+    }
+    if(action==="delete-reply"){
+      if(!replyIdOk(replyId))return sendJson(res,400,{error:"شناسه پاسخ درست نیست",code:"forum-id"});
+      const doc=await fsAdminGet(env,"forum_threads/"+threadId+"/replies/"+replyId);
+      const wasActive=doc.ok&&boolField(doc.data,"active");
+      const writes=[{update:{name:FS_DOC_PREFIX+"/forum_threads/"+threadId+"/replies/"+replyId,
+        fields:{active:{booleanValue:false}}},updateMask:{fieldPaths:["active"]}}];
+      if(wasActive)writes.push(incWrite("forum_threads/"+threadId,
+        {updatedAt:{timestampValue:new Date().toISOString()}},{replyCount:-1}));
+      await fsCommit(env,writes);
+      return sendJson(res,200,{ok:true,action,threadId,replyId});
+    }
+    if(action==="reports"){
+      const tok=await adminToken(env);
+      const r=await fetch(FS_BASE+"/forum_reports?pageSize=100",{headers:{Authorization:"Bearer "+tok}});
+      const d=r.status===404?{}:await r.json().catch(()=>({}));
+      const reports=(d.documents||[]).filter(x=>boolField(x,"active")).map(x=>({
+        id:String(x.name||"").split("/").pop(),threadId:strField(x,"threadId"),
+        replyId:strField(x,"replyId"),reason:strField(x,"reason"),
+        createdAt:tsField(x,"createdAt")}))
+        .sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+      return sendJson(res,200,{ok:true,reports});
+    }
+    return sendJson(res,400,{error:"عمل مدیریت درست نیست",code:"forum-action"});
+  }catch(e){return sendJson(res,502,{error:"مدیریت فروم انجام نشد",code:String(e.message||"forum")})}
+}
+
 function createServer(env = process.env) {
   return http.createServer(async (req, res) => { res._req=req; if(req.method==="OPTIONS"){res.writeHead(204,corsHeaders(req));return res.end();}
     try {
@@ -1255,6 +1548,14 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/admin/scene") return await adminSceneAdd(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/scene/delete") return await adminSceneDelete(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/scene/upload") return await adminSceneUpload(req,res,env);
+      if (req.method === "POST" && url.pathname === "/forum/threads") return await forumThreads(req,res,env);
+      if (req.method === "POST" && url.pathname === "/forum/thread") return await forumThread(req,res,env);
+      if (req.method === "POST" && url.pathname === "/forum/thread/create") return await forumCreateThread(req,res,env);
+      if (req.method === "POST" && url.pathname === "/forum/reply") return await forumReply(req,res,env);
+      if (req.method === "POST" && url.pathname === "/forum/like") return await forumLike(req,res,env);
+      if (req.method === "POST" && url.pathname === "/forum/report") return await forumReport(req,res,env);
+      if (req.method === "POST" && url.pathname === "/forum/delete") return await forumDeleteOwn(req,res,env);
+      if (req.method === "POST" && url.pathname === "/admin/forum/moderate") return await adminForumModerate(req,res,env);
       if (req.method === "GET" && url.pathname.startsWith("/scene-media/")) return await sceneMedia(req,res,env,url.pathname.slice(13));
       return sendJson(res, 404, { error: "not found" });
     } catch {
