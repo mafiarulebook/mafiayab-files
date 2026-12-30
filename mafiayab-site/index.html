@@ -215,9 +215,9 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div class="btns"><a class="btn" href="https://cafebazaar.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود نرم‌افزار از بازار</a><a class="btn alt" href="https://myket.ir/app/com.aistudio.mafiayab.qxnvkt" target="_blank" rel="noopener">⬇️ دانلود از مایکت</a></div></section>
 
 <div class="stats">
-<div class="stat clickable" onclick="openBank('roles')"><b>۴۳۲</b><small>نقش در بانک نقش‌ها ←</small></div>
-<div class="stat clickable" onclick="openBank('scenarios')"><b>۸۸</b><small>سناریوی آماده ←</small></div>
-<div class="stat clickable" onclick="openBank('multiverse')"><b>۵۳۲</b><small>نقش مولتی‌ورس ←</small></div><div class="stat clickable" onclick="openBank('lastmove')"><b>۷۷</b><small>کارت حرکت آخر ←</small></div></div>
+<div class="stat clickable" onclick="openBank('roles')"><b>۷۹۲</b><small>نقش در بانک نقش‌ها ←</small></div>
+<div class="stat clickable" onclick="openBank('scenarios')"><b>۱۷۵</b><small>سناریوی آماده ←</small></div>
+<div class="stat clickable" onclick="openBank('multiverse')"><b>۶۵۸</b><small>نقش مولتی‌ورس ←</small></div><div class="stat clickable" onclick="openBank('lastmove')"><b>۷۷</b><small>کارت حرکت آخر ←</small></div></div>
 
 <div class="searchbox"><input id="searchInput" type="search" placeholder="🔍 جستجوی کلی در سایت: نقش، سناریو، شهر یا کافه… مثلاً «بازپرس» یا «مافیا ۳۱۳»" autocomplete="off">
 <div id="searchResults"></div></div>
@@ -325,7 +325,7 @@ details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px
 <div id="bankOverlay" role="dialog" aria-modal="true"><div class="detailwrap">
 <button class="backbtn" onclick="closeBank()">← بازگشت</button>
 <h2 style="margin-top:0">🎭 بانک <span>نقش‌ها و سناریوها</span></h2>
-<div class="banktabs"><button class="banktab" id="tabRoles" onclick="setBankTab('roles')">🎭 نقش‌ها (۴۳۲)</button><button class="banktab" id="tabScenarios" onclick="setBankTab('scenarios')">🎬 سناریوها (۸۸)</button><button class="banktab" id="tabMultiverse" onclick="setBankTab('multiverse')">🌌 مولتی‌ورس (۵۳۲)</button><button class="banktab" id="tabLastMove" onclick="setBankTab('lastmove')">🃏 کارت حرکت آخر (۷۷)</button></div>
+<div class="banktabs"><button class="banktab" id="tabRoles" onclick="setBankTab('roles')">🎭 نقش‌ها (۷۹۲)</button><button class="banktab" id="tabScenarios" onclick="setBankTab('scenarios')">🎬 سناریوها (۱۷۵)</button><button class="banktab" id="tabMultiverse" onclick="setBankTab('multiverse')">🌌 مولتی‌ورس (۶۵۸)</button><button class="banktab" id="tabLastMove" onclick="setBankTab('lastmove')">🃏 کارت حرکت آخر (۷۷)</button></div>
 <input class="banksearch" id="bankSearch" type="search" placeholder="🔍 جستجو در بانک… مثلاً «دکتر» یا «شب مافیا»" autocomplete="off">
 <div class="sidechips" id="sideChips"></div>
 <div id="bankBody"></div>
@@ -836,7 +836,7 @@ const sampleRoles=[{name:'پدرخوانده',side:'مافیا',sideKey:'MAFIA',
 async function loadBank(){
  if(bankPromise)return bankPromise;bankLoaded=true;bankPromise=(async()=>{
  try{
-  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20261229d'),fetch('data/scenarios.json?v=20261229d'),fetch('data/multiverse.json?v=20261229d'),fetch('data/guides.json?v=20261229d')]);
+  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20261230a'),fetch('data/scenarios.json?v=20261230a'),fetch('data/multiverse.json?v=20261230a'),fetch('data/guides.json?v=20261230a')]);
   if(!r1.ok||!r2.ok)throw new Error('data');
   const _rd=await r1.json();bankRoles=_rd.roles;bankLastMove=_rd.lastMoveCards||[];bankScenarios=(await r2.json()).scenarios;bankMultiverse=r3.ok?(await r3.json()).roles:[];try{const _gs=r4.ok?await r4.json():[];_gs.forEach(g=>{[['mafia','مافیا'],['citizens','شهروند'],['independents','مستقل']].forEach(([k,side])=>(g[k]||[]).forEach(r=>{const key=g.titleFa+'|'+r.nameFa;if(!bankGuideSides[key])bankGuideSides[key]={side:side,description:r.ability||''};if(!bankGuideSides[r.nameFa])bankGuideSides[r.nameFa]={side:side,description:r.ability||''}}))})}catch(e){}
  }catch(e){bankRoles=sampleRoles;bankScenarios=[{title:'شب مافیا',roles:sampleRoles.map(r=>r.name)}];
@@ -1150,7 +1150,7 @@ function openBeginner(k,opts){
 // learn: behavior / glossary / faq — scenario and role guides live inside their bank cards
 let learnTab='behavior',learnData={},learnLoaded=false;
 const FAQ=[
- ['مافیایاب چیه؟','بانک نقش‌ها (۴۳۲ نقش)، بانک سناریوها (۸۸ سناریو) و کاتالوگ ۲٬۵۹۱ پیج مافیا در سراسر ایران؛ همه در یک جا.'],
+ ['مافیایاب چیه؟','بانک نقش‌ها (۷۹۲ نقش)، بانک سناریوها (۱۷۵ سناریو)، بانک مولتی‌ورس (۶۵۸ نقش) و کاتالوگ ۲٬۵۹۱ پیج مافیا در سراسر ایران؛ همه در یک جا.'],
  ['چطور پیج بازی شهرم را پیدا کنم؟','در بخش کاتالوگ، شهر را از فیلتر انتخاب کن یا اسم پیج و هندل را جستجو کن؛ با فیلتر روز هفته هم می‌توانی فقط بازی‌های همان روز را ببینی.'],
  ['رزرو آنلاین دارید؟','نه، رزرو آنلاین نداریم. برای هماهنگی بازی از دایرکت همان پیج در اینستاگرام پیام بده.'],
  ['امتیازدهی پیج‌ها چطور کار می‌کند؟','به هر پیج کاتالوگ می‌توانی ۱ تا ۵ ستاره بدهی. میانگین از رأی واقعی کاربران ساخته می‌شود؛ هر مرورگر برای هر پیج یک رأی دارد و می‌تواند رأیش را عوض کند.'],
@@ -1379,7 +1379,7 @@ fetch('data/updates.json?v=20261229e').then(r=>r.ok?r.json():[]).then(d=>{items=
 setInterval(badge,5000);
 })();
 </script>
-<script src="assets/play.js?v=20261229d"></script>
+<script src="assets/play.js?v=20261230a"></script>
 <style>.pwWrap{position:relative;display:inline-block;width:min(340px,92%)}.pwWrap input{width:100%!important;box-sizing:border-box;padding-left:48px!important}.pwEye{position:absolute;left:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;font-size:20px;cursor:pointer;padding:6px;line-height:1}</style>
 <script>window.togglePw=function(id,btn){var i=document.getElementById(id);if(!i)return;var show=i.type==='password';i.type=show?'text':'password';btn.textContent=show?'🙈':'👁';btn.setAttribute('aria-label',show?'پنهان کردن رمز':'نمایش رمز');i.focus()};</script>
 </body></html>
