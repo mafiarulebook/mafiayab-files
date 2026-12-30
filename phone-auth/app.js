@@ -1063,6 +1063,63 @@ async function adminBroadcastDelete(req,res,env){
   return sendJson(res,200,{ok:true});
 }
 
+// --- attractive scenes gallery: public view, admin-only add/delete ---
+const SCENE_CATS=["فیلم کوتاه","عکس جذاب","لحظه خنده‌دار","دفاعیه و رأی‌گیری","شب مافیا","پشت صحنه"];
+const sceneUrlOk=u=>/^https:\/\/[^\s"'<>]{4,600}$/.test(u)||/^assets\/scenes\/[A-Za-z0-9._-]{1,120}$/.test(u);
+async function listScenes(env){
+  const tok=await adminToken(env);
+  const r=await fetch(FS_BASE+"/site_scenes?pageSize=200",{headers:{Authorization:"Bearer "+tok}});
+  if(r.status===404)return [];
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error("firestore-"+r.status);
+  return (d.documents||[]).map(doc=>({id:String(doc.name||"").split("/").pop(),
+    title:strField(doc,"title"),caption:strField(doc,"caption"),url:strField(doc,"url"),
+    poster:strField(doc,"poster"),type:strField(doc,"type")==="photo"?"photo":"video",
+    category:strField(doc,"category"),
+    createdAt:String(((doc.fields&&doc.fields.createdAt&&(doc.fields.createdAt.timestampValue||doc.fields.createdAt.stringValue))||"")),
+    active:boolField(doc,"active")}))
+    .sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+async function publicScenes(req,res,env){
+  try{const all=await listScenes(env);
+    return sendJson(res,200,{ok:true,items:all.filter(x=>x.active).slice(0,200)});
+  }catch(e){return sendJson(res,502,{error:"خواندن صحنه‌ها انجام نشد",code:String(e.message||"scenes")})}
+}
+async function adminScenes(req,res,env){
+  const ctx=await requireAdmin(req,res,env);if(!ctx)return;
+  try{return sendJson(res,200,{ok:true,items:await listScenes(env)})}
+  catch(e){return sendJson(res,502,{error:"خواندن صحنه‌ها انجام نشد",code:String(e.message||"scenes")})}
+}
+async function adminSceneAdd(req,res,env){
+  const ctx=await requireAdmin(req,res,env);if(!ctx)return;
+  const title=String(ctx.body.title||"").trim().slice(0,120);
+  const caption=String(ctx.body.caption||"").trim().slice(0,500);
+  const url=String(ctx.body.url||"").trim().slice(0,600);
+  const poster=String(ctx.body.poster||"").trim().slice(0,600);
+  const type=ctx.body.type==="photo"?"photo":"video";
+  const category=SCENE_CATS.includes(ctx.body.category)?ctx.body.category:SCENE_CATS[0];
+  if(!title||!url)return sendJson(res,400,{error:"عنوان و لینک فیلم یا عکس را بنویس",code:"scene-empty"});
+  if(!sceneUrlOk(url)||(poster&&!sceneUrlOk(poster)))
+    return sendJson(res,400,{error:"لینک درست نیست؛ لینک مستقیم https فیلم یا عکس را بگذار",code:"scene-url"});
+  const id="sc-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const now=new Date().toISOString();
+  const w=await fsAdminPatchPath(env,"site_scenes/"+id,{
+    title:{stringValue:title},caption:{stringValue:caption},url:{stringValue:url},
+    poster:{stringValue:poster},type:{stringValue:type},category:{stringValue:category},
+    createdAt:{timestampValue:now},authorUid:{stringValue:ctx.auth.uid},
+    active:{booleanValue:true}});
+  if(!w.ok)return sendJson(res,502,{error:"افزودن صحنه انجام نشد",code:"firestore-"+w.status});
+  return sendJson(res,200,{ok:true,item:{id,title,caption,url,poster,type,category,createdAt:now,active:true}});
+}
+async function adminSceneDelete(req,res,env){
+  const ctx=await requireAdmin(req,res,env);if(!ctx)return;
+  const id=String(ctx.body.id||"").trim();
+  if(!/^sc-[a-z0-9-]{4,40}$/.test(id))return sendJson(res,400,{error:"شناسه صحنه درست نیست",code:"scene-id"});
+  const w=await fsAdminPatchPath(env,"site_scenes/"+encodeURIComponent(id),{active:{booleanValue:false}});
+  if(!w.ok)return sendJson(res,502,{error:"حذف صحنه انجام نشد",code:"firestore-"+w.status});
+  return sendJson(res,200,{ok:true});
+}
+
 function createServer(env = process.env) {
   return http.createServer(async (req, res) => { res._req=req; if(req.method==="OPTIONS"){res.writeHead(204,corsHeaders(req));return res.end();}
     try {
@@ -1105,6 +1162,10 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/admin/broadcasts") return await adminBroadcasts(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/broadcast") return await adminBroadcastSend(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/broadcast/delete") return await adminBroadcastDelete(req,res,env);
+      if (req.method === "POST" && url.pathname === "/scenes") return await publicScenes(req,res,env);
+      if (req.method === "POST" && url.pathname === "/admin/scenes") return await adminScenes(req,res,env);
+      if (req.method === "POST" && url.pathname === "/admin/scene") return await adminSceneAdd(req,res,env);
+      if (req.method === "POST" && url.pathname === "/admin/scene/delete") return await adminSceneDelete(req,res,env);
       return sendJson(res, 404, { error: "not found" });
     } catch {
       return sendJson(res, 500, { error: "خطای سرور" });
