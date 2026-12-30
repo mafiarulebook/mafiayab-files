@@ -696,6 +696,7 @@ window.gameJoinRoom=async function(){
  try{const d=await gapi('/game/join',{name,code});enterRoom(d)}catch(e){$('gameMsg').textContent=e.message}
 };
 function enterRoom(d){
+ $('gameMsg').textContent='';$('gameVoiceMsg').textContent='';
  G={code:d.code,playerId:d.playerId,token:d.token,state:d.state};
  $('gameLobby').style.display='none';$('gameRoom').style.display='block';
  render();startPoll();
@@ -728,6 +729,8 @@ function applyVoiceRules(){
 }
 function render(){
  const s=G.state;if(!s)return;
+ if($('gameVoiceMsg').textContent.indexOf('اتاق پیدا نشد')>=0)$('gameVoiceMsg').textContent='';
+ if($('gameMsg').textContent.indexOf('اتاق پیدا نشد')>=0)$('gameMsg').textContent='';
  $('gameHead').innerHTML='<b style="font-size:20px">اتاق '+escH(s.code)+'</b> — سناریو: '+escH(s.scenario)+' — '+escH(s.phaseFa)+(s.dayCount?' — روز '+fa(s.dayCount):'');
  $('gamePrompt').textContent=s.prompt;speakFa(s.prompt);
  $('gameMyRole').innerHTML=s.me.role?('<p class="lead">نقش تو: <b style="color:'+(s.me.team==='mafia'?'#f87171':'#7dd3fc')+'">'+escH(s.me.role)+'</b>'+(s.me.mafiaTeammates&&s.me.mafiaTeammates.length?' — هم‌تیمی‌های مافیا: '+escH(s.me.mafiaTeammates.join('، ')):'')+(s.me.alive?'':' — از بازی بیرون رفته‌ای')+'</p>'):'<p class="lead">نقش‌ها با شروع بازی پخش می‌شود.</p>';
@@ -2028,7 +2031,7 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20261230p').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20261230q').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
