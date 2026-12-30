@@ -529,7 +529,9 @@ window.loadQr=async function(){
  const ok=!!sess();$('qrGuest').style.display=ok?'none':'block';$('qrModForm').style.display=ok?'block':'none';
  try{await loadBank()}catch(e){}
  const sel=$('qrScenario');if(sel&&!sel.options.length){(bankScenarios||[{title:'کلاسیک'}]).forEach(sc=>{const o=document.createElement('option');o.value=sc.title;o.textContent='سناریو: '+sc.title;sel.appendChild(o)})}
- const saved=localStorage.getItem('qrName');if(saved)$('qrName').value=saved;
+ const saved=localStorage.getItem('qrName');const profName=(window._prof&&(window._prof.displayName||window._prof.username))||'';
+ if(!$('qrName').value.trim())$('qrName').value=saved||profName;
+ if(!$('qrName').value.trim()&&sess()){let tries=0;const iv=setInterval(()=>{tries++;const pn=(window._prof&&(window._prof.displayName||window._prof.username))||'';if(pn&&!$('qrName').value.trim()){$('qrName').value=pn;clearInterval(iv)}if(tries>10)clearInterval(iv)},500)}
  const savedRoom=localStorage.getItem('qrRoom');
  if(savedRoom&&!Q){try{Q=JSON.parse(savedRoom);await qrPoll()}catch(e){Q=null;localStorage.removeItem('qrRoom')}}
 };
@@ -567,7 +569,7 @@ window.qrCreateRoom=async function(){
 };
 window.qrJoinRoom=async function(){
  const name=$('qrName').value.trim(),code=$('qrJoinCode').value.trim().toUpperCase();
- if(!name||!code){$('qrMsg').textContent='اسم و کد اتاق را بنویس.';return}
+ if(!name||!code){const m=$('qrMsg');m.style.cssText='color:#fca5a5;font-weight:900;font-size:17px';m.textContent=!name&&code?'⚠️ فقط اسمت را در کادر بالا بنویس تا وارد اتاق شوی.':(!code&&name?'⚠️ کد اتاق را بنویس.':'⚠️ اسم و کد اتاق را بنویس.');const f=!name?$('qrName'):$('qrJoinCode');f.style.border='2px solid #fbbf24';f.focus();return}
  localStorage.setItem('qrName',name);$('qrMsg').textContent='در حال ورود…';
  try{const d=await qapi('/qr/join',{code,name});
   Q={code:d.code,playerId:d.playerId,token:d.token};saveQ();render(d.state);startPoll();$('qrMsg').textContent='';
@@ -667,7 +669,9 @@ window.loadGame=async function(){
  const sel=$('gameScenario');if(sel&&!sel.options.length){
   (bankScenarios||[{title:'کلاسیک'}]).forEach(sc=>{const o=document.createElement('option');o.value=sc.title;o.textContent='سناریو: '+sc.title;sel.appendChild(o)});
  }
- const saved=localStorage.getItem('gameName');if(saved)$('gameName').value=saved;
+ const saved=localStorage.getItem('gameName');const profName=(window._prof&&(window._prof.displayName||window._prof.username))||'';
+ if(!$('gameName').value.trim())$('gameName').value=saved||profName;
+ if(!$('gameName').value.trim()&&gameSess()){let tries=0;const iv=setInterval(()=>{tries++;const pn=(window._prof&&(window._prof.displayName||window._prof.username))||'';if(pn&&!$('gameName').value.trim()){$('gameName').value=pn;clearInterval(iv)}if(tries>10)clearInterval(iv)},500)}
 };
 function composition(scenarioTitle,n){
  const sc=(bankScenarios||[]).find(s=>s.title===scenarioTitle);
@@ -683,7 +687,7 @@ function composition(scenarioTitle,n){
  return roles;
 }
 window.gameCreateRoom=async function(){
- const name=$('gameName').value.trim();if(!name){$('gameMsg').textContent='اول اسمت را بنویس.';return}
+ const name=$('gameName').value.trim();if(!name){const m=$('gameMsg');m.style.cssText='color:#fca5a5;font-weight:900;font-size:17px';m.textContent='⚠️ فقط اسمت را در کادر بالا بنویس.';$('gameName').style.border='2px solid #fbbf24';$('gameName').focus();return}
  localStorage.setItem('gameName',name);
  const n=parseInt($('gameCount').value,10),scenario=$('gameScenario').value||'کلاسیک';
  $('gameMsg').textContent='در حال ساخت اتاق…';
@@ -691,7 +695,7 @@ window.gameCreateRoom=async function(){
 };
 window.gameJoinRoom=async function(){
  const name=$('gameName').value.trim(),code=$('gameJoinCode').value.trim().toUpperCase();
- if(!name||!code){$('gameMsg').textContent='اسم و کد اتاق را بنویس.';return}
+ if(!name||!code){const m=$('gameMsg');m.style.cssText='color:#fca5a5;font-weight:900;font-size:17px';m.textContent=!name&&code?'⚠️ فقط اسمت را در کادر بالا بنویس تا وارد اتاق شوی.':(!code&&name?'⚠️ کد اتاق را بنویس.':'⚠️ اسم و کد اتاق را بنویس.');const f=!name?$('gameName'):$('gameJoinCode');f.style.border='2px solid #fbbf24';f.focus();return}
  localStorage.setItem('gameName',name);
  try{const d=await gapi('/game/join',{name,code});enterRoom(d)}catch(e){$('gameMsg').textContent=e.message}
 };
@@ -1873,7 +1877,7 @@ window.editProfile=function(){$('profSummaryWrap').style.display='none';$('profF
 function updateProfileView(p){if(profileHasData(p))collapseProfile(p);else{$('profFormWrap').style.display='block';$('profSummaryWrap').style.display='none'}}
 async function showUser(sess){const ab=$('adminMenuBtn');if(ab)ab.style.display=(sess&&['PZUPpQ23Kyf1dzHkUBV69gfmxh03','WivVNQgGsnNPb9axodOViC1RYdg1','phone_989127272805'].includes(sess.uid))?'block':'none';const prof=await syncProfile(sess);
   $('authLoggedOut').style.display='none';$('authLoggedIn').style.display='block';
-  $('authTitle').textContent=prof.displayName?('سلام '+prof.displayName):'وارد شدی 🎉';window._prof=prof;setUserHeader(prof);$('profName').value=prof.displayName||'';$('profCity').value=prof.city||'';$('profAge').value=prof.age||'';$('profEmail').value=prof.email||'';$('profMafiaPage').value=prof.mafiaPage||'';$('profInstagram').value=prof.instagram||'';if($('profUsername'))$('profUsername').value=prof.username||'';updateProfileView(prof);loadFavorites(sess);
+  $('authTitle').textContent=prof.displayName?('سلام '+prof.displayName):'وارد شدی 🎉';window._prof=prof;setUserHeader(prof);['gameName','qrName'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.value.trim())el.value=prof.displayName||prof.username||''});$('profName').value=prof.displayName||'';$('profCity').value=prof.city||'';$('profAge').value=prof.age||'';$('profEmail').value=prof.email||'';$('profMafiaPage').value=prof.mafiaPage||'';$('profInstagram').value=prof.instagram||'';if($('profUsername'))$('profUsername').value=prof.username||'';updateProfileView(prof);loadFavorites(sess);
   $('authText').textContent='حسابت با اپلیکیشن یکی است و اطلاعاتت در فایربیس ذخیره می‌شود.';
   $('authUserInfo').textContent='📱 '+mask(prof.mobileNumber||sess.phone||'');}
 function showGuest(){const ab=$('adminMenuBtn');if(ab)ab.style.display='none';$('authLoggedOut').style.display='block';$('authLoggedIn').style.display='none';
@@ -2031,7 +2035,7 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20261230q').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20261230r').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
