@@ -1487,10 +1487,25 @@ const $=id=>document.getElementById(id);
 const fa=n=>String(Number.isFinite(Number(n))?Number(n):0).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let items=[];
-function readSet(){try{return new Set(JSON.parse(localStorage.getItem('mafiayabNotifRead')||'[]'))}catch(e){return new Set()}}
-function saveRead(s){localStorage.setItem('mafiayabNotifRead',JSON.stringify([...s]))}
+// Every notification MUST have a stable string id. Three older updates.json
+// entries had no id: mark-all stored `undefined`, JSON turned it into null,
+// and those 3 could never match the read set, so they stayed unread forever.
+function itemId(x,i){if(x&&typeof x.id==='string'&&x.id)return x.id;
+ const s=String((x&&x.date)||'')+'|'+String((x&&x.title)||i);let h=0;
+ for(let k=0;k<s.length;k++)h=((h<<5)-h+s.charCodeAt(k))|0;
+ return 'upd-'+(h>>>0).toString(36)}
+function normItems(list){return (Array.isArray(list)?list:[]).map((x,i)=>({...x,id:itemId(x,i)}))}
+function readSet(){try{const a=JSON.parse(localStorage.getItem('mafiayabNotifRead')||'[]');
+ return new Set((Array.isArray(a)?a:[]).filter(v=>typeof v==='string'&&v))}catch(e){return new Set()}}
+function saveRead(s){localStorage.setItem('mafiayabNotifRead',JSON.stringify([...s].filter(v=>typeof v==='string'&&v)))}
+// Legacy migration: a null in the stored read set means the user had already
+// marked everything read while the 3 id-less entries existed; mark exactly
+// those 3 read under their new ids so the badge goes to zero, not back to 3.
+const LEGACY_NO_ID=['mafiascum-scenarios-roles-20261229','foreign-roles-multiverse-20261229','final-move-bank-names-20261229'];
+function migrateLegacyRead(){try{const a=JSON.parse(localStorage.getItem('mafiayabNotifRead')||'[]');
+ if(Array.isArray(a)&&a.includes(null)){const r=readSet();LEGACY_NO_ID.forEach(id=>r.add(id));saveRead(r)}}catch(e){}}
 function allItems(){
- const out=[...items];
+ const out=normItems(items);
  try{const sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null');
   const prof=window._prof||{};
   if(sess&&sess.uid&&!prof.displayName)out.unshift({id:'profile-incomplete',icon:'📝',title:'مشخصاتت کامل نیست',text:'اسم و شهر و پیج اینستاگرامت را در پروفایل کامل کن (اختیاری).',date:''});
@@ -1501,15 +1516,16 @@ function allItems(){
 window.refreshNotifBadge=function(){badge()};
 function badge(){if(localStorage.getItem('mafiayabNotifUpdates')==='0'){const b=$('notifBadge');b.style.display='none';return}const r=readSet();const n=allItems().filter(x=>!r.has(x.id)).length;const b=$('notifBadge');b.style.display=n?'grid':'none';b.textContent=fa(n)}
 function draw(){const r=readSet();const list=allItems();
- $('notifList').innerHTML=list.length?list.map(x=>`<button class="notifitem ${r.has(x.id)?'':'unread'}" onclick="markNotifRead('${esc(x.id)}')"><span class="nic">${esc(x.icon||'🔔')}</span><span><b>${esc(x.title)}</b><p>${esc(x.text)}</p>${x.date?`<small>${esc(x.date)}</small>`:''}</span></button>`).join(''):'<p class="lead">اعلانی نیست.</p>';
+ $('notifList').innerHTML=list.length?list.map(x=>`<button class="notifitem ${r.has(x.id)?'':'unread'}" onclick="markNotifRead(decodeURIComponent('${encodeURIComponent(x.id).replace(/'/g,'%27')}'))"><span class="nic">${esc(x.icon||'🔔')}</span><span><b>${esc(x.title)}</b><p>${esc(x.text)}</p>${x.date?`<small>${esc(x.date)}</small>`:''}</span></button>`).join(''):'<p class="lead">اعلانی نیست.</p>';
  badge();}
-window.markNotifRead=function(id){const r=readSet();r.add(id);saveRead(r);draw()};
-window.markAllNotifsRead=function(){const r=readSet();allItems().forEach(x=>r.add(x.id));saveRead(r);draw()};
+window.markNotifRead=function(id){if(typeof id!=='string'||!id)return;const r=readSet();r.add(id);saveRead(r);draw()};
+window.markAllNotifsRead=function(){const r=readSet();allItems().forEach(x=>{if(typeof x.id==='string'&&x.id)r.add(x.id)});saveRead(r);draw()};
 window.openNotifs=function(opts){$('notifOverlay').classList.add('open');document.body.style.overflow='hidden';draw();
  if((!opts||opts.push!==false)&&typeof pushView==='function')pushView({view:'notifs'},'#notifs')};
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
-fetch('data/updates.json?v=20261230d').then(r=>r.ok?r.json():[]).then(d=>{items=Array.isArray(d)?d:[];badge()}).catch(()=>{items=[];badge()});
+migrateLegacyRead();
+fetch('data/updates.json?v=20261230e').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
