@@ -441,7 +441,7 @@ nav a{padding:9px 0;white-space:nowrap;overflow:hidden}
 <h2>🛠️ پنل <span>ادمین</span></h2>
 <p class="lead">آمار سایت مافیایاب — فقط برای مدیر سایت.</p>
 <div class="card" style="text-align:right;margin-bottom:16px"><div class="ic">👥</div><b>مدیریت کاربران</b>
-<p>کیا وارد شدن و مشخصاتشون اینجاست. می‌تونی کاربر را بلاک کنی (دیگر نمی‌تواند وارد شود، بازی کند یا در فروم بنویسد)، حذفش کنی، مدیرش کنی یا بهش توکن آفر ویژه بدهی. توکن فعلاً فقط موجودی است و در پروفایل کاربر دیده می‌شود؛ بعداً می‌تواند برای ساخت اتاق بازی یا گفتگو خرج شود.</p>
+<p>کیا وارد شدن و مشخصاتشون اینجاست. می‌تونی کاربر را بلاک کنی (دیگر نمی‌تواند وارد شود، بازی کند یا در فروم بنویسد)، حذفش کنی، مدیرش کنی یا بهش توکن آفر ویژه بدهی. هر عضو ۲۰ توکن خوش‌آمد می‌گیرد و موجودی در پروفایلش دیده می‌شود؛ ساخت اتاق‌ها فعلاً رایگان است و بعداً می‌تواند برای ساخت اتاق بازی یا گفتگو خرج شود.</p>
 <input id="auSearch" placeholder="🔍 جستجو: اسم، نام کاربری، شماره، ایمیل، شهر…" style="width:100%;box-sizing:border-box;padding:12px;border-radius:14px;margin:8px 0" oninput="loadAdminUsers()">
 <button class="backbtn" onclick="loadAdminUsers()">🔄 تازه‌سازی فهرست کاربران</button>
 <p id="auMsg" class="lead"></p>
@@ -1465,7 +1465,7 @@ const sampleRoles=[{name:'پدرخوانده',side:'مافیا',sideKey:'MAFIA',
 async function loadBank(){
  if(bankPromise)return bankPromise;bankLoaded=true;bankPromise=(async()=>{
  try{
-  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20261230a'),fetch('data/scenarios.json?v=20261230a'),fetch('data/multiverse.json?v=20261230a'),fetch('data/guides.json?v=20261230a')]);
+  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20261231a'),fetch('data/scenarios.json?v=20261231a'),fetch('data/multiverse.json?v=20261231a'),fetch('data/guides.json?v=20261231a')]);
   if(!r1.ok||!r2.ok)throw new Error('data');
   const _rd=await r1.json();bankRoles=_rd.roles;bankLastMove=_rd.lastMoveCards||[];bankScenarios=(await r2.json()).scenarios;bankMultiverse=r3.ok?(await r3.json()).roles:[];try{const _gs=r4.ok?await r4.json():[];_gs.forEach(g=>{[['mafia','مافیا'],['citizens','شهروند'],['independents','مستقل']].forEach(([k,side])=>(g[k]||[]).forEach(r=>{const key=g.titleFa+'|'+r.nameFa;if(!bankGuideSides[key])bankGuideSides[key]={side:side,description:r.ability||''};if(!bankGuideSides[r.nameFa])bankGuideSides[r.nameFa]={side:side,description:r.ability||''}}))})}catch(e){}
  }catch(e){bankRoles=sampleRoles;bankScenarios=[{title:'شب مافیا',roles:sampleRoles.map(r=>r.name)}];
@@ -2087,11 +2087,11 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20261230t').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20261231a').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
-<script src="assets/play.js?v=20261230a"></script>
+<script src="assets/play.js?v=20261231a"></script>
 <style>.pwWrap{position:relative;display:inline-block;width:min(340px,92%);vertical-align:middle}.pwWrap input{width:100%!important;box-sizing:border-box;padding-left:56px!important}.pwEye{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;background:#fbbf24;border:2px solid #fff3;font-size:20px;cursor:pointer;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(251,191,36,.55)}</style>
 <script>window.togglePw=function(id,btn){var i=document.getElementById(id);if(!i)return;var show=i.type==='password';i.type=show?'text':'password';btn.textContent=show?'🙈':'👁️';btn.setAttribute('aria-label',show?'پنهان کردن رمز':'نمایش رمز');i.focus()};document.querySelectorAll('input[type="password"]').forEach(function(i){if(i.closest('.pwWrap'))return;var w=document.createElement('span');w.className='pwWrap';i.parentNode.insertBefore(w,i);w.appendChild(i);var b=document.createElement('button');b.type='button';b.className='pwEye';b.textContent='👁️';b.setAttribute('aria-label','نمایش رمز');b.onclick=function(){togglePw(i.id,b)};w.appendChild(b)});</script>
 
@@ -2161,7 +2161,7 @@ window.closeSceneModal=function(){$('sceneModal').classList.remove('open');$('sc
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSceneModal()});
 window.loadScenes=async function(){drawChips();if(loaded){drawScenes();loadSceneLikes();return}
  try{const [file,remote]=await Promise.all([
-   fetch('data/scenes.json?v=20261230i').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
+   fetch('data/scenes.json?v=20261231a').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
    apiSc('/scenes',{}).catch(()=>({items:[]}))]);
   const seen=new Set();scenes=[];
   [...(remote.items||[]),...((file&&file.items)||[])].forEach(x=>{const k=x.id||x.url;if(x&&x.url&&!seen.has(k)){seen.add(k);scenes.push(x)}});
@@ -2245,7 +2245,7 @@ window.deleteScene=async function(id){if(!confirm('این صحنه از سایت
 })();</script>
 <script>
 (function(){var el=document.getElementById('dailySlogan');if(!el)return;
-fetch('data/slogans.json?v=20261230h').then(function(r){return r.ok?r.json():null}).then(function(d){
+fetch('data/slogans.json?v=20261231a').then(function(r){return r.ok?r.json():null}).then(function(d){
 var list=d&&(d.slogans||d);if(!list||!list.length)return;
 var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);
 var day=Math.floor(Date.UTC(parts[0],parts[1]-1,parts[2])/86400000);

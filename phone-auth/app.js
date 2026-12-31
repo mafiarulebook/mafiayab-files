@@ -334,6 +334,7 @@ function profileFromDoc(doc, fallbackPhone) {
     disabled: !!(f.disabled && f.disabled.booleanValue),
     blocked: !!(f.blocked && f.blocked.booleanValue),
     tokens: Number((f.tokens && f.tokens.integerValue) || 0),
+    welcomeTokensGranted: !!(f.welcomeTokensGranted && f.welcomeTokensGranted.booleanValue),
     createdAt: (f.createdAt && (f.createdAt.timestampValue || f.createdAt.stringValue)) || "",
     lastLoginAt: (f.lastLoginAt && (f.lastLoginAt.timestampValue || f.lastLoginAt.stringValue)) || "",
     loginCount: Number((f.loginCount && f.loginCount.integerValue) || 0),
@@ -371,6 +372,10 @@ async function getProfile(req, res, env) {
     r = await firestoreDoc(auth.uid, String(body.idToken), "PATCH", fields);
   }
   if (!r.ok) return sendJson(res, 502, { error: "خواندن پروفایل انجام نشد", code: "firestore-" + r.status });
+  if (await grantWelcomeTokens(env, auth.uid, r.data).catch(() => false)) {
+    const r2 = await firestoreDoc(auth.uid, String(body.idToken), "GET");
+    if (r2.ok) r = r2;
+  }
   const prof = profileFromDoc(r.data, auth.phone);
   if (prof.blocked || prof.disabled) return sendJson(res, 403, { error: "حساب تو توسط مدیر سایت بسته شده است", code: "account-blocked" });
   prof.isAdmin = await isAdminUid(env, auth.uid);
@@ -976,11 +981,40 @@ async function userBlocked(env, uid) {
   blockedCache.set(uid, { v, exp: Date.now() + 60000 });
   return v;
 }
+// Welcome gift: every account gets 20 tokens once (new and existing).
+// Atomic + idempotent: deterministic ledger doc with exists:false
+// precondition, so repeat logins/races never grant twice. Rooms stay free.
+const WELCOME_TOKENS = 20;
+async function grantWelcomeTokens(env, uid, doc) {
+  if (!uid || !doc || !doc.fields) return false;
+  const f = doc.fields;
+  if (f.welcomeTokensGranted && f.welcomeTokensGranted.booleanValue) return false;
+  if (f.mergedInto && f.mergedInto.stringValue) return false;
+  const now = new Date().toISOString();
+  const balance = Number((f.tokens && f.tokens.integerValue) || 0);
+  const ledgerId = "welcome_" + String(uid).replace(/[^A-Za-z0-9_-]/g, "_");
+  await fsCommit(env, [
+    incWrite("users/" + uid, {
+      welcomeTokensGranted: { booleanValue: true },
+      welcomeTokensAt: { timestampValue: now },
+      updatedAt: { timestampValue: now },
+    }, { tokens: WELCOME_TOKENS }),
+    { update: { name: FS_DOC_PREFIX + "/token_ledger/" + ledgerId, fields: {
+        uid: { stringValue: uid }, delta: { integerValue: String(WELCOME_TOKENS) },
+        balanceAfter: { integerValue: String(balance + WELCOME_TOKENS) },
+        byUid: { stringValue: "system" },
+        reason: { stringValue: "توکن خوش‌آمد" },
+        createdAt: { timestampValue: now } } },
+      currentDocument: { exists: false } },
+  ]);
+  return true;
+}
 async function recordLogin(env, uid, phone) {
   if (!uid) return;
   const now = new Date().toISOString();
   const cur = await fsAdminGet(env, "users/" + encodeURIComponent(uid));
   if (!cur.ok) return; // profile creation flow fills the doc later
+  await grantWelcomeTokens(env, uid, cur.data).catch(() => {});
   const fields = { lastLoginAt: { timestampValue: now }, updatedAt: { timestampValue: now } };
   if (phone) { fields.mobileNumber = { stringValue: phone }; fields.phoneNumber = { stringValue: phone }; }
   await fsCommit(env, [incWrite("users/" + uid, fields, { loginCount: 1 })]);
