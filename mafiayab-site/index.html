@@ -95,6 +95,7 @@ footer{text-align:center;color:#a88;padding:24px}
 #detailOverlay{display:none;position:fixed;inset:0;background:#0d0a0b;z-index:100;overflow-y:auto}
 #detailOverlay.open{display:block}
 .detailwrap{max-width:760px;margin:auto;padding:14px 14px 100px}
+#suggestedGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#suggestedGrid .pagecard{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;border-radius:16px}#suggestedGrid .pagecard img,#suggestedGrid .pagecard .ph{width:52px;height:52px}#suggestedGrid .pagecard b{font-size:13px;margin:6px 0 0;line-height:1.5}#suggestedGrid .pagecard small{font-size:11px;line-height:1.6}#suggestedGrid .pagecard .mod,#suggestedGrid .reservebtn,#suggestedGrid .catrate{display:none}
 .pageheadbtns{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.pageheadbtns .backbtn{margin-bottom:0}.closebtn{background:#e11d48!important;border-color:#fb7185!important}.backbtn{background:#3f1d24;color:#fff;border:1px solid #7f1d1d;border-radius:999px;padding:9px 18px;font-family:inherit;font-weight:900;cursor:pointer;margin-bottom:12px}
 .detailhero{position:relative;border-radius:26px;overflow:hidden;border:1px solid #991b1b;background:linear-gradient(150deg,#450a0a,#1a1114);text-align:center;padding:26px 16px}
 .detailhero img.logoimg{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid #e11d48;background:#fff}
@@ -1495,7 +1496,7 @@ const sampleRoles=[{name:'پدرخوانده',side:'مافیا',sideKey:'MAFIA',
 async function loadBank(){
  if(bankPromise)return bankPromise;bankLoaded=true;bankPromise=(async()=>{
  try{
-  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20261231d'),fetch('data/scenarios.json?v=20261231d'),fetch('data/multiverse.json?v=20261231d'),fetch('data/guides.json?v=20261231d')]);
+  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20261231e'),fetch('data/scenarios.json?v=20261231e'),fetch('data/multiverse.json?v=20261231e'),fetch('data/guides.json?v=20261231e')]);
   if(!r1.ok||!r2.ok)throw new Error('data');
   const _rd=await r1.json();bankRoles=_rd.roles;bankLastMove=_rd.lastMoveCards||[];bankScenarios=(await r2.json()).scenarios;bankMultiverse=r3.ok?(await r3.json()).roles:[];try{const _gs=r4.ok?await r4.json():[];_gs.forEach(g=>{[['mafia','مافیا'],['citizens','شهروند'],['independents','مستقل']].forEach(([k,side])=>(g[k]||[]).forEach(r=>{const key=g.titleFa+'|'+r.nameFa;if(!bankGuideSides[key])bankGuideSides[key]={side:side,description:r.ability||''};if(!bankGuideSides[r.nameFa])bankGuideSides[r.nameFa]={side:side,description:r.ability||''}}))})}catch(e){}
  }catch(e){bankRoles=sampleRoles;bankScenarios=[{title:'شب مافیا',roles:sampleRoles.map(r=>r.name)}];
@@ -2117,11 +2118,11 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20261231d').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20261231e').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
-<script src="assets/play.js?v=20261231d"></script>
+<script src="assets/play.js?v=20261231e"></script>
 <style>.pwWrap{position:relative;display:inline-block;width:min(340px,92%);vertical-align:middle}.pwWrap input{width:100%!important;box-sizing:border-box;padding-left:56px!important}.pwEye{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;background:#fbbf24;border:2px solid #fff3;font-size:20px;cursor:pointer;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(251,191,36,.55)}</style>
 <script>window.togglePw=function(id,btn){var i=document.getElementById(id);if(!i)return;var show=i.type==='password';i.type=show?'text':'password';btn.textContent=show?'🙈':'👁️';btn.setAttribute('aria-label',show?'پنهان کردن رمز':'نمایش رمز');i.focus()};document.querySelectorAll('input[type="password"]').forEach(function(i){if(i.closest('.pwWrap'))return;var w=document.createElement('span');w.className='pwWrap';i.parentNode.insertBefore(w,i);w.appendChild(i);var b=document.createElement('button');b.type='button';b.className='pwEye';b.textContent='👁️';b.setAttribute('aria-label','نمایش رمز');b.onclick=function(){togglePw(i.id,b)};w.appendChild(b)});</script>
 
@@ -2191,7 +2192,7 @@ window.closeSceneModal=function(){$('sceneModal').classList.remove('open');$('sc
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSceneModal()});
 window.loadScenes=async function(){drawChips();if(loaded){drawScenes();loadSceneLikes();return}
  try{const [file,remote]=await Promise.all([
-   fetch('data/scenes.json?v=20261231d').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
+   fetch('data/scenes.json?v=20261231e').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
    apiSc('/scenes',{}).catch(()=>({items:[]}))]);
   const seen=new Set();scenes=[];
   [...(remote.items||[]),...((file&&file.items)||[])].forEach(x=>{const k=x.id||x.url;if(x&&x.url&&!seen.has(k)){seen.add(k);scenes.push(x)}});
@@ -2275,7 +2276,7 @@ window.deleteScene=async function(id){if(!confirm('این صحنه از سایت
 })();</script>
 <script>
 (function(){var el=document.getElementById('dailySlogan');if(!el)return;
-fetch('data/slogans.json?v=20261231d').then(function(r){return r.ok?r.json():null}).then(function(d){
+fetch('data/slogans.json?v=20261231e').then(function(r){return r.ok?r.json():null}).then(function(d){
 var list=d&&(d.slogans||d);if(!list||!list.length)return;
 var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);
 var day=Math.floor(Date.UTC(parts[0],parts[1]-1,parts[2])/86400000);
@@ -2478,8 +2479,8 @@ async function drawSuggested(){
  if(!catalogData){el.innerHTML='<p class="lead">در حال بارگذاری پیج‌های پیشنهادی…</p>';setTimeout(drawSuggested,1200);return}
  if(suggestedHandles===null){try{const d=await apiSc('/suggested-pages',{});suggestedHandles=d.handles||[]}catch(e){suggestedHandles=[]}}
  let list=suggestedHandles.map(h=>catalogData.find(c=>normHandle(c.handle)===normHandle(h))).filter(Boolean);
- if(!list.length)list=sortByScore(catalogData.filter(c=>c.active!==false&&String(c.city).includes('تهران'))).slice(0,6);
- el.innerHTML=list.length?list.map(pageCardHtml).join(''):'<p class="lead">هنوز پیج پیشنهادی انتخاب نشده است.</p>';
+ if(!list.length)list=sortByScore(catalogData.filter(c=>c.active!==false&&String(c.city).includes('تهران'))).slice(0,3);
+ el.innerHTML=list.length?list.slice(0,3).map(pageCardHtml).join(''):'<p class="lead">هنوز پیج پیشنهادی انتخاب نشده است.</p>';
 }
 window.loadAdminSuggested=async function(){
  const el=document.getElementById('spList');if(!el)return;
