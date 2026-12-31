@@ -1286,6 +1286,49 @@ async function adminBroadcastDelete(req,res,env){
   return sendJson(res,200,{ok:true});
 }
 
+
+// --- suggested pages of the site: admin picks, public view ---
+async function listSuggested(env){
+  const tok=await adminToken(env);
+  const r=await fetch(FS_BASE+"/admin_suggested_pages?pageSize=100",{headers:{Authorization:"Bearer "+tok}});
+  if(r.status===404)return [];
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error("firestore-"+r.status);
+  return (d.documents||[]).map(doc=>({handle:strField(doc,"handle"),
+    createdAt:String(((doc.fields&&doc.fields.createdAt&&(doc.fields.createdAt.timestampValue||doc.fields.createdAt.stringValue))||"")),
+    active:boolField(doc,"active")})).filter(x=>x.handle)
+    .sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+}
+async function publicSuggested(req,res,env){
+  try{const all=await listSuggested(env);
+    return sendJson(res,200,{ok:true,handles:all.filter(x=>x.active).map(x=>x.handle)});
+  }catch(e){return sendJson(res,502,{error:"خواندن پیج‌های پیشنهادی سایت انجام نشد",code:String(e.message||"suggested")})}
+}
+async function adminSuggested(req,res,env){
+  const ctx=await requireAdmin(req,res,env);if(!ctx)return;
+  try{return sendJson(res,200,{ok:true,pages:await listSuggested(env)})}
+  catch(e){return sendJson(res,502,{error:"خواندن پیج‌های پیشنهادی انجام نشد",code:String(e.message||"suggested")})}
+}
+const handleOk=h=>/^[a-z0-9._]{1,40}$/.test(h);
+async function adminSuggestedAdd(req,res,env){
+  const ctx=await requireAdmin(req,res,env);if(!ctx)return;
+  const handle=String(ctx.body.handle||"").trim().replace(/^@/,"").toLowerCase();
+  if(!handleOk(handle))return sendJson(res,400,{error:"هندل پیج درست نیست",code:"suggested-handle"});
+  const w=await fsAdminPatchPath(env,"admin_suggested_pages/"+encodeURIComponent(handle),{
+    handle:{stringValue:handle},createdAt:{timestampValue:new Date().toISOString()},
+    authorUid:{stringValue:ctx.auth.uid},active:{booleanValue:true}});
+  if(!w.ok)return sendJson(res,502,{error:"افزودن پیج پیشنهادی انجام نشد",code:"firestore-"+w.status});
+  return sendJson(res,200,{ok:true,handle});
+}
+async function adminSuggestedDelete(req,res,env){
+  const ctx=await requireAdmin(req,res,env);if(!ctx)return;
+  const handle=String(ctx.body.handle||"").trim().replace(/^@/,"").toLowerCase();
+  if(!handleOk(handle))return sendJson(res,400,{error:"هندل پیج درست نیست",code:"suggested-handle"});
+  const w=await fsAdminPatchPath(env,"admin_suggested_pages/"+encodeURIComponent(handle),{active:{booleanValue:false}});
+  if(!w.ok)return sendJson(res,502,{error:"حذف پیج پیشنهادی انجام نشد",code:"firestore-"+w.status});
+  return sendJson(res,200,{ok:true});
+}
+
 // --- attractive scenes gallery: public view, admin-only add/delete ---
 const SCENE_CATS=["فیلم کوتاه","عکس جذاب","لحظه خنده‌دار","دفاعیه و رأی‌گیری","شب مافیا","پشت صحنه"];
 const sceneUrlOk=u=>/^https:\/\/[^\s"'<>]{4,600}$/.test(u)||/^assets\/scenes\/[A-Za-z0-9._-]{1,120}$/.test(u);
@@ -2105,6 +2148,10 @@ function createServer(env = process.env) {
       if (req.method === "POST" && url.pathname === "/admin/broadcasts") return await adminBroadcasts(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/broadcast") return await adminBroadcastSend(req,res,env);
       if (req.method === "POST" && url.pathname === "/admin/broadcast/delete") return await adminBroadcastDelete(req,res,env);
+      if (req.method === "POST" && url.pathname === "/suggested-pages") return await publicSuggested(req,res,env);
+      if (req.method === "POST" && url.pathname === "/admin/suggested-pages") return await adminSuggested(req,res,env);
+      if (req.method === "POST" && url.pathname === "/admin/suggested-page") return await adminSuggestedAdd(req,res,env);
+      if (req.method === "POST" && url.pathname === "/admin/suggested-page/delete") return await adminSuggestedDelete(req,res,env);
       if (req.method === "POST" && url.pathname === "/scenes") return await publicScenes(req,res,env);
       if (req.method === "POST" && url.pathname === "/scene-likes") return await sceneLikes(req,res,env);
       if (req.method === "POST" && url.pathname === "/scene-like") return await sceneLikeToggle(req,res,env);

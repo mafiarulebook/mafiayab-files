@@ -433,7 +433,7 @@ nav{bottom:calc(10px + env(safe-area-inset-bottom))}
 
 
 <div class="tiles">
-<button class="tile t4" onclick="openPage('catalog')"><img class="tileicon" src="assets/location-pin.svg" alt="لوکیشن پیج‌های مافیا سراسر کشور"><b>پیج‌های مافیا سراسر کشور</b><small>جستجو، منتخب تهران و رتبه‌بندی</small></button>
+<button class="tile t4" onclick="openPage('catalog')"><img class="tileicon" src="assets/location-pin.svg" alt="لوکیشن پیج‌های مافیا سراسر کشور"><b>پیج‌های مافیا سراسر کشور</b><small>پیج‌های پیشنهادی سایت، جستجو و رتبه‌بندی</small></button>
 <button class="tile t8" onclick="openPage('today')"><span class="tic">🗓️</span><b>بازی‌های امروز و بازی‌های پیشنهادی</b><small id="todayTileSub">بازی‌های امروز بر اساس روز هفته</small></button>
 <button class="tile t2" onclick="openDeal()"><img class="dealogo" src="assets/deal-phone.svg" alt="گوشی در حال انتخاب شماره برای پخش نقش"><b class="bigtitle">پخش نقش</b><small>برحسب سناریو، مثل اپ</small></button>
 <button class="tile t3" onclick="openLeague('knockout')"><span class="tic">🥊</span><b>تورنومنت</b><small>براکت حذفی</small></button>
@@ -489,6 +489,11 @@ nav{bottom:calc(10px + env(safe-area-inset-bottom))}
 <button class="backbtn" id="scAddBtn" onclick="addScene()">🎬 افزودن به صحنه‌های جذاب</button>
 <p id="scMsg" class="lead"></p>
 <h3>صحنه‌های اضافه‌شده</h3><div id="scAdminList"><p class="lead">در حال خواندن…</p></div></div>
+<div class="card" style="text-align:right;margin-bottom:16px"><div class="ic">⭐</div><b>پیج‌های پیشنهادی سایت</b>
+<p>هندل پیج را بنویس تا در بخش «پیج‌های پیشنهادی سایت» در کاتالوگ نشان داده شود؛ هر وقت خواستی حذفش کن.</p>
+<input id="spHandle" dir="ltr" placeholder="@handle" style="width:100%;box-sizing:border-box;padding:12px;border-radius:14px;margin:8px 0">
+<button class="backbtn" onclick="addSuggestedPage()">⭐ افزودن به پیشنهادی‌ها</button>
+<p id="spMsg" class="lead"></p><div id="spList"><p class="lead">در حال خواندن…</p></div></div>
 <div id="adminStats"><p class="lead">در حال خواندن آمار…</p></div>
 <button class="backbtn" onclick="closeAdmin()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
 <div id="qrOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
@@ -917,6 +922,7 @@ if(/^#game\//.test(location.hash)){
 <div id="catalogOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><div class="pageheadbtns"><button class="backbtn" onclick="closePage()">← بازگشت</button><button class="backbtn closebtn" id="catalogCloseBtn" onclick="closePage()" aria-label="بستن صفحه پیج‌های سراسر کشور">✕ بستن</button></div>
 <h2 id="tonight">📍 پیج‌های مافیا <span>در سراسر ایران</span></h2>
 <p class="lead">۲٬۵۹۱ پیج فعال و پیج‌های غیرفعال در سراسر ایران. اول جستجو کن یا فیلتر بزن — شهر، روز یا اسم گرداننده — تا نتیجه‌ها بیایند. رزرو آنلاین نداریم؛ برای هماهنگی از دایرکت همان پیج پیام بده.</p>
+<p style="text-align:center"><button class="bankbtn" onclick="document.getElementById('suggestedPages').scrollIntoView({behavior:'smooth'})">⭐ پیج‌های پیشنهادی سایت</button></p>
 <div class="searchbox"><input id="catalogSearch" type="search" placeholder="🔍 جستجو: اسم پیج، هندل، شهر یا گرداننده…" autocomplete="off"></div>
 <div class="catfilters">
 <select id="catalogCity" aria-label="فیلتر شهر"><option value="">🏙️ همه‌ی شهرها</option></select>
@@ -926,6 +932,9 @@ if(/^#game\//.test(location.hash)){
 </div>
 <div id="catalogResults" class="pages" style="margin-top:12px"><p class="lead" style="grid-column:1/-1">🔍 برای دیدن پیج‌ها، جستجو کن یا یک فیلتر انتخاب کن.</p></div>
 
+<h2 id="suggestedPages">⭐ پیج‌های پیشنهادی <span>سایت</span></h2>
+<p class="lead">پیج‌هایی که سایت پیشنهاد می‌کند؛ روی هر پیج بزن تا صفحه خودش باز شود.</p>
+<div class="pages" id="suggestedGrid"><p class="lead">در حال بارگذاری پیج‌های پیشنهادی…</p></div>
 <h2 id="tehran">📍 پیج‌های منتخب <span>تهران</span></h2>
 <button class="bankbtn" id="tehranToggle" aria-expanded="false" onclick="toggleTehran()">📍 نمایش پیج‌های منتخب تهران ▾</button>
 <div id="tehranWrap" hidden>
@@ -1486,7 +1495,7 @@ const sampleRoles=[{name:'پدرخوانده',side:'مافیا',sideKey:'MAFIA',
 async function loadBank(){
  if(bankPromise)return bankPromise;bankLoaded=true;bankPromise=(async()=>{
  try{
-  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20261231c'),fetch('data/scenarios.json?v=20261231c'),fetch('data/multiverse.json?v=20261231c'),fetch('data/guides.json?v=20261231c')]);
+  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20261231d'),fetch('data/scenarios.json?v=20261231d'),fetch('data/multiverse.json?v=20261231d'),fetch('data/guides.json?v=20261231d')]);
   if(!r1.ok||!r2.ok)throw new Error('data');
   const _rd=await r1.json();bankRoles=_rd.roles;bankLastMove=_rd.lastMoveCards||[];bankScenarios=(await r2.json()).scenarios;bankMultiverse=r3.ok?(await r3.json()).roles:[];try{const _gs=r4.ok?await r4.json():[];_gs.forEach(g=>{[['mafia','مافیا'],['citizens','شهروند'],['independents','مستقل']].forEach(([k,side])=>(g[k]||[]).forEach(r=>{const key=g.titleFa+'|'+r.nameFa;if(!bankGuideSides[key])bankGuideSides[key]={side:side,description:r.ability||''};if(!bankGuideSides[r.nameFa])bankGuideSides[r.nameFa]={side:side,description:r.ability||''}}))})}catch(e){}
  }catch(e){bankRoles=sampleRoles;bankScenarios=[{title:'شب مافیا',roles:sampleRoles.map(r=>r.name)}];
@@ -2108,11 +2117,11 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20261231c').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20261231d').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
-<script src="assets/play.js?v=20261231c"></script>
+<script src="assets/play.js?v=20261231d"></script>
 <style>.pwWrap{position:relative;display:inline-block;width:min(340px,92%);vertical-align:middle}.pwWrap input{width:100%!important;box-sizing:border-box;padding-left:56px!important}.pwEye{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;background:#fbbf24;border:2px solid #fff3;font-size:20px;cursor:pointer;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(251,191,36,.55)}</style>
 <script>window.togglePw=function(id,btn){var i=document.getElementById(id);if(!i)return;var show=i.type==='password';i.type=show?'text':'password';btn.textContent=show?'🙈':'👁️';btn.setAttribute('aria-label',show?'پنهان کردن رمز':'نمایش رمز');i.focus()};document.querySelectorAll('input[type="password"]').forEach(function(i){if(i.closest('.pwWrap'))return;var w=document.createElement('span');w.className='pwWrap';i.parentNode.insertBefore(w,i);w.appendChild(i);var b=document.createElement('button');b.type='button';b.className='pwEye';b.textContent='👁️';b.setAttribute('aria-label','نمایش رمز');b.onclick=function(){togglePw(i.id,b)};w.appendChild(b)});</script>
 
@@ -2182,7 +2191,7 @@ window.closeSceneModal=function(){$('sceneModal').classList.remove('open');$('sc
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSceneModal()});
 window.loadScenes=async function(){drawChips();if(loaded){drawScenes();loadSceneLikes();return}
  try{const [file,remote]=await Promise.all([
-   fetch('data/scenes.json?v=20261231c').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
+   fetch('data/scenes.json?v=20261231d').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
    apiSc('/scenes',{}).catch(()=>({items:[]}))]);
   const seen=new Set();scenes=[];
   [...(remote.items||[]),...((file&&file.items)||[])].forEach(x=>{const k=x.id||x.url;if(x&&x.url&&!seen.has(k)){seen.add(k);scenes.push(x)}});
@@ -2266,7 +2275,7 @@ window.deleteScene=async function(id){if(!confirm('این صحنه از سایت
 })();</script>
 <script>
 (function(){var el=document.getElementById('dailySlogan');if(!el)return;
-fetch('data/slogans.json?v=20261231c').then(function(r){return r.ok?r.json():null}).then(function(d){
+fetch('data/slogans.json?v=20261231d').then(function(r){return r.ok?r.json():null}).then(function(d){
 var list=d&&(d.slogans||d);if(!list||!list.length)return;
 var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);
 var day=Math.floor(Date.UTC(parts[0],parts[1]-1,parts[2])/86400000);
@@ -2461,6 +2470,41 @@ if(/^#forum(\/|$)/.test(location.hash)){
     loadForum().then(()=>{if(m)openForumThread(decodeURIComponent(m[1]))});}
 }
 })();
+</script>
+<script>
+let suggestedHandles=null;
+async function drawSuggested(){
+ const el=document.getElementById('suggestedGrid');if(!el)return;
+ if(!catalogData){el.innerHTML='<p class="lead">در حال بارگذاری پیج‌های پیشنهادی…</p>';setTimeout(drawSuggested,1200);return}
+ if(suggestedHandles===null){try{const d=await apiSc('/suggested-pages',{});suggestedHandles=d.handles||[]}catch(e){suggestedHandles=[]}}
+ let list=suggestedHandles.map(h=>catalogData.find(c=>normHandle(c.handle)===normHandle(h))).filter(Boolean);
+ if(!list.length)list=sortByScore(catalogData.filter(c=>c.active!==false&&String(c.city).includes('تهران'))).slice(0,6);
+ el.innerHTML=list.length?list.map(pageCardHtml).join(''):'<p class="lead">هنوز پیج پیشنهادی انتخاب نشده است.</p>';
+}
+window.loadAdminSuggested=async function(){
+ const el=document.getElementById('spList');if(!el)return;
+ try{const sess=await freshSess();const d=await apiSc('/admin/suggested-pages',{idToken:sess.idToken});
+  const pages=(d.pages||[]).filter(x=>x.active);
+  el.innerHTML=pages.length?pages.map(x=>'<p dir="ltr" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>@'+escH(x.handle)+'</span><button class="backbtn" onclick="deleteSuggestedPage(\''+escH(x.handle)+'\')">حذف</button></p>').join(''):'<p class="lead">هنوز پیجی انتخاب نشده؛ تا انتخاب کنی، منتخب تهران نشان داده می‌شود.</p>';
+ }catch(e){el.innerHTML='<p class="lead">'+escH(e.message||'خواندن انجام نشد')+'</p>'}
+};
+window.addSuggestedPage=async function(){
+ const inp=document.getElementById('spHandle'),msg=document.getElementById('spMsg');
+ const handle=String(inp.value||'').trim().replace(/^@/,'').toLowerCase();
+ if(catalogData&&!catalogData.some(c=>normHandle(c.handle)===normHandle(handle))){msg.textContent='این هندل در کاتالوگ پیدا نشد؛ هندل را دقیق بنویس.';return}
+ try{const sess=await freshSess();await apiSc('/admin/suggested-page',{idToken:sess.idToken,handle});
+  inp.value='';msg.textContent='✅ @'+handle+' به پیج‌های پیشنهادی سایت اضافه شد.';suggestedHandles=null;loadAdminSuggested();drawSuggested();
+ }catch(e){msg.textContent=e.message||'افزودن انجام نشد'}
+};
+window.deleteSuggestedPage=async function(handle){
+ if(!confirm('«@'+handle+'» از پیج‌های پیشنهادی سایت حذف شود؟'))return;
+ try{const sess=await freshSess();await apiSc('/admin/suggested-page/delete',{idToken:sess.idToken,handle});
+  suggestedHandles=null;loadAdminSuggested();drawSuggested();
+ }catch(e){alert(e.message||'حذف انجام نشد')}
+};
+drawSuggested();
+const _openAdmin=window.openAdmin;
+if(_openAdmin)window.openAdmin=function(opts){const r=_openAdmin(opts);setTimeout(()=>{if(window.loadAdminSuggested)loadAdminSuggested()},300);return r};
 </script>
 </body></html>
 
