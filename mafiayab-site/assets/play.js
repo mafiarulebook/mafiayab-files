@@ -86,6 +86,8 @@ window.dealAutoCitizen=function(){
  drawDealSetup();
 };
 window.dealToggleSide=function(side,open){deal.openSides=deal.openSides||{};deal.openSides[side]=open};
+window.dealToggleBlock=function(name,open){deal.openBlocks=deal.openBlocks||{};deal.openBlocks[name]=open};
+function blk(name){return (deal.openBlocks&&deal.openBlocks[name])?' open':''}
 function dealPoolHtml(names){
  names=names||scenarioPool().filter(n=>!deal.poolQ||normFa(n).includes(normFa(deal.poolQ)));
  if(!names.length)return '<p class="lead">نقشی پیدا نشد.</p>';
@@ -97,7 +99,7 @@ function dealPoolHtml(names){
  deal.openSides=deal.openSides||{};
  return groups.filter(g=>g[3].length).map(([side,cls,icon,list])=>{
   const sel=list.reduce((a,n)=>a+(Number(deal.counts[n])||0),0);
-  const open=deal.poolQ||deal.openSides[side]!==false;
+  const open=!!deal.poolQ||deal.openSides[side]===true;
   return `<details class="dealsection ${cls}"${open?' open':''} ontoggle="dealToggleSide('${side}',this.open)">
   <summary><img src="assets/logo.webp" alt="لوگوی مافیایاب"><span>${icon} ${E(side)}</span><span class="selcount">${F(sel)} انتخاب‌شده از ${F(list.length)} نقش</span></summary>
   <div class="dealgridin">${list.map(n=>{const r=roleOf(n,deal.scenario);const c=deal.counts[n]||0;return `
@@ -105,19 +107,20 @@ function dealPoolHtml(names){
   <div class="pm"><button class="pmbtn" aria-label="کم کردن ${E(n)}" onclick="dealCount('${E(n).replace(/'/g,"\\'")}',-1)">−</button><b>${F(c)}</b><button class="pmbtn" aria-label="اضافه کردن ${E(n)}" onclick="dealCount('${E(n).replace(/'/g,"\\'")}',1)">+</button></div></div>`}).join('')}</div></details>`;
  }).join('');
 }
-function syncDealNames(){const t=document.getElementById('dealNames');if(t)deal.names=t.value.split('\n').map(x=>x.trim());}
-window.dealNamesInput=function(v){deal.names=v.split('\n').map(x=>x.trim())};
-window.dealReadyNames=function(){deal.names=shuffle(READY_NAMES.slice()).slice(0,deal.players);drawDealSetup()};
-window.dealClearNames=function(){deal.names=Array(deal.players).fill('');drawDealSetup();const t=document.getElementById('dealNames');if(t)t.focus()};
+function syncDealNames(){const ins=document.querySelectorAll('.dealNameIn');if(ins.length)deal.names=Array.from(ins).map(x=>x.value.trim());}
+window.dealNamesInput=function(i,v){deal.names[i]=v.trim()};
+window.dealReadyNames=function(){deal.openBlocks=deal.openBlocks||{};deal.openBlocks.names=true;deal.names=shuffle(READY_NAMES.slice()).slice(0,deal.players);drawDealSetup()};
+window.dealClearNames=function(){deal.openBlocks=deal.openBlocks||{};deal.openBlocks.names=true;deal.names=Array(deal.players).fill('');drawDealSetup();const t=document.querySelector('.dealNameIn');if(t)t.focus()};
 window.dealToggleLastMove=function(key,on){deal.lastMoves=deal.lastMoves||[];if(on&&!deal.lastMoves.includes(key))deal.lastMoves.push(key);if(!on)deal.lastMoves=deal.lastMoves.filter(x=>x!==key);const el=document.getElementById('lmCount');if(el)el.textContent=F(deal.lastMoves.length)};
 window.dealAllLastMoves=function(on){deal.lastMoves=on?lastMoveCardsFor(deal.scenario).map(c=>c.scenario+'|'+c.name):[];drawDealSetup()};
 function lastMoveHtml(){
  const cards=lastMoveCardsFor(deal.scenario);
- if(!cards.length)return `<label class="playlab">🃏 کارت حرکت آخر</label><p class="lead">سناریوی «${E(deal.scenario)}» کارت حرکت آخر ندارد.</p>`;
+ if(!cards.length)return `<details class="dealsection dealblock"${blk('lastmove')} ontoggle="dealToggleBlock('lastmove',this.open)"><summary><span>🃏 کارت حرکت آخر</span><span class="selcount">ندارد</span></summary><p class="lead" style="padding:0 16px 12px">سناریوی «${E(deal.scenario)}» کارت حرکت آخر ندارد.</p></details>`;
  deal.lastMoves=deal.lastMoves||[];
- return `<label class="playlab">🃏 کارت‌های حرکت آخر سناریوی «${E(deal.scenario)}» — <span id="lmCount">${F(deal.lastMoves.length)}</span> از ${F(cards.length)} انتخاب شده</label>
+ return `<details class="dealsection dealblock"${blk('lastmove')} ontoggle="dealToggleBlock('lastmove',this.open)"><summary><span>🃏 کارت حرکت آخر</span><span class="selcount"><span id="lmCount">${F(deal.lastMoves.length)}</span> از ${F(cards.length)} انتخاب‌شده</span></summary>
+ <p class="lead" style="padding:0 16px">کارت‌های حرکت آخر سناریوی «${E(deal.scenario)}»</p>
  <div style="text-align:center"><button class="rchip" onclick="dealAllLastMoves(true)">انتخاب همه</button> <button class="rchip" onclick="dealAllLastMoves(false)">حذف همه</button></div>
- <div class="chips">${cards.map(c=>{const key=c.scenario+'|'+c.name;const on=deal.lastMoves.includes(key);return `<label class="rchip" style="cursor:pointer"><input type="checkbox" ${on?'checked':''} onchange="dealToggleLastMove('${E(key).replace(/'/g,"\\'")}',this.checked)"> 🃏 ${E(c.name)} <small>(${E(c.color)})</small></label>`}).join('')}</div>`;
+ <div class="chips" style="padding:12px">${cards.map(c=>{const key=c.scenario+'|'+c.name;const on=deal.lastMoves.includes(key);return `<label class="rchip" style="cursor:pointer"><input type="checkbox" ${on?'checked':''} onchange="dealToggleLastMove('${E(key).replace(/'/g,"\\'")}',this.checked)"> 🃏 ${E(c.name)} <small>(${E(c.color)})</small></label>`}).join('')}</div></details>`;
 }
 function drawDealSetup(){
  if(!deal.scenario&&(bankScenarios||[]).length)pickScenario(bankScenarios[0].title);
@@ -129,7 +132,9 @@ function drawDealSetup(){
  const sideCount={};Object.entries(deal.counts).forEach(([n,c])=>{const s=roleOf(n,deal.scenario).side||'نامشخص';sideCount[s]=(sideCount[s]||0)+(Number(c)||0)});
  $('playBody').innerHTML=`
  <h2 style="margin-top:0">🎴 پخش <span>نقش</span></h2>
- <p class="lead">مثل اپ: اول سناریو را انتخاب کن؛ نقش‌های همان سناریو می‌آیند و با + و − ترکیب را برحسب تعداد بازیکن تنظیم کن.</p>
+ <p class="lead">مثل اپ: هر بلوک بسته است؛ رویش بزن تا باز شود، هدرش بالا قفل می‌شود و با زدن روی هدر بسته می‌شود.</p>
+ <details class="dealsection dealblock"${blk('scenario')} ontoggle="dealToggleBlock('scenario',this.open)"><summary><span>🎬 سناریو و تعداد بازیکن</span><span class="selcount">${E(deal.scenario)} • ${F(deal.players)} نفر</span></summary>
+ <div style="padding:0 14px 14px">
  <label class="playlab">🎬 سناریو</label>
  <select class="playin" onchange="dealScenario(this.value)">${scenarioOptions(deal.scenario)}</select>
  <label class="playlab">👥 تعداد بازیکن</label>
@@ -140,15 +145,22 @@ function drawDealSetup(){
  ${Object.entries(sideCount).map(([s,n])=>`• ${E(s)}: ${F(n)}`).join(' ')}
  ${diff>0?`<br>⚠️ ${F(diff)} نقش کم است. <button class="rchip" onclick="dealAutoCitizen()">شهروند ساده خودکار (+${F(diff)})</button>`:diff<0?`<br>⚠️ ${F(-diff)} نقش اضافه است؛ از ترکیب کم کن.`:'<br>✅ ترکیب کامل است.'}</p>
  <div style="text-align:center"><button class="bankbtn" onclick="dealSuggest()">✨ ترکیب پیشنهادی برحسب ${F(deal.players)} بازیکن</button></div>
+ </div></details>
+ <details class="dealsection dealblock"${blk('roles')} ontoggle="dealToggleBlock('roles',this.open)"><summary><span>🎭 انتخاب نقش‌ها</span><span class="selcount">${F(total)} از ${F(deal.players)} نقش</span></summary>
+ <div style="padding:0 14px 14px">
  <input class="playin" type="search" placeholder="🔍 جستجو در نقش‌های سناریو «${E(deal.scenario)}»…" value="${E(deal.poolQ||'')}" oninput="dealPoolSearch(this.value)">
  <div class="dealgrid" id="dealPool">${dealPoolHtml(names)}</div>
  <label class="playlab">➕ نقش اضافه از بانک (اختیاری)</label>
  <input class="playin" id="dealExtraSearch" type="search" placeholder="جستجوی نقش در بانک ۴۳۲ نقش…" oninput="dealExtraResults(this.value)">
  <div id="dealExtraResults" class="chips"></div>
+ </div></details>
  ${lastMoveHtml()}
- <label class="playlab">📝 اسم بازیکن‌ها — دستی بنویس یا از لیست ۱۰۰ اسم آماده اپ انتخاب کن (بعدش قابل ویرایش است)</label>
+ <details class="dealsection dealblock"${blk('names')} ontoggle="dealToggleBlock('names',this.open)"><summary><span>📝 اسم بازیکن‌ها</span><span class="selcount">${F(deal.players)} نفر</span></summary>
+ <div style="padding:0 14px 14px">
+ <p class="lead">دستی بنویس یا از لیست ۱۰۰ اسم آماده انتخاب کن؛ بعدش قابل ویرایش است.</p>
  <div style="text-align:center"><button class="rchip" onclick="dealReadyNames()">🎲 انتخاب از لیست ۱۰۰ اسم آماده</button> <button class="rchip" onclick="dealClearNames()">✏️ اسم دستی (خالی کن)</button></div>
- <textarea class="playin" id="dealNames" rows="6" placeholder="هر خط اسم یک بازیکن…" oninput="dealNamesInput(this.value)">${E(deal.names.slice(0,deal.players).join('\n'))}</textarea>
+ ${Array.from({length:deal.players},(_,i)=>`<div class="namerow"><span class="num">${F(i+1)}</span><input class="playin dealNameIn" type="text" placeholder="اسم نفر ${F(i+1)}" value="${E(deal.names[i]||'')}" oninput="dealNamesInput(${i},this.value)"></div>`).join('')}
+ </div></details>
  <div style="text-align:center;margin-top:16px">
  <button class="btn" ${diff!==0?'disabled style="opacity:.45"':''} onclick="startDeal()">🎴 تقسیم نقش‌ها و شروع پخش</button></div>`;
 }

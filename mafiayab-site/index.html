@@ -409,6 +409,15 @@ footer{color:#d8b7be}
 nav{bottom:calc(10px + env(safe-area-inset-bottom))}
 .wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.tile:hover{transform:none}}
+
+/* sticky block headers: open header locks at top, tap to close */
+.catblock[aria-expanded="true"]{position:sticky;top:8px;z-index:30;box-shadow:0 12px 30px rgba(0,0,0,.55);border-color:#fbbf24}
+.dealsection{overflow:visible}
+.dealsection summary{position:sticky;top:8px;z-index:25;border-radius:18px}
+.dealblock summary{background:linear-gradient(135deg,#7f1d1d,#450a0a)}
+.namerow{display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:center;margin:8px 0}
+.namerow .num{width:34px;height:34px;border-radius:50%;background:#450a0a;border:1px solid #e11d48;display:grid;place-items:center;font-weight:900;color:#fbbf24}
+.namerow input{width:100%;box-sizing:border-box}
 </style></head><body><div class="wrap"><div id="adminBanner"></div>
 
 <section class="hero" id="home"><div class="userwrap"><button class="userbtn" id="userBtn" onclick="toggleUserMenu(event)" aria-haspopup="menu"><span class="useravatar" id="userAvatar">👤</span><span id="userBtnName">کاربر / ورود</span><span id="userCaret" style="display:none">▾</span></button><button class="notifbtn" id="notifBtn" onclick="openNotifs()" aria-label="اعلان‌ها">🔔<span class="notifbadge" id="notifBadge" style="display:none"></span></button></div>
@@ -435,8 +444,8 @@ nav{bottom:calc(10px + env(safe-area-inset-bottom))}
 
 
 <div class="tiles">
-<button class="tile t4" onclick="openPage('catalog')"><img class="tileicon" src="assets/location-pin.svg" alt="لوکیشن پیج‌های مافیا سراسر کشور"><b>پیج‌های مافیا سراسر کشور</b><small>سراسر ایران، پیشنهادی سایت و منتخب تهران</small></button>
-<button class="tile t8" onclick="openPage('today')"><span class="tic">🗓️</span><b>بازی‌های امروز و بازی‌های پیشنهادی</b><small id="todayTileSub">بازی‌های امروز بر اساس روز هفته</small></button>
+<button class="tile t4" onclick="openPage('catalog')"><img class="tileicon" src="assets/location-pin.svg" alt="لوکیشن پیج‌های مافیا سراسر کشور"><b>پیج‌های مافیا سراسر کشور</b><small>سراسر ایران و منتخب تهران</small></button>
+<button class="tile t8" onclick="openPage('today')"><span class="tic">🗓️</span><b>بازی‌های امروز تهران</b><small id="todayTileSub">بازی‌های امروز تهران بر اساس روز هفته</small></button>
 <button class="tile t2" onclick="openDeal()"><img class="dealogo" src="assets/deal-phone.svg" alt="گوشی در حال انتخاب شماره برای پخش نقش"><b class="bigtitle">پخش نقش</b><small>برحسب سناریو، مثل اپ</small></button>
 <button class="tile t3" onclick="openLeague('knockout')"><span class="tic">🥊</span><b>تورنومنت</b><small>براکت حذفی</small></button>
 <button class="tile t1" onclick="openLeague('league')"><span class="tic">🏆</span><b>لیگ</b><small>همه با همه + جدول امتیاز</small></button>
@@ -492,7 +501,7 @@ nav{bottom:calc(10px + env(safe-area-inset-bottom))}
 <p id="scMsg" class="lead"></p>
 <h3>صحنه‌های اضافه‌شده</h3><div id="scAdminList"><p class="lead">در حال خواندن…</p></div></div>
 <div class="card" style="text-align:right;margin-bottom:16px"><div class="ic">⭐</div><b>پیج‌های پیشنهادی سایت</b>
-<p>هندل پیج را بنویس تا در بخش «پیج‌های پیشنهادی سایت» در کاتالوگ نشان داده شود؛ هر وقت خواستی حذفش کن.</p>
+<p>هندل پیج را بنویس تا در بخش «پیج‌های پیشنهادی سایت» در بازی‌های امروز تهران نشان داده شود؛ هر وقت خواستی حذفش کن.</p>
 <input id="spHandle" dir="ltr" placeholder="@handle" style="width:100%;box-sizing:border-box;padding:12px;border-radius:14px;margin:8px 0">
 <button class="backbtn" onclick="addSuggestedPage()">⭐ افزودن به پیشنهادی‌ها</button>
 <p id="spMsg" class="lead"></p><div id="spList"><p class="lead">در حال خواندن…</p></div></div>
@@ -911,15 +920,27 @@ if(/^#game\//.test(location.hash)){
 </div>
 <button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
 <div id="todayOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
-<h2>🗓️ بازی‌های <span>امروز</span></h2>
-<p class="lead" id="todayLead">در حال بارگذاری بازی‌های امروز…</p>
-<h2>⭐ بازی‌های <span>پیشنهادی</span></h2>
-<p class="lead">پیشنهادی‌ها از بازی‌های امروز انتخاب می‌شوند و بر اساس ستاره‌ها، لایک‌ها و فالوور مرتب‌اند؛ روی هر کارت بزن تا صفحه‌ی همان پیج باز شود.</p>
-<div class="pages" id="todaySuggested"></div>
-<h2>🎴 همه‌ی بازی‌های <span>امروز</span></h2>
-<div class="searchbox"><input id="todaySearch" type="search" placeholder="🔍 جستجو در بازی‌های امروز: اسم پیج، شهر یا گرداننده…" autocomplete="off"></div>
+<h2>🗓️ بازی‌های امروز <span>تهران</span></h2>
+<p class="lead" id="todayLead">در حال بارگذاری بازی‌های امروز تهران…</p>
+<p class="lead">یکی از سه بلوک را بزن تا باز شود؛ هدر بلوک باز بالا قفل می‌شود و با زدن روی همان هدر بسته می‌شود.</p>
+<div class="catblocks">
+<button class="catblock" id="todayBlockAll" aria-expanded="false" onclick="toggleTodayBlock('all')"><span class="chev">▾</span><b>🎴 همه‌ی بازی‌های امروز تهران</b><small id="todayAllSub">همه‌ی پیج‌های فعال تهران که امروز بازی دارند</small></button>
+<div class="catpanel" id="todayPanelAll" hidden>
+<div class="searchbox"><input id="todaySearch" type="search" placeholder="🔍 جستجو در بازی‌های امروز تهران: اسم پیج، شهر یا گرداننده…" autocomplete="off"></div>
 <div class="pages" id="todayGames" style="margin-top:12px"></div>
 <div style="text-align:center;margin-top:12px"><button class="bankbtn" id="todayMore" onclick="todayShow+=30;drawToday()">نمایش بازی‌های بیشتر امروز</button></div>
+</div>
+<button class="catblock" id="todayBlockSuggested" aria-expanded="false" onclick="toggleTodayBlock('suggested')"><span class="chev">▾</span><b>⭐ بازی‌های پیشنهادی</b><small>پیشنهاد از بازی‌های امروز تهران بر اساس ستاره، لایک و فالوور</small></button>
+<div class="catpanel" id="todayPanelSuggested" hidden>
+<p class="lead">پیشنهادی‌ها از بازی‌های امروز تهران انتخاب می‌شوند؛ روی هر کارت بزن تا صفحه‌ی همان پیج باز شود.</p>
+<div class="pages" id="todaySuggested"></div>
+</div>
+<button class="catblock" id="todayBlockPages" aria-expanded="false" onclick="toggleTodayBlock('pages')"><span class="chev">▾</span><b>⭐ پیج‌های پیشنهادی سایت</b><small>پیج‌هایی که سایت برای بازی پیشنهاد می‌کند</small></button>
+<div class="catpanel" id="todayPanelPages" hidden>
+<p class="lead" id="suggestedLead">پیج‌هایی که سایت برای بازی امروز پیشنهاد می‌کند؛ روی هر پیج بزن تا صفحه خودش باز شود.</p>
+<div class="pages" id="suggestedGrid"><p class="lead">در حال بارگذاری پیج‌های پیشنهادی…</p></div>
+</div>
+</div>
 <button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
 <div id="rankingOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
 <h2>📊 رتبه‌بندی <span>محبوب‌ها</span></h2>
@@ -941,7 +962,7 @@ if(/^#game\//.test(location.hash)){
 <button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
 <div id="catalogOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
 <h2 id="tonight">📍 پیج‌های مافیا <span>در سراسر ایران</span></h2>
-<p class="lead">یکی از سه بلوک را بزن تا باز شود.</p>
+<p class="lead">یکی از دو بلوک را بزن تا باز شود؛ هدر بلوک باز بالا قفل می‌شود و با زدن روی همان هدر بسته می‌شود.</p>
 <div class="catblocks">
 <button class="catblock" id="catBlockAll" aria-expanded="false" onclick="toggleCatBlock('all')"><span class="chev">▾</span><b>📍 پیج‌های مافیا سراسر ایران</b><small>جستجو و فیلتر: همه‌ی شهرها، همه‌ی روزها، فعال، گرداننده</small></button>
 <div class="catpanel" id="catPanelAll" hidden>
@@ -954,11 +975,6 @@ if(/^#game\//.test(location.hash)){
 <button id="catalogClear" type="button">✖ پاک کردن فیلترها</button>
 </div>
 <div id="catalogResults" class="pages" style="margin-top:12px"><p class="lead" style="grid-column:1/-1">🔍 برای دیدن پیج‌ها، جستجو کن یا یک فیلتر انتخاب کن.</p></div>
-</div>
-<button class="catblock" id="catBlockSuggested" aria-expanded="false" onclick="toggleCatBlock('suggested')"><span class="chev">▾</span><b>⭐ پیج‌های پیشنهادی سایت</b><small>پیشنهاد سایت برای بازی امروز</small></button>
-<div class="catpanel" id="catPanelSuggested" hidden>
-<p class="lead" id="suggestedLead">پیج‌هایی که سایت برای بازی امروز پیشنهاد می‌کند؛ روی هر پیج بزن تا صفحه خودش باز شود.</p>
-<div class="pages" id="suggestedGrid"><p class="lead">در حال بارگذاری پیج‌های پیشنهادی…</p></div>
 </div>
 <button class="catblock" id="catBlockTehran" aria-expanded="false" onclick="toggleCatBlock('tehran')"><span class="chev">▾</span><b>📍 پیج‌های منتخب تهران</b><small id="tehranBlockSub">پیج‌های فعال تهران بر اساس روزهای بازی هفته</small></button>
 <div class="catpanel" id="catPanelTehran" hidden>
@@ -1202,12 +1218,15 @@ const FA_DAYS={Saturday:'شنبه',Sunday:'یکشنبه',Monday:'دوشنبه',T
 function tehranTodayFa(){try{return FA_DAYS[new Intl.DateTimeFormat('en-US',{weekday:'long',timeZone:'Asia/Tehran'}).format(new Date())]||''}catch(e){return ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'][new Date().getDay()]}}
 let todayShow=30;
 function todayGamesList(){const day=tehranTodayFa();return (catalogData||[]).filter(c=>c.active!==false&&String(c.days||'').split('،').map(d=>d.trim()).includes(day))}
+function tehranTodayGames(){const day=tehranTodayFa();return (catalogData||[]).filter(c=>c.active!==false&&String(c.city).includes('تهران')&&String(c.days||'').split('،').map(d=>d.trim()).includes(day))}
 function drawToday(){
- const day=tehranTodayFa();const sub=document.getElementById('todayTileSub');if(sub)sub.textContent='امروز '+day+' — بازی‌های امروز و پیشنهادی‌ها';
+ const day=tehranTodayFa();const sub=document.getElementById('todayTileSub');
  const lead=document.getElementById('todayLead'),sug=document.getElementById('todaySuggested'),box=document.getElementById('todayGames');if(!lead||!sug||!box)return;
- if(!catalogData){lead.textContent='در حال بارگذاری بازی‌های امروز…';return}
- const games=todayGamesList();
- lead.textContent='امروز '+day+' است؛ '+fa(games.length)+' پیج فعال امروز بازی دارد. رزرو بازی فعلاً در دست ساخت است.';
+ if(!catalogData){if(sub)sub.textContent='امروز '+day+' — بازی‌های امروز تهران';lead.textContent='در حال بارگذاری بازی‌های امروز تهران…';return}
+ const games=tehranTodayGames();
+ if(sub)sub.textContent='امروز '+day+' — '+fa(games.length)+' بازی فعال تهران';
+ const allSub=document.getElementById('todayAllSub');if(allSub)allSub.textContent='امروز '+day+' — '+fa(games.length)+' پیج فعال تهران بازی دارد';
+ lead.textContent='امروز '+day+' است؛ '+fa(games.length)+' پیج فعال تهران امروز بازی دارد. رزرو بازی فعلاً در دست ساخت است.';
  sug.innerHTML=games.length?sortByScore([...games]).slice(0,12).map(pageCardHtml).join(''):'<p class="lead">برای امروز بازی ثبت‌شده‌ای پیدا نشد.</p>';
  const q=normFa((document.getElementById('todaySearch')||{}).value||'');
  const hits=sortByScore(games.filter(c=>!q||normFa(c.title+' '+c.handle+' '+c.city+' '+c.district+' '+c.moderator).includes(q)));
@@ -1439,7 +1458,9 @@ drawRanking();loadVotes();
 function starsHtml(c,big){return rateStarsHtml(ratingId(c))}
 function avgText(c){return rateAvgHtml(ratingId(c))}
 let tehranShow=30;
-function toggleCatBlock(name){const panels={all:'catPanelAll',suggested:'catPanelSuggested',tehran:'catPanelTehran'};const btns={all:'catBlockAll',suggested:'catBlockSuggested',tehran:'catBlockTehran'};const panel=document.getElementById(panels[name]);if(!panel)return;const willOpen=panel.hidden;Object.keys(panels).forEach(k=>{const p=document.getElementById(panels[k]),b=document.getElementById(btns[k]);if(p)p.hidden=!(k===name&&willOpen);if(b){b.setAttribute('aria-expanded',(k===name&&willOpen)?'true':'false');const ch=b.querySelector('.chev');if(ch)ch.textContent=(k===name&&willOpen)?'▴':'▾'}});if(willOpen){if(name==='suggested'&&window.drawSuggested)drawSuggested();if(name==='tehran')drawTehran();panel.scrollIntoView({behavior:'smooth',block:'nearest'})}}
+function toggleStickyBlock(panels,btns,name){const panel=document.getElementById(panels[name]);if(!panel)return false;const willOpen=panel.hidden;Object.keys(panels).forEach(k=>{const p=document.getElementById(panels[k]),b=document.getElementById(btns[k]);if(p)p.hidden=!(k===name&&willOpen);if(b){b.setAttribute('aria-expanded',(k===name&&willOpen)?'true':'false');const ch=b.querySelector('.chev');if(ch)ch.textContent=(k===name&&willOpen)?'▴':'▾'}});const btn=document.getElementById(btns[name]);if(btn)btn.scrollIntoView({behavior:'smooth',block:'start'});return willOpen}
+function toggleCatBlock(name){const willOpen=toggleStickyBlock({all:'catPanelAll',tehran:'catPanelTehran'},{all:'catBlockAll',tehran:'catBlockTehran'},name);if(willOpen&&name==='tehran')drawTehran()}
+function toggleTodayBlock(name){const willOpen=toggleStickyBlock({all:'todayPanelAll',suggested:'todayPanelSuggested',pages:'todayPanelPages'},{all:'todayBlockAll',suggested:'todayBlockSuggested',pages:'todayBlockPages'},name);if(willOpen){drawToday();if(name==='pages'&&window.drawSuggested)drawSuggested()}}
 function drawTehran(){
  const el=document.getElementById('tehranPages');if(!el)return;
  if(!catalogData){el.innerHTML='<p class="lead">در حال بارگذاری پیج‌های تهران…</p>';return}
@@ -1517,7 +1538,7 @@ const sampleRoles=[{name:'پدرخوانده',side:'مافیا',sideKey:'MAFIA',
 async function loadBank(){
  if(bankPromise)return bankPromise;bankLoaded=true;bankPromise=(async()=>{
  try{
-  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20261231g'),fetch('data/scenarios.json?v=20261231g'),fetch('data/multiverse.json?v=20261231g'),fetch('data/guides.json?v=20261231g')]);
+  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20261231h'),fetch('data/scenarios.json?v=20261231h'),fetch('data/multiverse.json?v=20261231h'),fetch('data/guides.json?v=20261231h')]);
   if(!r1.ok||!r2.ok)throw new Error('data');
   const _rd=await r1.json();bankRoles=_rd.roles;bankLastMove=_rd.lastMoveCards||[];bankScenarios=(await r2.json()).scenarios;bankMultiverse=r3.ok?(await r3.json()).roles:[];try{const _gs=r4.ok?await r4.json():[];_gs.forEach(g=>{[['mafia','مافیا'],['citizens','شهروند'],['independents','مستقل']].forEach(([k,side])=>(g[k]||[]).forEach(r=>{const key=g.titleFa+'|'+r.nameFa;if(!bankGuideSides[key])bankGuideSides[key]={side:side,description:r.ability||''};if(!bankGuideSides[r.nameFa])bankGuideSides[r.nameFa]={side:side,description:r.ability||''}}))})}catch(e){}
  }catch(e){bankRoles=sampleRoles;bankScenarios=[{title:'شب مافیا',roles:sampleRoles.map(r=>r.name)}];
@@ -1741,7 +1762,7 @@ const catClear=document.getElementById('catalogClear');
 if(catClear)catClear.addEventListener('click',()=>{if(catInput)catInput.value='';document.getElementById('catalogCity').value='';document.getElementById('catalogDay').value='';catalogActiveFilter='';catalogModOnly=false;document.querySelectorAll('#catalogActive button').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});drawCatalog('')});
 loadCatalog();
 const todayInput=document.getElementById('todaySearch');let todayTimer=null;if(todayInput)todayInput.addEventListener('input',()=>{clearTimeout(todayTimer);todayTimer=setTimeout(()=>{todayShow=30;drawToday()},150)});
-drawToday();
+drawToday();setInterval(drawToday,60000);
 
 
 
@@ -2139,11 +2160,11 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20261231g').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20261231h').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
-<script src="assets/play.js?v=20261231g"></script>
+<script src="assets/play.js?v=20261231h"></script>
 <style>.pwWrap{position:relative;display:inline-block;width:min(340px,92%);vertical-align:middle}.pwWrap input{width:100%!important;box-sizing:border-box;padding-left:56px!important}.pwEye{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;background:#fbbf24;border:2px solid #fff3;font-size:20px;cursor:pointer;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(251,191,36,.55)}</style>
 <script>window.togglePw=function(id,btn){var i=document.getElementById(id);if(!i)return;var show=i.type==='password';i.type=show?'text':'password';btn.textContent=show?'🙈':'👁️';btn.setAttribute('aria-label',show?'پنهان کردن رمز':'نمایش رمز');i.focus()};document.querySelectorAll('input[type="password"]').forEach(function(i){if(i.closest('.pwWrap'))return;var w=document.createElement('span');w.className='pwWrap';i.parentNode.insertBefore(w,i);w.appendChild(i);var b=document.createElement('button');b.type='button';b.className='pwEye';b.textContent='👁️';b.setAttribute('aria-label','نمایش رمز');b.onclick=function(){togglePw(i.id,b)};w.appendChild(b)});</script>
 
@@ -2213,7 +2234,7 @@ window.closeSceneModal=function(){$('sceneModal').classList.remove('open');$('sc
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSceneModal()});
 window.loadScenes=async function(){drawChips();if(loaded){drawScenes();loadSceneLikes();return}
  try{const [file,remote]=await Promise.all([
-   fetch('data/scenes.json?v=20261231g').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
+   fetch('data/scenes.json?v=20261231h').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
    apiSc('/scenes',{}).catch(()=>({items:[]}))]);
   const seen=new Set();scenes=[];
   [...(remote.items||[]),...((file&&file.items)||[])].forEach(x=>{const k=x.id||x.url;if(x&&x.url&&!seen.has(k)){seen.add(k);scenes.push(x)}});
@@ -2297,7 +2318,7 @@ window.deleteScene=async function(id){if(!confirm('این صحنه از سایت
 })();</script>
 <script>
 (function(){var el=document.getElementById('dailySlogan');if(!el)return;
-fetch('data/slogans.json?v=20261231g').then(function(r){return r.ok?r.json():null}).then(function(d){
+fetch('data/slogans.json?v=20261231h').then(function(r){return r.ok?r.json():null}).then(function(d){
 var list=d&&(d.slogans||d);if(!list||!list.length)return;
 var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);
 var day=Math.floor(Date.UTC(parts[0],parts[1]-1,parts[2])/86400000);
@@ -2500,7 +2521,7 @@ async function drawSuggested(){
  if(!catalogData){el.innerHTML='<p class="lead">در حال بارگذاری پیج‌های پیشنهادی…</p>';setTimeout(drawSuggested,1200);return}
  if(suggestedHandles===null){try{const d=await apiSc('/suggested-pages',{});suggestedHandles=d.handles||[]}catch(e){suggestedHandles=[]}}
  let list=suggestedHandles.map(h=>catalogData.find(c=>normHandle(c.handle)===normHandle(h))).filter(Boolean);
- if(!list.length)list=sortByScore(todayGamesList()).slice(0,10);
+ if(!list.length)list=sortByScore(tehranTodayGames()).slice(0,10);
  el.innerHTML=list.length?list.slice(0,10).map(pageCardHtml).join(''):'<p class="lead">هنوز پیج پیشنهادی انتخاب نشده است.</p>';
 }
 window.loadAdminSuggested=async function(){
