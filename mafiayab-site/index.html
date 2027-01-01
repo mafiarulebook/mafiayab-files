@@ -418,6 +418,34 @@ nav{bottom:calc(10px + env(safe-area-inset-bottom))}
 .namerow{display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:center;margin:8px 0}
 .namerow .num{width:34px;height:34px;border-radius:50%;background:#450a0a;border:1px solid #e11d48;display:grid;place-items:center;font-weight:900;color:#fbbf24}
 .namerow input{width:100%;box-sizing:border-box}
+
+/* Gisheh-style large photo cards + full-width page (2027-01-01) */
+.wrap{max-width:1600px;padding:18px clamp(14px,2.5vw,40px) 90px}
+.detailwrap{max-width:1600px;padding:16px clamp(14px,2.5vw,40px) 100px}
+.pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+@media(max-width:1150px){.pages{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.pages{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.pagecard{padding:0;overflow:hidden;text-align:right;border-radius:18px;background:#fff;color:#1c1917;border:1px solid #e7e5e4;display:flex;flex-direction:column}
+.pagecard:hover{border-color:#e11d48;transform:translateY(-2px)}
+.pagecard .photorow{position:relative;aspect-ratio:16/10;background:linear-gradient(150deg,#450a0a,#7f1d1d);overflow:hidden;flex:none}
+.pagecard .photorow img{width:100%;height:100%;border-radius:0;border:0;object-fit:cover;display:block;background:#450a0a}
+.pagecard .photorow .ph{width:100%;height:100%;border-radius:0;border:0;font-size:64px}
+.pagecard .heartbtn{position:absolute;bottom:10px;inset-inline-end:10px;width:44px;height:44px;min-height:44px;border-radius:14px;border:1px solid #e7e5e4;background:#fffffff2;font-size:20px;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:2}
+.pagecard .heartbtn.on{color:#e11d48;border-color:#fda4af}
+.pagecard .cardbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pagecard .cardbody b{font-size:17px;line-height:1.7;margin:0;color:#1c1917}
+.pagecard .cardbody small{color:#57534e;line-height:1.8}
+.pagecard .cardbody .mod{color:#b45309}
+.pagecard .metaRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.pagecard .metaChip{background:#f5f5f4;border:1px solid #e7e5e4;color:#44403c;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800}
+.pagecard .addr{color:#78716c;font-size:13px}
+.pagecard .reservebtn{margin-top:auto}
+.pagecard .catrate{margin-top:6px}
+.pagecard .stars .star{color:#d6d3d1}.pagecard .stars .star.on{color:#f59e0b}
+.pagecard .avg{color:#b45309}.pagecard .votes,.pagecard .myrate{color:#78716c}
+@media(max-width:600px){.pagecard .cardbody{padding:10px 11px 12px}.pagecard .cardbody b{font-size:14.5px}.pagecard .cardbody small{font-size:12px}.pagecard .heartbtn{width:40px;height:40px;min-height:40px;font-size:17px}}
+.pagecard .photorow img{position:absolute;inset:0}
+.pagecard .photorow .ph{position:absolute;inset:0}
 </style></head><body><div class="wrap"><div id="adminBanner"></div>
 
 <section class="hero" id="home"><div class="userwrap"><button class="userbtn" id="userBtn" onclick="toggleUserMenu(event)" aria-haspopup="menu"><span class="useravatar" id="userAvatar">👤</span><span id="userBtnName">کاربر / ورود</span><span id="userCaret" style="display:none">▾</span></button><button class="notifbtn" id="notifBtn" onclick="openNotifs()" aria-label="اعلان‌ها">🔔<span class="notifbadge" id="notifBadge" style="display:none"></span></button></div>
@@ -444,7 +472,7 @@ nav{bottom:calc(10px + env(safe-area-inset-bottom))}
 
 
 <div class="tiles">
-<button class="tile t4" onclick="openPage('catalog')"><img class="tileicon" src="assets/location-pin.svg" alt="لوکیشن پیج‌های مافیا سراسر کشور"><b>پیج‌های مافیا سراسر کشور</b><small>سراسر ایران و منتخب تهران</small></button>
+<button class="tile t4" onclick="openPage('catalog')"><img class="tileicon" src="assets/location-pin.svg" alt="لوکیشن پیج‌های مافیا سراسر کشور"><b>پیج‌های مافیا سراسر کشور</b><small>سراسر ایران و منتخب تهران، کرج، شیراز، مشهد و اصفهان</small></button>
 <button class="tile t8" onclick="openPage('today')"><span class="tic">🗓️</span><b>بازی‌های امروز سراسر ایران</b><small id="todayTileSub">پیج‌های فعال ایران که امروز بازی دارند</small></button>
 <button class="tile t2" onclick="openDeal()"><img class="dealogo" src="assets/deal-phone.svg" alt="گوشی در حال انتخاب شماره برای پخش نقش"><b class="bigtitle">پخش نقش</b><small>برحسب سناریو، مثل اپ</small></button>
 <button class="tile t3" onclick="openLeague('knockout')"><span class="tic">🥊</span><b>تورنومنت</b><small>براکت حذفی</small></button>
@@ -963,7 +991,7 @@ if(/^#game\//.test(location.hash)){
 <button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
 <div id="catalogOverlay" class="pageOverlay" role="dialog" aria-modal="true"><div class="detailwrap"><button class="backbtn" onclick="closePage()">← بازگشت</button>
 <h2 id="tonight">📍 پیج‌های مافیا <span>در سراسر ایران</span></h2>
-<p class="lead">یکی از دو بلوک را بزن تا باز شود؛ هدر بلوک باز بالا قفل می‌شود و با زدن روی همان هدر بسته می‌شود.</p>
+<p class="lead">یکی از بلوک‌ها را بزن تا باز شود؛ هدر بلوک باز بالا قفل می‌شود و با زدن روی همان هدر بسته می‌شود.</p>
 <div class="catblocks">
 <button class="catblock" id="catBlockAll" aria-expanded="false" onclick="toggleCatBlock('all')"><span class="chev">▾</span><b>📍 پیج‌های مافیا سراسر ایران</b><small>جستجو و فیلتر: همه‌ی شهرها، همه‌ی روزها، فعال، گرداننده</small></button>
 <div class="catpanel" id="catPanelAll" hidden>
@@ -981,6 +1009,26 @@ if(/^#game\//.test(location.hash)){
 <div class="catpanel" id="catPanelTehran" hidden>
 <p class="lead" id="tehranLead">پیج‌های فعال تهران که امروز بازی دارند؛ بر اساس جدول روزهای هفته.</p>
 <div class="pages" id="tehranPages"></div><div style="text-align:center;margin-top:12px"><button class="bankbtn" id="tehranMore" onclick="tehranShow+=30;drawTehran()">نمایش پیج‌های بیشتر تهران</button></div>
+</div>
+<button class="catblock" id="catBlockKaraj" aria-expanded="false" onclick="toggleCatBlock('karaj')"><span class="chev">▾</span><b>📍 پیج‌های منتخب کرج</b><small id="karajBlockSub">پیج‌های فعال کرج بر اساس روزهای بازی هفته</small></button>
+<div class="catpanel" id="catPanelKaraj" hidden>
+<p class="lead" id="karajLead">پیج‌های فعال کرج که امروز بازی دارند؛ بر اساس جدول روزهای هفته.</p>
+<div class="pages" id="karajPages"></div><div style="text-align:center;margin-top:12px"><button class="bankbtn" id="karajMore" onclick="cityShow.karaj+=30;drawCity('karaj','کرج')">نمایش پیج‌های بیشتر کرج</button></div>
+</div>
+<button class="catblock" id="catBlockShiraz" aria-expanded="false" onclick="toggleCatBlock('shiraz')"><span class="chev">▾</span><b>📍 پیج‌های منتخب شیراز</b><small id="shirazBlockSub">پیج‌های فعال شیراز بر اساس روزهای بازی هفته</small></button>
+<div class="catpanel" id="catPanelShiraz" hidden>
+<p class="lead" id="shirazLead">پیج‌های فعال شیراز که امروز بازی دارند؛ بر اساس جدول روزهای هفته.</p>
+<div class="pages" id="shirazPages"></div><div style="text-align:center;margin-top:12px"><button class="bankbtn" id="shirazMore" onclick="cityShow.shiraz+=30;drawCity('shiraz','شیراز')">نمایش پیج‌های بیشتر شیراز</button></div>
+</div>
+<button class="catblock" id="catBlockMashhad" aria-expanded="false" onclick="toggleCatBlock('mashhad')"><span class="chev">▾</span><b>📍 پیج‌های منتخب مشهد</b><small id="mashhadBlockSub">پیج‌های فعال مشهد بر اساس روزهای بازی هفته</small></button>
+<div class="catpanel" id="catPanelMashhad" hidden>
+<p class="lead" id="mashhadLead">پیج‌های فعال مشهد که امروز بازی دارند؛ بر اساس جدول روزهای هفته.</p>
+<div class="pages" id="mashhadPages"></div><div style="text-align:center;margin-top:12px"><button class="bankbtn" id="mashhadMore" onclick="cityShow.mashhad+=30;drawCity('mashhad','مشهد')">نمایش پیج‌های بیشتر مشهد</button></div>
+</div>
+<button class="catblock" id="catBlockIsfahan" aria-expanded="false" onclick="toggleCatBlock('isfahan')"><span class="chev">▾</span><b>📍 پیج‌های منتخب اصفهان</b><small id="isfahanBlockSub">پیج‌های فعال اصفهان بر اساس روزهای بازی هفته</small></button>
+<div class="catpanel" id="catPanelIsfahan" hidden>
+<p class="lead" id="isfahanLead">پیج‌های فعال اصفهان که امروز بازی دارند؛ بر اساس جدول روزهای هفته.</p>
+<div class="pages" id="isfahanPages"></div><div style="text-align:center;margin-top:12px"><button class="bankbtn" id="isfahanMore" onclick="cityShow.isfahan+=30;drawCity('isfahan','اصفهان')">نمایش پیج‌های بیشتر اصفهان</button></div>
 </div>
 </div>
 <button class="backbtn" onclick="closePage()" style="margin-top:16px">← بازگشت به خانه</button></div></div>
@@ -1129,15 +1177,21 @@ function logoImg(handle,name,cls){
  const f=encodeURIComponent(normHandle(handle)+'.webp');
  return `<img class="${cls||''}" src="${CDN_LOGO}${f}" alt="لوگوی ${escH(name||handle)}" loading="lazy" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='${RAW_LOGO}${f}'}else{this.outerHTML='<div class=ph>🎩</div>'}">`;
 }
+function pageHeartOn(handle){try{const f=JSON.parse(localStorage.getItem('mafiayabCardHearts')||'[]');return f.includes(normHandle(handle))}catch(e){return false}}
+window.toggleCardHeart=async function(btn,handle,ev){if(ev)ev.stopPropagation();handle=normHandle(handle);let f=[];try{f=JSON.parse(localStorage.getItem('mafiayabCardHearts')||'[]')}catch(e){}const on=f.includes(handle);f=on?f.filter(x=>x!==handle):f.concat(handle);try{localStorage.setItem('mafiayabCardHearts',JSON.stringify(f))}catch(e){}document.querySelectorAll('[data-heart="'+handle+'"]').forEach(b=>{b.classList.toggle('on',!on);b.textContent=!on?'❤️':'🤍';b.setAttribute('aria-pressed',String(!on))});let sess=null;try{sess=JSON.parse(localStorage.getItem('mafiayabPhoneSession')||'null')}catch(e){}if(sess&&window.toggleFav){try{await toggleFav('page_'+handle)}catch(e){}}};
 function pageCardHtml(c){
- const id=ratingId(c);
- return `<div class="pagecard" onclick="openCatalogDetail('${escH(c.handle)}')" style="cursor:pointer">${logoImg(c.handle,c.title)}
- <b>${escH(c.title||c.handle)}</b><small dir="ltr">@${escH(c.handle)}</small>
+ const id=ratingId(c);const photo=(Array.isArray(c.photos)&&c.photos.filter(Boolean)[0])||'';
+ const heart=pageHeartOn(c.handle);
+ const addr=[c.district,c.address].filter(Boolean).join('، ');
+ return `<div class="pagecard" onclick="openCatalogDetail('${escH(c.handle)}')" style="cursor:pointer">
+ <div class="photorow">${photo?`<img src="${escH(photoUrl(photo))}" alt="عکس ${escH(c.title||c.handle)}" loading="lazy" onerror="this.style.display='none'">`:''}${logoImg(c.handle,c.title)}<button type="button" class="heartbtn${heart?' on':''}" data-heart="${escH(normHandle(c.handle))}" aria-label="علاقه‌مندی ${escH(c.title||c.handle)}" aria-pressed="${heart}" onclick="toggleCardHeart(this,'${escH(c.handle)}',event)">${heart?'❤️':'🤍'}</button></div>
+ <div class="cardbody"><b>${escH(c.title||c.handle)}</b><small dir="ltr">@${escH(c.handle)}</small>
  ${c.moderator?`<small class="mod">🎙️ گرداننده: ${escH(c.moderator)}</small>`:''}
- <small>📍 ${escH(c.city)}${c.district?'، '+escH(c.district):''}</small>${c.days?`<small>🗓️ ${escH(c.days)}</small>`:''}
- <small><span class="badge ${c.active===false?'inact':'act'}">${c.active===false?'⛔ غیرفعال':'✅ فعال'}</span></small>
+ <div class="metaRow"><span class="metaChip">📍 ${escH(c.city||'نامشخص')}</span>${c.followers?`<span class="metaChip">👁️ ${fa(c.followers)}</span>`:''}<span class="badge ${c.active===false?'inact':'act'}">${c.active===false?'⛔ غیرفعال':'✅ فعال'}</span></div>
+ ${c.days?`<small>🗓️ ${escH(c.days)}</small>`:''}
+ ${addr?`<small class="addr">📌 ${escH(addr)}</small>`:''}
  <button class="reservebtn" type="button" disabled onclick="event.stopPropagation()">🎟️ رزرو بازی — 🚧 در دست ساخت</button>
- <div class="catrate" data-rate-id="${id}" onclick="event.stopPropagation()"><div class="avgwrap">${rateAvgHtml(id)}</div><div class="stars">${rateStarsHtml(id)}</div><div class="myrate">${myRates[id]?'✅ امتیاز شما: '+fa(myRates[id])+' ستاره — برای حذف، همان ستاره را دوباره بزن':''}</div></div></div>`;
+ <div class="catrate" data-rate-id="${id}" onclick="event.stopPropagation()"><div class="avgwrap">${rateAvgHtml(id)}</div><div class="stars">${rateStarsHtml(id)}</div><div class="myrate">${myRates[id]?'✅ امتیاز شما: '+fa(myRates[id])+' ستاره — برای حذف، همان ستاره را دوباره بزن':''}</div></div></div></div>`;
 }
 function openCatalogDetail(handle,opts){
  const c=(catalogData||[]).find(x=>normHandle(x.handle)===normHandle(handle));
@@ -1464,7 +1518,21 @@ function starsHtml(c,big){return rateStarsHtml(ratingId(c))}
 function avgText(c){return rateAvgHtml(ratingId(c))}
 let tehranShow=30;
 function toggleStickyBlock(panels,btns,name){const panel=document.getElementById(panels[name]);if(!panel)return false;const willOpen=panel.hidden;Object.keys(panels).forEach(k=>{const p=document.getElementById(panels[k]),b=document.getElementById(btns[k]);if(p)p.hidden=!(k===name&&willOpen);if(b){b.setAttribute('aria-expanded',(k===name&&willOpen)?'true':'false');const ch=b.querySelector('.chev');if(ch)ch.textContent=(k===name&&willOpen)?'▴':'▾'}});const btn=document.getElementById(btns[name]);if(btn)btn.scrollIntoView({behavior:'smooth',block:'start'});return willOpen}
-function toggleCatBlock(name){const willOpen=toggleStickyBlock({all:'catPanelAll',tehran:'catPanelTehran'},{all:'catBlockAll',tehran:'catBlockTehran'},name);if(willOpen&&name==='tehran')drawTehran()}
+const CITY_BLOCKS={tehran:'تهران',karaj:'کرج',shiraz:'شیراز',mashhad:'مشهد',isfahan:'اصفهان'};
+let cityShow={karaj:30,shiraz:30,mashhad:30,isfahan:30};
+function drawCity(key,city){
+ const el=document.getElementById(key+'Pages');if(!el)return;
+ if(!catalogData){el.innerHTML='<p class="lead">در حال بارگذاری پیج‌های '+city+'…</p>';return}
+ const day=tehranTodayFa();const lead=document.getElementById(key+'Lead');const sub=document.getElementById(key+'BlockSub');
+ const inCity=catalogData.filter(c=>c.active!==false&&String(c.city).includes(city));
+ const today=sortByScore(inCity.filter(c=>String(c.days||'').split('،').map(d=>d.trim()).includes(day)));
+ const list=today.length?today:sortByScore(inCity.slice());
+ if(lead)lead.textContent=today.length?('امروز '+day+' است؛ '+fa(today.length)+' پیج فعال '+city+' امروز بازی دارد. روی هر پیج بزن تا صفحه خودش باز شود.'):('امروز '+day+' پیج فعال '+city+' با روز بازی ثبت‌شده نداریم؛ همه‌ی '+fa(inCity.length)+' پیج فعال '+city+' را نشان می‌دهیم.');
+ if(sub)sub.textContent=today.length?('امروز '+day+' — '+fa(today.length)+' پیج فعال '+city+' بازی دارد'):('پیج‌های فعال '+city+' — '+fa(inCity.length)+' پیج');
+ el.innerHTML=list.slice(0,cityShow[key]).map(pageCardHtml).join('')||'<p class="lead">پیجی برای '+city+' پیدا نشد.</p>';
+ const more=document.getElementById(key+'More');if(more)more.style.display=cityShow[key]>=list.length?'none':'';
+}
+function toggleCatBlock(name){const panels={all:'catPanelAll',tehran:'catPanelTehran',karaj:'catPanelKaraj',shiraz:'catPanelShiraz',mashhad:'catPanelMashhad',isfahan:'catPanelIsfahan'};const btns={all:'catBlockAll',tehran:'catBlockTehran',karaj:'catBlockKaraj',shiraz:'catBlockShiraz',mashhad:'catBlockMashhad',isfahan:'catBlockIsfahan'};const willOpen=toggleStickyBlock(panels,btns,name);if(willOpen&&name==='tehran')drawTehran();if(willOpen&&CITY_BLOCKS[name]&&name!=='tehran')drawCity(name,CITY_BLOCKS[name])}
 function toggleTodayBlock(name){const willOpen=toggleStickyBlock({all:'todayPanelAll',nation:'todayPanelNation',pages:'todayPanelPages'},{all:'todayBlockAll',nation:'todayBlockNation',pages:'todayBlockPages'},name);if(willOpen){drawToday();if(name==='pages'&&window.drawSuggested)drawSuggested()}}
 function drawTehran(){
  const el=document.getElementById('tehranPages');if(!el)return;
@@ -1543,7 +1611,7 @@ const sampleRoles=[{name:'پدرخوانده',side:'مافیا',sideKey:'MAFIA',
 async function loadBank(){
  if(bankPromise)return bankPromise;bankLoaded=true;bankPromise=(async()=>{
  try{
-  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20261231i'),fetch('data/scenarios.json?v=20261231i'),fetch('data/multiverse.json?v=20261231i'),fetch('data/guides.json?v=20261231i')]);
+  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20270101a'),fetch('data/scenarios.json?v=20270101a'),fetch('data/multiverse.json?v=20270101a'),fetch('data/guides.json?v=20270101a')]);
   if(!r1.ok||!r2.ok)throw new Error('data');
   const _rd=await r1.json();bankRoles=_rd.roles;bankLastMove=_rd.lastMoveCards||[];bankScenarios=(await r2.json()).scenarios;bankMultiverse=r3.ok?(await r3.json()).roles:[];try{const _gs=r4.ok?await r4.json():[];_gs.forEach(g=>{[['mafia','مافیا'],['citizens','شهروند'],['independents','مستقل']].forEach(([k,side])=>(g[k]||[]).forEach(r=>{const key=g.titleFa+'|'+r.nameFa;if(!bankGuideSides[key])bankGuideSides[key]={side:side,description:r.ability||''};if(!bankGuideSides[r.nameFa])bankGuideSides[r.nameFa]={side:side,description:r.ability||''}}))})}catch(e){}
  }catch(e){bankRoles=sampleRoles;bankScenarios=[{title:'شب مافیا',roles:sampleRoles.map(r=>r.name)}];
@@ -2166,11 +2234,11 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20261231i').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20270101a').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
-<script src="assets/play.js?v=20261231i"></script>
+<script src="assets/play.js?v=20270101a"></script>
 <style>.pwWrap{position:relative;display:inline-block;width:min(340px,92%);vertical-align:middle}.pwWrap input{width:100%!important;box-sizing:border-box;padding-left:56px!important}.pwEye{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;background:#fbbf24;border:2px solid #fff3;font-size:20px;cursor:pointer;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(251,191,36,.55)}</style>
 <script>window.togglePw=function(id,btn){var i=document.getElementById(id);if(!i)return;var show=i.type==='password';i.type=show?'text':'password';btn.textContent=show?'🙈':'👁️';btn.setAttribute('aria-label',show?'پنهان کردن رمز':'نمایش رمز');i.focus()};document.querySelectorAll('input[type="password"]').forEach(function(i){if(i.closest('.pwWrap'))return;var w=document.createElement('span');w.className='pwWrap';i.parentNode.insertBefore(w,i);w.appendChild(i);var b=document.createElement('button');b.type='button';b.className='pwEye';b.textContent='👁️';b.setAttribute('aria-label','نمایش رمز');b.onclick=function(){togglePw(i.id,b)};w.appendChild(b)});</script>
 
@@ -2240,7 +2308,7 @@ window.closeSceneModal=function(){$('sceneModal').classList.remove('open');$('sc
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSceneModal()});
 window.loadScenes=async function(){drawChips();if(loaded){drawScenes();loadSceneLikes();return}
  try{const [file,remote]=await Promise.all([
-   fetch('data/scenes.json?v=20261231i').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
+   fetch('data/scenes.json?v=20270101a').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
    apiSc('/scenes',{}).catch(()=>({items:[]}))]);
   const seen=new Set();scenes=[];
   [...(remote.items||[]),...((file&&file.items)||[])].forEach(x=>{const k=x.id||x.url;if(x&&x.url&&!seen.has(k)){seen.add(k);scenes.push(x)}});
@@ -2324,7 +2392,7 @@ window.deleteScene=async function(id){if(!confirm('این صحنه از سایت
 })();</script>
 <script>
 (function(){var el=document.getElementById('dailySlogan');if(!el)return;
-fetch('data/slogans.json?v=20261231i').then(function(r){return r.ok?r.json():null}).then(function(d){
+fetch('data/slogans.json?v=20270101a').then(function(r){return r.ok?r.json():null}).then(function(d){
 var list=d&&(d.slogans||d);if(!list||!list.length)return;
 var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);
 var day=Math.floor(Date.UTC(parts[0],parts[1]-1,parts[2])/86400000);
