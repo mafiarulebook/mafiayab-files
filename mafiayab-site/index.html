@@ -451,6 +451,20 @@ nav{bottom:calc(10px + env(safe-area-inset-bottom))}
 @media(max-width:600px){.pagecard{border-radius:14px}.pagecard .cardbody{padding:8px 9px 10px}.pagecard .cardbody b{font-size:13px}.pagecard .cardbody small{font-size:11px}.pagecard .heartbtn{width:34px;height:34px;min-height:34px;font-size:15px}.pagecard .reservebtn{font-size:10.5px}}
 .pagecard .photorow img{position:absolute;inset:0}
 .pagecard .photorow .ph{position:absolute;inset:0}
+
+/* Smaller homepage tiles (2027-01-01): roughly half the former area */
+.tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0}
+.tile{aspect-ratio:auto;min-height:218px;padding:18px 14px;gap:8px;border-radius:20px}
+.tile .dealogo,.tile .tileicon{width:64px;height:64px}
+.tile .tic{font-size:42px;line-height:1.2}
+.tile b{font-size:18px;line-height:1.7}
+.tile .bigtitle{font-size:26px}
+.tile small{font-size:13px;line-height:1.8}
+@media(max-width:1250px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{min-height:205px}}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{min-height:190px;padding:16px 10px}.tile .dealogo,.tile .tileicon{width:56px;height:56px}.tile .tic{font-size:38px}.tile b{font-size:17px}}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.tile{min-height:150px;padding:13px 8px;gap:6px;border-radius:18px}.tile .dealogo,.tile .tileicon{width:52px;height:52px}.tile .tic{font-size:34px}.tile b{font-size:15.5px;line-height:1.65}.tile .bigtitle{font-size:23px}.tile small{font-size:11.5px;line-height:1.65}}
+@media(max-width:380px){.tile{min-height:142px}.tile b{font-size:15px}}
+nav{z-index:160}
 </style></head><body><div class="wrap"><div id="adminBanner"></div>
 
 <section class="hero" id="home"><div class="userwrap"><button class="userbtn" id="userBtn" onclick="toggleUserMenu(event)" aria-haspopup="menu"><span class="useravatar" id="userAvatar">👤</span><span id="userBtnName">کاربر / ورود</span><span id="userCaret" style="display:none">▾</span></button><button class="notifbtn" id="notifBtn" onclick="openNotifs()" aria-label="اعلان‌ها">🔔<span class="notifbadge" id="notifBadge" style="display:none"></span></button></div>
@@ -1134,7 +1148,7 @@ if(/^#game\//.test(location.hash)){
 <p class="lead" style="margin:4px 0 8px">آپدیت‌های سایت و نرم‌افزار اینجا می‌آید.</p>
 <button class="bankbtn" onclick="markAllNotifsRead()">✅ خواندن همه</button>
 <div id="notifList"><p class="lead">در حال بارگذاری…</p></div></div></div>
-<nav><a href="#home" data-nav="home">🏠 خانه</a><a href="#tonight" data-nav="tonight">📍 کاتالوگ</a><a href="#deal" data-nav="deal">🎴 بازی</a><a href="#roles" data-nav="roles">🎭 نقش‌ها</a><a href="#profile" data-nav="profile">👤 پروفایل</a></nav>
+<nav><a href="#home" data-nav="home">🏠 خانه</a><a href="#catalog" data-nav="tonight">📍 کاتالوگ</a><a href="#deal" data-nav="deal">🎴 بازی</a><a href="#bank-roles" data-nav="roles">🎭 نقش‌ها</a><a href="#profile" data-nav="profile">👤 پروفایل</a></nav>
 </div>
 <script>
 let catalogData=null;let openId=null;
@@ -1594,7 +1608,7 @@ drawTehran();
 // search: cafes/pages, roles, scenarios
 const searchIndex=[
  ...cafes.map(c=>({label:c.name,sub:c.city,kind:c.tehran?'پیج تهران':'کافه و پیج',act:()=>c.tehran?openDetail(c.id):openPage('catalog')})),
- ...['پدرخوانده','کارآگاه','دکتر','ناتاشا','جوکر','بازپرس','شهروند ساده','مافیای ساده','تک‌تیرانداز','زودیاک','قمارباز','گمبلر','وکیل','ماسون','جاسوس'].map(r=>({label:r,sub:'بانک نقش‌ها',kind:'نقش',act:()=>document.getElementById('roles').scrollIntoView({behavior:'smooth'})})),
+ ...['پدرخوانده','کارآگاه','دکتر','ناتاشا','جوکر','بازپرس','شهروند ساده','مافیای ساده','تک‌تیرانداز','زودیاک','قمارباز','گمبلر','وکیل','ماسون','جاسوس'].map(r=>({label:r,sub:'بانک نقش‌ها',kind:'نقش',act:()=>openBank('roles')})),
  ...['شب مافیا','بازپرس','زودیاک','پدرخوانده','پیشرفته','بدون سناریو'].map(r=>({label:'سناریوی '+r,sub:'آمار و راهنمای سناریو',kind:'سناریو',act:()=>openBank('scenarios')}))
 ];
 const normFa=t=>String(t||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/‌/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
@@ -1617,7 +1631,7 @@ const sampleRoles=[{name:'پدرخوانده',side:'مافیا',sideKey:'MAFIA',
 async function loadBank(){
  if(bankPromise)return bankPromise;bankLoaded=true;bankPromise=(async()=>{
  try{
-  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20270101c'),fetch('data/scenarios.json?v=20270101c'),fetch('data/multiverse.json?v=20270101c'),fetch('data/guides.json?v=20270101c')]);
+  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20270101d'),fetch('data/scenarios.json?v=20270101d'),fetch('data/multiverse.json?v=20270101d'),fetch('data/guides.json?v=20270101d')]);
   if(!r1.ok||!r2.ok)throw new Error('data');
   const _rd=await r1.json();bankRoles=_rd.roles;bankLastMove=_rd.lastMoveCards||[];bankScenarios=(await r2.json()).scenarios;bankMultiverse=r3.ok?(await r3.json()).roles:[];try{const _gs=r4.ok?await r4.json():[];_gs.forEach(g=>{[['mafia','مافیا'],['citizens','شهروند'],['independents','مستقل']].forEach(([k,side])=>(g[k]||[]).forEach(r=>{const key=g.titleFa+'|'+r.nameFa;if(!bankGuideSides[key])bankGuideSides[key]={side:side,description:r.ability||''};if(!bankGuideSides[r.nameFa])bankGuideSides[r.nameFa]={side:side,description:r.ability||''}}))})}catch(e){}
  }catch(e){bankRoles=sampleRoles;bankScenarios=[{title:'شب مافیا',roles:sampleRoles.map(r=>r.name)}];
@@ -2014,14 +2028,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLearn()});
 const navLinks=[...document.querySelectorAll('nav a[data-nav]')];
 function setActive(id){navLinks.forEach(a=>a.classList.toggle('active',a.dataset.nav===id))}
 navLinks.forEach(a=>a.addEventListener('click',e=>{
-  if(a.dataset.nav==='tonight'){e.preventDefault();setActive('tonight');openPage('catalog');return}
-  if(a.dataset.nav==='deal'){e.preventDefault();setActive('deal');openDeal();return}
-  if(a.dataset.nav==='profile'){e.preventDefault();setActive('profile');openAuth();return}
-  const t=document.getElementById(a.dataset.nav);
-  if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});pushView({view:'section',section:a.dataset.nav},'#'+a.dataset.nav);setActive(a.dataset.nav)}
+  e.preventDefault();
+  if(a.dataset.nav==='home'){hideOverlays();setActive('home');window.scrollTo({top:0,behavior:'smooth'});pushView({view:'section',section:'home'},'#home');return}
+  if(a.dataset.nav==='tonight'){setActive('tonight');openPage('catalog');return}
+  if(a.dataset.nav==='deal'){setActive('deal');openDeal();return}
+  if(a.dataset.nav==='roles'){setActive('roles');openBank('roles');return}
+  if(a.dataset.nav==='profile'){setActive('profile');openAuth();return}
 }));
 const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)setActive(en.target.id)})},{rootMargin:'-40% 0px -55% 0px'});
-['home','roles'].forEach(id=>{const el=document.getElementById(id);if(el)spy.observe(el)});
+['home'].forEach(id=>{const el=document.getElementById(id);if(el)spy.observe(el)});
 setActive('home');
 </script>
 
@@ -2261,11 +2276,11 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20270101c').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20270101d').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
-<script src="assets/play.js?v=20270101c"></script>
+<script src="assets/play.js?v=20270101d"></script>
 <style>.pwWrap{position:relative;display:inline-block;width:min(340px,92%);vertical-align:middle}.pwWrap input{width:100%!important;box-sizing:border-box;padding-left:56px!important}.pwEye{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;background:#fbbf24;border:2px solid #fff3;font-size:20px;cursor:pointer;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(251,191,36,.55)}</style>
 <script>window.togglePw=function(id,btn){var i=document.getElementById(id);if(!i)return;var show=i.type==='password';i.type=show?'text':'password';btn.textContent=show?'🙈':'👁️';btn.setAttribute('aria-label',show?'پنهان کردن رمز':'نمایش رمز');i.focus()};document.querySelectorAll('input[type="password"]').forEach(function(i){if(i.closest('.pwWrap'))return;var w=document.createElement('span');w.className='pwWrap';i.parentNode.insertBefore(w,i);w.appendChild(i);var b=document.createElement('button');b.type='button';b.className='pwEye';b.textContent='👁️';b.setAttribute('aria-label','نمایش رمز');b.onclick=function(){togglePw(i.id,b)};w.appendChild(b)});</script>
 
@@ -2335,7 +2350,7 @@ window.closeSceneModal=function(){$('sceneModal').classList.remove('open');$('sc
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSceneModal()});
 window.loadScenes=async function(){drawChips();if(loaded){drawScenes();loadSceneLikes();return}
  try{const [file,remote]=await Promise.all([
-   fetch('data/scenes.json?v=20270101c').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
+   fetch('data/scenes.json?v=20270101d').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
    apiSc('/scenes',{}).catch(()=>({items:[]}))]);
   const seen=new Set();scenes=[];
   [...(remote.items||[]),...((file&&file.items)||[])].forEach(x=>{const k=x.id||x.url;if(x&&x.url&&!seen.has(k)){seen.add(k);scenes.push(x)}});
@@ -2419,7 +2434,7 @@ window.deleteScene=async function(id){if(!confirm('این صحنه از سایت
 })();</script>
 <script>
 (function(){var el=document.getElementById('dailySlogan');if(!el)return;
-fetch('data/slogans.json?v=20270101c').then(function(r){return r.ok?r.json():null}).then(function(d){
+fetch('data/slogans.json?v=20270101d').then(function(r){return r.ok?r.json():null}).then(function(d){
 var list=d&&(d.slogans||d);if(!list||!list.length)return;
 var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);
 var day=Math.floor(Date.UTC(parts[0],parts[1]-1,parts[2])/86400000);
