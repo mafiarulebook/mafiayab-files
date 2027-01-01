@@ -423,28 +423,32 @@ nav{bottom:calc(10px + env(safe-area-inset-bottom))}
 /* Gisheh-style large photo cards + full-width page (2027-01-01) */
 .wrap{max-width:1600px;padding:18px clamp(14px,2.5vw,40px) 90px}
 .detailwrap{max-width:1600px;padding:16px clamp(14px,2.5vw,40px) 100px}
-.pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-@media(max-width:1150px){.pages{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){.pages{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.pages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+@media(max-width:1250px){.pages{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:980px){.pages{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
+@media(max-width:760px){.pages{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+@media(max-width:520px){.pages{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 .pagecard{padding:0;overflow:hidden;text-align:right;border-radius:18px;background:#fff;color:#1c1917;border:1px solid #e7e5e4;display:flex;flex-direction:column}
 .pagecard:hover{border-color:#e11d48;transform:translateY(-2px)}
 .pagecard .photorow{position:relative;aspect-ratio:16/10;background:linear-gradient(150deg,#450a0a,#7f1d1d);overflow:hidden;flex:none}
 .pagecard .photorow img{width:100%;height:100%;border-radius:0;border:0;object-fit:cover;display:block;background:#450a0a}
 .pagecard .photorow .ph{width:100%;height:100%;border-radius:0;border:0;font-size:64px}
-.pagecard .heartbtn{position:absolute;bottom:10px;inset-inline-end:10px;width:44px;height:44px;min-height:44px;border-radius:14px;border:1px solid #e7e5e4;background:#fffffff2;font-size:20px;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:2}
+.pagecard .heartbtn{position:absolute;bottom:7px;inset-inline-end:7px;width:36px;height:36px;min-height:36px;border-radius:11px;border:1px solid #e7e5e4;background:#fffffff2;font-size:16px;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:2}
 .pagecard .heartbtn.on{color:#e11d48;border-color:#fda4af}
-.pagecard .cardbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
-.pagecard .cardbody b{font-size:17px;line-height:1.7;margin:0;color:#1c1917}
-.pagecard .cardbody small{color:#57534e;line-height:1.8}
+.pagecard .cardbody{padding:9px 10px 11px;display:flex;flex-direction:column;gap:2px;flex:1}
+.pagecard .cardbody b{font-size:14px;line-height:1.6;margin:0;color:#1c1917}
+.pagecard .cardbody small{color:#57534e;line-height:1.65;font-size:11.5px}
 .pagecard .cardbody .mod{color:#b45309}
 .pagecard .metaRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.pagecard .metaChip{background:#f5f5f4;border:1px solid #e7e5e4;color:#44403c;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800}
-.pagecard .addr{color:#78716c;font-size:13px}
-.pagecard .reservebtn{margin-top:auto}
-.pagecard .catrate{margin-top:6px}
+.pagecard .metaChip{background:#f5f5f4;border:1px solid #e7e5e4;color:#44403c;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800}
+.pagecard .metaRow .badge{font-size:11px;padding:1px 7px}
+.pagecard .addr{color:#78716c;font-size:11.5px}
+.pagecard .reservebtn{margin-top:auto;padding:6px 4px;font-size:11.5px;border-radius:9px}
+.pagecard .catrate{margin-top:4px;padding-top:5px;font-size:11px}
+.pagecard .catrate .star{font-size:18px}
 .pagecard .stars .star{color:#d6d3d1}.pagecard .stars .star.on{color:#f59e0b}
 .pagecard .avg{color:#b45309}.pagecard .votes,.pagecard .myrate{color:#78716c}
-@media(max-width:600px){.pagecard .cardbody{padding:10px 11px 12px}.pagecard .cardbody b{font-size:14.5px}.pagecard .cardbody small{font-size:12px}.pagecard .heartbtn{width:40px;height:40px;min-height:40px;font-size:17px}}
+@media(max-width:600px){.pagecard{border-radius:14px}.pagecard .cardbody{padding:8px 9px 10px}.pagecard .cardbody b{font-size:13px}.pagecard .cardbody small{font-size:11px}.pagecard .heartbtn{width:34px;height:34px;min-height:34px;font-size:15px}.pagecard .reservebtn{font-size:10.5px}}
 .pagecard .photorow img{position:absolute;inset:0}
 .pagecard .photorow .ph{position:absolute;inset:0}
 </style></head><body><div class="wrap"><div id="adminBanner"></div>
@@ -1613,7 +1617,7 @@ const sampleRoles=[{name:'پدرخوانده',side:'مافیا',sideKey:'MAFIA',
 async function loadBank(){
  if(bankPromise)return bankPromise;bankLoaded=true;bankPromise=(async()=>{
  try{
-  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20270101b'),fetch('data/scenarios.json?v=20270101b'),fetch('data/multiverse.json?v=20270101b'),fetch('data/guides.json?v=20270101b')]);
+  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20270101c'),fetch('data/scenarios.json?v=20270101c'),fetch('data/multiverse.json?v=20270101c'),fetch('data/guides.json?v=20270101c')]);
   if(!r1.ok||!r2.ok)throw new Error('data');
   const _rd=await r1.json();bankRoles=_rd.roles;bankLastMove=_rd.lastMoveCards||[];bankScenarios=(await r2.json()).scenarios;bankMultiverse=r3.ok?(await r3.json()).roles:[];try{const _gs=r4.ok?await r4.json():[];_gs.forEach(g=>{[['mafia','مافیا'],['citizens','شهروند'],['independents','مستقل']].forEach(([k,side])=>(g[k]||[]).forEach(r=>{const key=g.titleFa+'|'+r.nameFa;if(!bankGuideSides[key])bankGuideSides[key]={side:side,description:r.ability||''};if(!bankGuideSides[r.nameFa])bankGuideSides[r.nameFa]={side:side,description:r.ability||''}}))})}catch(e){}
  }catch(e){bankRoles=sampleRoles;bankScenarios=[{title:'شب مافیا',roles:sampleRoles.map(r=>r.name)}];
@@ -2257,11 +2261,11 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20270101b').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20270101c').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
-<script src="assets/play.js?v=20270101b"></script>
+<script src="assets/play.js?v=20270101c"></script>
 <style>.pwWrap{position:relative;display:inline-block;width:min(340px,92%);vertical-align:middle}.pwWrap input{width:100%!important;box-sizing:border-box;padding-left:56px!important}.pwEye{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;background:#fbbf24;border:2px solid #fff3;font-size:20px;cursor:pointer;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(251,191,36,.55)}</style>
 <script>window.togglePw=function(id,btn){var i=document.getElementById(id);if(!i)return;var show=i.type==='password';i.type=show?'text':'password';btn.textContent=show?'🙈':'👁️';btn.setAttribute('aria-label',show?'پنهان کردن رمز':'نمایش رمز');i.focus()};document.querySelectorAll('input[type="password"]').forEach(function(i){if(i.closest('.pwWrap'))return;var w=document.createElement('span');w.className='pwWrap';i.parentNode.insertBefore(w,i);w.appendChild(i);var b=document.createElement('button');b.type='button';b.className='pwEye';b.textContent='👁️';b.setAttribute('aria-label','نمایش رمز');b.onclick=function(){togglePw(i.id,b)};w.appendChild(b)});</script>
 
@@ -2331,7 +2335,7 @@ window.closeSceneModal=function(){$('sceneModal').classList.remove('open');$('sc
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSceneModal()});
 window.loadScenes=async function(){drawChips();if(loaded){drawScenes();loadSceneLikes();return}
  try{const [file,remote]=await Promise.all([
-   fetch('data/scenes.json?v=20270101b').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
+   fetch('data/scenes.json?v=20270101c').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
    apiSc('/scenes',{}).catch(()=>({items:[]}))]);
   const seen=new Set();scenes=[];
   [...(remote.items||[]),...((file&&file.items)||[])].forEach(x=>{const k=x.id||x.url;if(x&&x.url&&!seen.has(k)){seen.add(k);scenes.push(x)}});
@@ -2415,7 +2419,7 @@ window.deleteScene=async function(id){if(!confirm('این صحنه از سایت
 })();</script>
 <script>
 (function(){var el=document.getElementById('dailySlogan');if(!el)return;
-fetch('data/slogans.json?v=20270101b').then(function(r){return r.ok?r.json():null}).then(function(d){
+fetch('data/slogans.json?v=20270101c').then(function(r){return r.ok?r.json():null}).then(function(d){
 var list=d&&(d.slogans||d);if(!list||!list.length)return;
 var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);
 var day=Math.floor(Date.UTC(parts[0],parts[1]-1,parts[2])/86400000);
