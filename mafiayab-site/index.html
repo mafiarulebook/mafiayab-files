@@ -154,7 +154,8 @@ footer{text-align:center;color:#a88;padding:24px}
 .learncard{cursor:pointer;text-align:right;width:100%;font-family:inherit;color:#fff}.learncard:hover{border-color:#e11d48}
 #learnOverlay{display:none;position:fixed;inset:0;background:#0d0a0b;z-index:120;overflow-y:auto}#learnOverlay.open{display:block}
 .learntabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}.learntab{background:#1a1114;border:1px solid #3f1d24;color:#fff;border-radius:999px;padding:10px 4px;font-family:inherit;font-weight:900;cursor:pointer;font-size:13px}.learntab.on{background:#e11d48}
-details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:14px 16px;margin:8px 0}details.learnitem summary{cursor:pointer;font-weight:900;line-height:1.9}details.learnitem p,details.learnitem li{color:#e7d5d9;line-height:2}details.learnitem ul{margin:8px 0;padding-right:20px}
+details.learnitem{background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:14px 16px;margin:8px 0}
+.histimg{width:100%;max-height:420px;object-fit:cover;border-radius:18px;border:1px solid #7f1d1d;margin:4px 0 14px}.histbody{color:#e7d5d9;line-height:2.1}.histbody ul{margin:8px 0;padding-right:22px}.histbody li{margin:4px 0}details.learnitem summary{cursor:pointer;font-weight:900;line-height:1.9}details.learnitem p,details.learnitem li{color:#e7d5d9;line-height:2}details.learnitem ul{margin:8px 0;padding-right:20px}
 .termrow{background:#1a1114;border:1px solid #3f1d24;border-radius:16px;padding:14px 16px;margin:8px 0;line-height:2}.termrow b{color:#fbbf24}
 @media(max-width:600px){.learntabs{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.stats{grid-template-columns:repeat(4,1fr);gap:6px}.stat{padding:10px 3px}.stat b{font-size:20px}.stat small{font-size:12px;line-height:1.7;display:block}.logo{font-size:42px}.qrbox{grid-template-columns:1fr}.code{text-align:center}}
@@ -477,7 +478,7 @@ nav{bottom:calc(10px + env(safe-area-inset-bottom))}
 <button class="tile t2" onclick="openDeal()"><img class="dealogo" src="assets/deal-phone.svg" alt="گوشی در حال انتخاب شماره برای پخش نقش"><b class="bigtitle">پخش نقش</b><small>برحسب سناریو، مثل اپ</small></button>
 <button class="tile t3" onclick="openLeague('knockout')"><span class="tic">🥊</span><b>تورنومنت</b><small>براکت حذفی</small></button>
 <button class="tile t1" onclick="openLeague('league')"><span class="tic">🏆</span><b>لیگ</b><small>همه با همه + جدول امتیاز</small></button>
-<button class="tile t6" onclick="openLearn('beginner')"><span class="tic">🎓</span><b>دانشگاه مافیا</b><small>مسیر تازه‌کار، رفتارشناسی، واژه‌نامه، سؤالات متداول</small></button>
+<button class="tile t6" onclick="openLearn('beginner')"><span class="tic">🎓</span><b>دانشگاه مافیا</b><small>تاریخچه و معرفی مافیا، مسیر تازه‌کار، رفتارشناسی، واژه‌نامه، سؤالات متداول</small></button>
 <button class="tile t7" onclick="openPage('qr')"><span class="tic">📱</span><b>اتاق QR</b><small>بازی حضوری کافه؛ بازیکن QR را اسکن می‌کند و نقشش روی گوشی خودش می‌آید</small></button>
 <button class="tile t5" onclick="openPage('scenes')"><span class="tic">🎬</span><b>صحنه‌های جذاب در بازی مافیا</b><small>فیلم‌های کوتاه و عکس‌های جذاب بازی‌ها</small></button>
 <button class="tile t9" onclick="openPage('ranking')"><span class="tic">📊</span><b>رتبه‌بندی</b><small>سکو، جدول و نمودار محبوبیت کارت‌ها، پیج‌ها، کافه‌ها، نقش‌ها و سناریوها</small></button>
@@ -1046,6 +1047,7 @@ if(/^#game\//.test(location.hash)){
 <button class="backbtn" onclick="closeLearn()">← بازگشت</button>
 <h2 style="margin-top:0" id="learnTitle">🎓 دانشگاه مافیا</h2>
 <div class="learntabs">
+<button class="learntab" data-learn="history" onclick="setLearnTab('history')">📜 تاریخچه و معرفی مافیا</button>
 <button class="learntab" data-learn="beginner" onclick="setLearnTab('beginner')">🎓 مسیر تازه‌کار</button>
 <button class="learntab" data-learn="behavior" onclick="setLearnTab('behavior')">🧠 رفتارشناسی</button>
 <button class="learntab" data-learn="glossary" onclick="setLearnTab('glossary')">📖 واژه‌نامه</button>
@@ -1611,7 +1613,7 @@ const sampleRoles=[{name:'پدرخوانده',side:'مافیا',sideKey:'MAFIA',
 async function loadBank(){
  if(bankPromise)return bankPromise;bankLoaded=true;bankPromise=(async()=>{
  try{
-  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20270101a'),fetch('data/scenarios.json?v=20270101a'),fetch('data/multiverse.json?v=20270101a'),fetch('data/guides.json?v=20270101a')]);
+  const [r1,r2,r3,r4]=await Promise.all([fetch('data/roles.json?v=20270101b'),fetch('data/scenarios.json?v=20270101b'),fetch('data/multiverse.json?v=20270101b'),fetch('data/guides.json?v=20270101b')]);
   if(!r1.ok||!r2.ok)throw new Error('data');
   const _rd=await r1.json();bankRoles=_rd.roles;bankLastMove=_rd.lastMoveCards||[];bankScenarios=(await r2.json()).scenarios;bankMultiverse=r3.ok?(await r3.json()).roles:[];try{const _gs=r4.ok?await r4.json():[];_gs.forEach(g=>{[['mafia','مافیا'],['citizens','شهروند'],['independents','مستقل']].forEach(([k,side])=>(g[k]||[]).forEach(r=>{const key=g.titleFa+'|'+r.nameFa;if(!bankGuideSides[key])bankGuideSides[key]={side:side,description:r.ability||''};if(!bankGuideSides[r.nameFa])bankGuideSides[r.nameFa]={side:side,description:r.ability||''}}))})}catch(e){}
  }catch(e){bankRoles=sampleRoles;bankScenarios=[{title:'شب مافیا',roles:sampleRoles.map(r=>r.name)}];
@@ -1923,6 +1925,26 @@ function openBeginner(k,opts){
  document.getElementById('learnSearch').style.display='none';
  document.getElementById('learnBody').innerHTML=`<button class="backbtn" onclick="learnTab='';setLearnTab('beginner')">← مسیر تازه‌کار</button><div class="detaildesc">${d.b}</div>`;
 }
+
+// history & introduction — original text written for MafiaYab
+const HISTORY=[
+{id:'intro',t:'🎩 شهروند در برابر مافیا',sub:'بازی از چه قرار است و هر تیم دنبال چیست؟',b:`<img class="histimg" src="assets/hero-bg.webp" alt="معرفی بازی مافیا"><div class="histbody"><p>مافیا یک بازی دورهمیِ حرف، استدلال و شناخت آدم‌هاست. بازیکن‌ها به دو گروه اصلی تقسیم می‌شوند: <b>شهروندها</b> که بیشترند اما هم‌تیمی‌هایشان را نمی‌شناسند، و <b>مافیاها</b> که کمترند ولی از همان اول یکدیگر را می‌شناسند و شب‌ها با هم تصمیم می‌گیرند.</p><p>روز، میدان صحبت و رأی‌گیری است؛ شهر باید از میان حرف‌ها، سکوت‌ها و رأی‌ها مافیاها را پیدا کند. شب، هر نقش توانایی خودش را به کار می‌گیرد: مافیا شلیک می‌کند، دکتر نجات می‌دهد و کارآگاه استعلام می‌گیرد. شهر وقتی برنده می‌شود که همه‌ی مافیاها بیرون رفته باشند و مافیا وقتی برنده می‌شود که تعدادش با شهروندهای باقی‌مانده برابر شود. در بعضی سناریوها نقش‌های مستقل هم با شرط برد مخصوص خودشان وارد بازی می‌شوند.</p><p>قدرت واقعی بازی در همین نابرابری اطلاعات است: یک طرف «می‌داند» و طرف دیگر باید با پرسش و استدلال «بفهمد». برای همین هیچ دو بازی دقیقاً شبیه هم نمی‌شوند.</p></div>`},
+{id:'origin',t:'🕰️ کی اول شروع کرد؟',sub:'از دانشگاه مسکو تا کافه‌های امروز ایران',b:`<div class="histbody"><p>ریشه‌ی بازی به سال <b>۱۹۸۶</b> و دانشگاه دولتی مسکو برمی‌گردد؛ دیمیتری داویدوف، استاد روان‌شناسی، آن را برای تمرین شناخت رفتار گروهی و تصمیم‌گیری در شرایط اطلاعات ناقص طراحی کرد. ایده ساده بود: اقلیتی آگاه در برابر اکثریتی ناآگاه؛ اما همین سادگی، بازی را به یکی از ماندگارترین بازی‌های اجتماعی دنیا تبدیل کرد.</p><p>بازی از دانشگاه به جمع‌های دانشجویی و بعد به شهرهای دیگر رفت و در هر فرهنگ نسخه‌ی خودش را پیدا کرد: در غرب با نام «گرگینه» (Werewolf) و نقش‌های تازه، و در ایران با سناریوهایی مثل شب مافیا، پدرخوانده و ده‌ها سناریوی دیگر که در کافه‌ها و دورهمی‌ها هر شب اجرا می‌شوند.</p><p>امروز مافیا فقط یک بازی نیست؛ یک فرهنگ دورهمی است: گرداننده، سناریو، نقش‌های متنوع و شهری که هر شب دوباره بیدار می‌شود.</p></div>`},
+{id:'scenario',t:'🎬 سناریو یعنی چی؟ شرایطش چیه؟',sub:'سناریو ترکیب نقش‌ها و قانون‌های هر بازی را تعیین می‌کند',b:`<div class="histbody"><p><b>سناریو</b> یعنی نقشه‌ی یک بازی مشخص: کدام نقش‌ها در بازی هستند، از هر تیم چند نفر حضور دارد، ترتیب بیداری شب چطور است، رأی‌گیری و دفاعیه با چه قانونی جلو می‌رود و شرط برد هر تیم و نقش مستقل چیست. دو بازی با یک سناریو هم شبیه هم نمی‌شوند، اما سناریو چارچوب و تعادلشان را تعیین می‌کند.</p><p><b>شرایط یک سناریوی خوب:</b></p><ul><li><b>تعادل تیم‌ها:</b> تعداد مافیا نسبت به شهروندها نه آن‌قدر زیاد باشد که شهر از اول ببازد و نه آن‌قدر کم که مافیا شانسی نداشته باشد.</li><li><b>تناسب با تعداد بازیکن:</b> هر سناریو برای بازه‌ی مشخصی از نفرات ساخته شده؛ نقش اضافه یا کم، تعادل را به هم می‌زند.</li><li><b>روشنی قانون‌ها:</b> توانایی هر نقش، ترتیب شب و شرط برد باید قبل از شروع برای همه روشن باشد تا وسط بازی بحث قانون پیش نیاید.</li><li><b>تناسب با سطح بازیکن‌ها:</b> برای تازه‌کارها سناریوی ساده با نقش‌های اصلی بهتر است؛ سناریوهای پیشرفته با نقش‌های زیاد برای بازیکن‌های باتجربه‌اند.</li><li><b>گرداننده‌ی مسلط:</b> گرداننده باید سناریو و ترتیب بیداری‌ها را کامل بلد باشد؛ اجرای تمیز شب، نصف کیفیت بازی است.</li></ul><p>در بانک سناریوهای مافیایاب، ترکیب نقش‌ها و راهنمای هر سناریو داخل همان سناریو آمده است تا قبل از بازی همه‌چیز روشن باشد.</p><p><button class="bankbtn" onclick="openBank('scenarios')">🎬 رفتن به بانک سناریوها</button></p></div>`},
+{id:'shabmafia',t:'🌙 سناریوی شب‌های مافیا',sub:'آشناترین سناریوی کافه‌های ایران؛ نقش‌ها و حال‌وهوایش',b:`<div class="histbody"><p>«شب‌های مافیا» (شب مافیا) از پراجراترین سناریوهای مافیا در ایران است؛ همان سناریویی که بیشتر بازیکن‌ها اولین بازی‌شان را با آن تجربه کرده‌اند. ترکیبش برای جمع‌های حدود ده تا پانزده نفره طراحی شده و نقش‌هایش برای تازه‌کارها هم قابل فهم است، اما برای بازیکن حرفه‌ای هم لایه‌های زیادی برای بازی دارد.</p><p><b>چهره‌های اصلی سناریو:</b> در تیم مافیا <b>پدرخوانده</b> رهبر تیم است و استعلام کارآگاه درباره‌اش منفی می‌آید، <b>دکتر لکتر</b> شب‌ها یکی از مافیاها را نجات می‌دهد و <b>مافیای ساده</b> کنارشان شلیک شب را کامل می‌کند. در تیم شهروند <b>کارآگاه</b> هر شب استعلام می‌گیرد، <b>دکتر</b> از شلیک شب محافظت می‌کند، <b>تک‌تیرانداز</b> شلیک محدود دارد، <b>روان‌پزشک</b> بازیکن را یک روز ساکت می‌کند و <b>جان‌سخت</b> در برابر شلیک شب مقاوم است. <b>شهروند ساده</b> هم با حرف و رأیش سلاح اصلی شهر است.</p><p>جذابیت شب‌های مافیا در تعادلش است: اطلاعات کم‌کم و با هزینه به دست می‌آید، ادعای نقش می‌تواند شهر را نجات دهد یا به دام بیندازد و تا آخرین روز معلوم نیست شهر برنده است یا مافیا. کارت‌های حرکت آخر هم پایان بازی را پرهیجان می‌کنند.</p><p>ترکیب دقیق نقش‌ها بر اساس تعداد بازیکن و راهنمای کامل این سناریو در بانک سناریوها هست.</p><p><button class="bankbtn" onclick="openBank('scenarios')">🎬 دیدن سناریو در بانک</button></p></div>`},
+{id:'roles',t:'🎭 نقش‌ها و قدرت هر نقش',sub:'هر کارت چه می‌کند و چرا مهم است؟',b:`<div class="histbody"><p>هر بازیکن یک کارت نقش می‌گیرد و تا پایان بازی همان نقش را دارد. بعضی نقش‌ها شب‌ها بیدار می‌شوند و توانایی دارند، بعضی فقط با حرف و رأی اثر می‌گذارند؛ اما در مافیا «نقش ساده» یعنی بی‌قدرت نیست: رأی شهروند ساده همان‌قدر می‌ارزد که رأی کارآگاه.</p><ul><li><b>تیم مافیا (قرمز):</b> پدرخوانده، دکتر لکتر، مذاکره‌کننده و مافیاهای دیگر؛ شب‌ها هماهنگ شلیک می‌کنند و روزها خودشان را شهروند جا می‌زنند.</li><li><b>تیم شهروند (آبی):</b> کارآگاه، دکتر، تک‌تیرانداز، روان‌پزشک، جان‌سخت و شهروند ساده؛ باید با اطلاعات کم، مافیاها را از شهر بیرون کنند.</li><li><b>مستقل (زرد) و نیمه‌مستقل (خاکستری):</b> شرط برد خودشان را دارند و می‌توانند بازی هر دو تیم را به هم بریزند.</li><li><b>لشگر سیاه (مشکی):</b> گروه پنجم بعضی سناریوها با هدف و قانون مخصوص خودش.</li></ul><p>قدرت هر نقش وقتی معلوم می‌شود که درست و به‌موقع استفاده شود؛ شلیک عجولانه، استعلام بی‌برنامه یا ادعای نقش زودهنگام می‌تواند یک بازی برده را ببازد. توضیح کامل همه‌ی نقش‌ها در بانک نقش‌هاست.</p><p><button class="bankbtn" onclick="openBank('roles')">🎭 رفتن به بانک نقش‌ها</button></p></div>`},
+{id:'benefits',t:'🌟 مزایای بازی مافیا',sub:'چرا این بازی برای ذهن و جمع خوب است؟',b:`<div class="histbody"><p>مافیا در ظاهر یک بازی دورهمی است، اما در عمل تمرین چند مهارت مهم است؛ برای همین از کلاس و دانشگاه تا کافه و جمع خانوادگی همه‌جا جا باز کرده است:</p><ul><li><b>گوش دادن دقیق:</b> در مافیا حرف‌ها داده‌اند؛ یک جمله‌ی ناهماهنگ می‌تواند مافیا را لو بدهد.</li><li><b>بیان و دفاع:</b> باید در زمان کوتاه، روشن و قانع‌کننده حرف بزنی و از خودت دفاع کنی.</li><li><b>استدلال و فکت‌آوردن:</b> ادعا بدون دلیل در شهر خریدار ندارد؛ باید از رفتار و رأی‌ها نتیجه بگیری.</li><li><b>تصمیم‌گیری زیر فشار:</b> رأی نهایی را با اطلاعات ناقص و در وقت کم می‌دهی و نتیجه‌اش را می‌پذیری.</li><li><b>شناخت آدم‌ها و زبان بدن:</b> لحن، مکث، نگاه و تغییر رفتار، سرنخ‌های همیشگی بازی‌اند.</li><li><b>کار گروهی و اعتمادسازی:</b> شهر بدون اعتماد به‌جا و هماهنگی برنده نمی‌شود.</li><li><b>شناسایی تفرقه و دستکاری:</b> مافیا با موج‌سازی و تفرقه شهر را از هم می‌پاشد؛ دیدن این بازی‌ها، بیرون از مافیا هم به کار می‌آید.</li></ul><p>و مهم‌تر از همه: چند ساعت خنده، هیجان و رفاقت؛ بدون وسیله‌ی خاص، فقط با چند کارت و یک جمع خوب.</p></div>`},
+{id:'terms',t:'📖 اصطلاحات بازی مافیا',sub:'واژه‌هایی که سر میز زیاد می‌شنوی',b:`<div class="histbody"><p>سر میز مافیا اصطلاح‌های خاص خودش را دارد؛ این‌ها پرکاربردترین‌هایشان است:</p><ul><li><b>ساید:</b> تیم یا جهتی که بازیکن به آن تعلق دارد؛ «سایدش شهروندیه» یعنی شهروند به نظر می‌رسد.</li><li><b>فکت:</b> دلیل و شاهد قابل بررسی از حرف، رأی یا رفتار بازیکن.</li><li><b>تارگت:</b> بازیکنی که رویش اتهام و فشار می‌گذاری تا حرف بزند و سایدش معلوم شود.</li><li><b>کاور:</b> حمایت از یک بازیکن و شهروند دانستنش جلوی جمع.</li><li><b>چالش:</b> گرفتن نوبت صحبت اضافه برای پاسخ دادن یا اتهام زدن، طبق قانون سناریو.</li><li><b>دفاعیه:</b> مرحله‌ای که بازیکن پررأی از خودش دفاع می‌کند و بعد رأی نهایی گرفته می‌شود.</li><li><b>ادعای نقش (رول‌کلیم):</b> اعلام نقش خودت جلوی جمع؛ گاهی شهر را نجات می‌دهد و گاهی دام مافیاست.</li><li><b>موج:</b> حرکت هماهنگ چند نفر برای رأی آوردن روی یک بازیکن؛ موج سالم شهر را جلو می‌برد و موج مافیایی شهر را گمراه می‌کند.</li><li><b>خروجی:</b> بازیکنی که با رأی یا شلیک از بازی بیرون می‌رود.</li><li><b>حرکت آخر:</b> کارتی که بازیکن خروجی در بعضی سناریوها می‌کشد و اثرش همان لحظه اجرا می‌شود.</li></ul><p>فهرست کامل اصطلاح‌ها با توضیح هرکدام در تب واژه‌نامه‌ی همین دانشگاه هست.</p><p><button class="bankbtn" onclick="setLearnTab('glossary')">📖 رفتن به واژه‌نامه</button></p></div>`},
+{id:'never',t:'♾️ چرا مافیا هیچ‌وقت تکراری نمی‌شود؟',sub:'هر بازی یک داستان تازه است',b:`<div class="histbody"><p>قانون‌های مافیا ساده‌اند، اما آدم‌ها ساده نیستند. هر بار ترکیب نقش‌ها، شخصیت بازیکن‌ها و تصمیم‌های لحظه‌ای عوض می‌شود و داستان تازه‌ای ساخته می‌شود: یک سکوت به‌موقع، یک دفاع جانانه یا یک رأی اشتباه می‌تواند سرنوشت شهر را برگرداند.</p><p>برای همین مافیا در هر جمعی رنگ همان جمع را می‌گیرد؛ در خانواده خنده‌دار، در کافه رقابتی و در جمع حرفه‌ای‌ها شبیه یک نبرد ذهنی تمام‌عیار. سناریوهای متنوع و نقش‌های تازه هم هر بار لایه‌ی جدیدی به بازی اضافه می‌کنند.</p><p>شهر هر شب دوباره بیدار می‌شود؛ سؤال فقط این است: امشب مافیا برنده است یا شهروند؟</p></div>`}
+];
+let historyOpen='';
+function toggleHistoryBlock(id){historyOpen=(historyOpen===id?'':id);drawLearn();if(historyOpen){const el=document.getElementById('histBlock-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}}
+function drawHistory(q,body){
+ const hits=HISTORY.filter(x=>!q||normFa(x.t+' '+x.sub+' '+x.b.replace(/<[^>]+>/g,' ')).includes(q));
+ body.innerHTML=`<p class="lead">تاریخچه و معرفی مافیا؛ از کجا آمد، چطور بازی می‌شود و چرا این‌قدر محبوب است.</p><div class="catblocks">`+
+ (hits.map(x=>`<button class="catblock" id="histBlock-${x.id}" aria-expanded="${historyOpen===x.id}" onclick="toggleHistoryBlock('${x.id}')"><span class="chev">${historyOpen===x.id?'▴':'▾'}</span><b>${x.t}</b><small>${x.sub}</small></button>`+(historyOpen===x.id?`<div class="catpanel detaildesc">${x.b}</div>`:'')).join('')||'<p class="lead">مطلبی پیدا نشد.</p>')+`</div>`;
+}
+
 // learn: behavior / glossary / faq — scenario and role guides live inside their bank cards
 let learnTab='behavior',learnData={},learnLoaded=false;
 const FAQ=[
@@ -1950,7 +1972,7 @@ function closeLearn(){closeView(['learn','beginner'])}
 function setLearnTab(t){if(learnTab!==t){learnTab=t;document.getElementById('learnSearch').value='';drawLearn();document.getElementById('learnOverlay').scrollTop=0;history.replaceState(Object.assign({},history.state||{},{view:'learn',tab:t,depth:navDepth}),'','#learn-'+t)}}
 function drawLearn(){
  document.querySelectorAll('.learntab').forEach(x=>x.classList.toggle('on',x.dataset.learn===learnTab));
- const titles={beginner:'🎓 دانشگاه مافیا — مسیر تازه‌کار',behavior:'🎓 دانشگاه مافیا — 🧠 رفتارشناسی',glossary:'🎓 دانشگاه مافیا — 📖 واژه‌نامه',faq:'🎓 دانشگاه مافیا — ❓ سؤالات متداول'};
+ const titles={history:'🎓 دانشگاه مافیا — 📜 تاریخچه و معرفی مافیا',beginner:'🎓 دانشگاه مافیا — مسیر تازه‌کار',behavior:'🎓 دانشگاه مافیا — 🧠 رفتارشناسی',glossary:'🎓 دانشگاه مافیا — 📖 واژه‌نامه',faq:'🎓 دانشگاه مافیا — ❓ سؤالات متداول'};
  document.getElementById('learnTitle').textContent=titles[learnTab]||titles.beginner;
  document.getElementById('learnSearch').style.display=learnTab==='beginner'?'none':'';
  if(learnTab==='beginner'){
@@ -1965,6 +1987,7 @@ function drawLearn(){
   return;
  }
  const q=normFa(document.getElementById('learnSearch').value),body=document.getElementById('learnBody');
+ if(learnTab==='history'){drawHistory(q,body);return}
  const match=t=>!q||normFa(t).includes(q);
  if(learnTab==='faq'){
   const hits=FAQ.filter(x=>match(x[0]+' '+x[1]));
@@ -2234,11 +2257,11 @@ window.openNotifs=function(opts){$('notifOverlay').classList.add('open');documen
 window.closeNotifs=function(){if(typeof closeView==='function')closeView(['notif','notifs']);else{$('notifOverlay').classList.remove('open');document.body.style.overflow=''}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('notifOverlay').classList.contains('open'))closeNotifs()});
 migrateLegacyRead();
-fetch('data/updates.json?v=20270101a').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
+fetch('data/updates.json?v=20270101b').then(r=>r.ok?r.json():[]).then(d=>{items=normItems(d);badge()}).catch(()=>{items=[];badge()});
 setInterval(badge,5000);
 })();
 </script>
-<script src="assets/play.js?v=20270101a"></script>
+<script src="assets/play.js?v=20270101b"></script>
 <style>.pwWrap{position:relative;display:inline-block;width:min(340px,92%);vertical-align:middle}.pwWrap input{width:100%!important;box-sizing:border-box;padding-left:56px!important}.pwEye{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;background:#fbbf24;border:2px solid #fff3;font-size:20px;cursor:pointer;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(251,191,36,.55)}</style>
 <script>window.togglePw=function(id,btn){var i=document.getElementById(id);if(!i)return;var show=i.type==='password';i.type=show?'text':'password';btn.textContent=show?'🙈':'👁️';btn.setAttribute('aria-label',show?'پنهان کردن رمز':'نمایش رمز');i.focus()};document.querySelectorAll('input[type="password"]').forEach(function(i){if(i.closest('.pwWrap'))return;var w=document.createElement('span');w.className='pwWrap';i.parentNode.insertBefore(w,i);w.appendChild(i);var b=document.createElement('button');b.type='button';b.className='pwEye';b.textContent='👁️';b.setAttribute('aria-label','نمایش رمز');b.onclick=function(){togglePw(i.id,b)};w.appendChild(b)});</script>
 
@@ -2308,7 +2331,7 @@ window.closeSceneModal=function(){$('sceneModal').classList.remove('open');$('sc
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSceneModal()});
 window.loadScenes=async function(){drawChips();if(loaded){drawScenes();loadSceneLikes();return}
  try{const [file,remote]=await Promise.all([
-   fetch('data/scenes.json?v=20270101a').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
+   fetch('data/scenes.json?v=20270101b').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]})),
    apiSc('/scenes',{}).catch(()=>({items:[]}))]);
   const seen=new Set();scenes=[];
   [...(remote.items||[]),...((file&&file.items)||[])].forEach(x=>{const k=x.id||x.url;if(x&&x.url&&!seen.has(k)){seen.add(k);scenes.push(x)}});
@@ -2392,7 +2415,7 @@ window.deleteScene=async function(id){if(!confirm('این صحنه از سایت
 })();</script>
 <script>
 (function(){var el=document.getElementById('dailySlogan');if(!el)return;
-fetch('data/slogans.json?v=20270101a').then(function(r){return r.ok?r.json():null}).then(function(d){
+fetch('data/slogans.json?v=20270101b').then(function(r){return r.ok?r.json():null}).then(function(d){
 var list=d&&(d.slogans||d);if(!list||!list.length)return;
 var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);
 var day=Math.floor(Date.UTC(parts[0],parts[1]-1,parts[2])/86400000);
